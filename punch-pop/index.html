@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PUNCH POP</title>
+<link rel="stylesheet" href="../kit/page.css">
+<style>:root { --c1: #ffa43a; --c2: #34dcff; }</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <h1>PUNCH POP</h1>
+    <p class="sub">拍に合わせて飛んでくる玉を、こぶしで割る</p>
+    <ul>
+      <li><b style="color:#34dcff">水色は左手</b>、<b style="color:#ffa43a">オレンジは右手</b>で殴る。逆の手だとコンボが切れる</li>
+      <li>白・金はどちらの手でも。紫の大玉は止まるので 3 発で K.O.</li>
+      <li>こぶしが遅いと割れない（SOFT）。速く強く殴ると <b>POWER</b> で 2 倍</li>
+      <li>縮んでくる輪と玉が重なった瞬間に殴ると <b>JUST</b>（1.5 倍）</li>
+      <li><b style="color:#ff3b3b">赤いトゲ</b>は殴らずに見送る（殴ると −500）</li>
+      <li>8 コンボごとに倍率アップ（最大 ×8）。金の玉かゲージ満タンで FEVER（8 秒間どの手でも OK・2 倍）。制限時間 80 秒</li>
+    </ul>
+    <div class="btns">
+      <button id="vr" disabled>VR で遊ぶ</button>
+      <button id="pc">PC で試す</button>
+    </div>
+    <p class="note" id="vrnote">VR 対応ブラウザ（Meta Quest など）で開くと「VR で遊ぶ」が押せます。<br>
+      PC 操作：マウスで狙い、左クリックで右手・右クリックで左手のパンチ</p>
+  </div>
+</div>
+<p class="back"><a href="../vr-mini/">← VR ミニゲーム一覧</a></p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

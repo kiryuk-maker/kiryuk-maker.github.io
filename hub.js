@@ -1,4 +1,4 @@
-import { SITE, CATEGORIES, ITEMS } from './catalog.js';
+import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261214';
 
 // <body data-cat="..."> があればカテゴリーのページ、なければホーム
 const root = document.getElementById('app');
@@ -31,7 +31,7 @@ if (!catId) {
     <div class="items">${latest.map(itemCard).join('')}</div>
     <footer>VR で遊ぶときは、まわりに 1.5m ほど空間をあけてください。</footer>`;
 } else {
-  const c = CATEGORIES.find((x) => x.id === catId);
+  const c = CATEGORIES.find((x) => x.id === catId) || { title: catId, icon: '', color: '#9aa3b8', lead: '' };
   document.title = `${c.title} | ${SITE}`;
   root.innerHTML = `
     <nav class="crumbs"><a href="${base}">ホーム</a> › <span>${esc(c.title)}</span></nav>
