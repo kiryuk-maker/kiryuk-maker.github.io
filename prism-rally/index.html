@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PRISM RALLY</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05060c; color: #e8ecf5; overflow: hidden;
+    font-family: system-ui, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  canvas { display: block; }
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(5, 6, 12, .86); }
+  #overlay.hidden { display: none; }
+  .card { max-width: 640px; padding: 28px 32px; line-height: 1.7; }
+  h1 { margin: 0 0 4px; font-size: 44px; letter-spacing: .08em;
+    background: linear-gradient(90deg, #34dcff, #ffffff 50%, #ffa43a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { margin: 0 0 18px; color: #9aa3b8; }
+  ul { margin: 0 0 18px; padding-left: 1.2em; }
+  li { margin: 2px 0; }
+  .c { color: #34dcff; font-weight: 700; } .a { color: #ffa43a; font-weight: 700; } .p { color: #fff; font-weight: 700; } .j { color: #ffd23a; font-weight: 700; } .r { color: #ff4fd8; font-weight: 800; }
+  .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 18px; font-weight: 700; padding: 12px 26px; border-radius: 10px; border: 0; cursor: pointer; }
+  #vr { background: #34dcff; color: #041018; }
+  #vr:disabled { background: #2a3140; color: #6b7385; cursor: default; }
+  #pc { background: #1b2234; color: #e8ecf5; }
+  .note { margin-top: 14px; font-size: 13px; color: #7d869b; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <h1>PRISM RALLY</h1>
+    <p class="sub">両手のパドルでボールを打ち、正面の壁のパネルを割る</p>
+    <ul>
+      <li>打った手の色がボールに付く（左手 <span class="c">シアン</span>／右手 <span class="a">アンバー</span>）</li>
+      <li>同じ色のパネルに当てると、つながった同色パネルが<b>塊ごと</b>割れる（n 枚で n×n×100 点）</li>
+      <li>違う色・灰色のパネルに当てると、割れずにボールの色へ<b>塗り替わる</b></li>
+      <li><span class="p">◆ 白いプリズム</span>はどの色でも割れて、上下左右のパネルをボールの色に塗る</li>
+      <li>側壁・天井・床で跳ねてから壁に届くと <b>BANK ×2</b></li>
+      <li>ラリー 3 回ごとに倍率アップ（最大 ×10）。10 ラリーごとにボーナス。後ろにそらすとライフ −1</li>
+      <li><span class="j">★ 金の JACKPOT</span>はどの色でも割れて 7777 点</li>
+      <li>割るほど FEVER ゲージがたまり、満タンで <span class="r">FEVER</span>：10 秒間どの色でも塊ごと割れて得点 2 倍</li>
+      <li>強く振れば速い球、こするように振ればカーブ</li>
+    </ul>
+    <div class="btns">
+      <button id="vr" disabled>VR で遊ぶ</button>
+      <button id="pc">PC で試す</button>
+    </div>
+    <p class="note" id="vrnote">VR 対応ブラウザ（Meta Quest など）で開くと「VR で遊ぶ」が押せます。<br>
+      PC 操作：マウスでパドル移動・押している間に振る・右クリック／スペースで色を切り替え</p>
+  </div>
+</div>
+<p style="position:fixed;left:12px;top:10px;margin:0;font-size:13px"><a href="../vr-games/" style="color:#7d869b">← VR ゲーム一覧</a></p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

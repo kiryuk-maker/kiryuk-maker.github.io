@@ -1,0 +1,858 @@
+import * as THREE from './vendor/three.module.js';
+
+// ===== 定数 =====
+const Q = new URLSearchParams(location.search);
+const BOT = Q.has('bot');
+const ROOM_W = 3.0, ROOM_H = 3.6, FRONT_Z = -6.0, MISS_Z = 1.3, BACK_Z = 2.0;
+const HALF_W = ROOM_W / 2;
+const BALL_R = 0.075;
+const G = 1.4;               // 月くらいの弱い重力
+const MAGNUS = 0.13;         // カーブの効き
+const E_WALL = 0.94, E_FLOOR = 0.78, E_FRONT = 0.9, E_PAD = 0.8;
+const VMAX = 14;
+const ASSIST = 0.65;         // 正面の壁から返る球をプレイヤーの手の届く範囲へ寄せる強さ
+const SUB = 8;               // 1フレームを何分割して当たり判定するか
+const COLS = 7, ROWS = 5, CELL = 0.4, GAP = 0.025, PITCH = CELL + GAP;
+const GRID_X0 = -(COLS * PITCH - GAP) / 2;
+const GRID_Y1 = 2.55;   // パネル上端（下端は 0.43m）
+const PANEL_FACE = FRONT_Z + 0.06;
+const BLADE_R = 0.12, BLADE_OFF = 0.16;
+const COLOR = { c: 0x34dcff, a: 0xffa43a, g: 0x4d5566, p: 0xffffff, w: 0xf4f6fb, r: 0xff4fd8, j: 0xffd23a };
+const CSS = { c: '#34dcff', a: '#ffa43a', w: '#f4f6fb', r: '#ff4fd8', j: '#ffd23a' };
+const FEVER_TIME = 10;
+
+const V3 = THREE.Vector3;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ===== レンダラーとシーン =====
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060c);
+scene.fog = new THREE.Fog(0x05060c, 7, 16);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.03, 60);
+function deskCamera() { camera.position.set(0, 1.55, 1.6); camera.lookAt(0, 1.4, FRONT_Z); }
+deskCamera();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ===== 部屋 =====
+function buildRoom() {
+  const len = BACK_Z - FRONT_Z, midZ = (BACK_Z + FRONT_Z) / 2;
+  const mat = (c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, len), mat(0x090c18));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, midZ); scene.add(floor);
+  const ceil = floor.clone(); ceil.position.y = ROOM_H; scene.add(ceil);
+  for (const s of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(len, ROOM_H), mat(0x0a0e1d));
+    w.rotation.y = Math.PI / 2; w.position.set(s * HALF_W, ROOM_H / 2, midZ); scene.add(w);
+  }
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), mat(0x0c1125));
+  front.position.set(0, ROOM_H / 2, FRONT_Z); scene.add(front);
+
+  // 奥行きが分かるように 1m ごとの枠線と床の線
+  const pts = [];
+  const ring = (z) => {
+    const c = [[-HALF_W, 0], [HALF_W, 0], [HALF_W, ROOM_H], [-HALF_W, ROOM_H]];
+    for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; pts.push(p[0], p[1], z, q[0], q[1], z); }
+  };
+  for (let z = FRONT_Z + 1; z <= BACK_Z; z += 1) ring(z);
+  for (let x = -HALF_W + 0.5; x < HALF_W; x += 0.5) pts.push(x, 0.001, FRONT_Z, x, 0.001, BACK_Z);
+  for (const [x, y] of [[-HALF_W, 0], [HALF_W, 0], [-HALF_W, ROOM_H], [HALF_W, ROOM_H]]) pts.push(x, y, FRONT_Z, x, y, BACK_Z);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.LineSegments(g, lineMat));
+  pts.length = 0; ring(FRONT_Z + 0.002);
+  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.LineSegments(g2, frontLineMat));
+  // 立ち位置の目印
+  const mark = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.31, 48), markMat);
+  mark.rotation.x = -Math.PI / 2; mark.position.y = 0.003; scene.add(mark);
+}
+const lineMat = new THREE.LineBasicMaterial({ color: 0x1f2b4d });
+const frontLineMat = new THREE.LineBasicMaterial({ color: 0x5b6ea8 });
+const markMat = new THREE.MeshBasicMaterial({ color: 0x2a3a66 });
+buildRoom();
+// 当たるたびに部屋の線が光る（画面全体は光らせない）
+const BASE_LINE = new THREE.Color(0x1f2b4d), BASE_FRONT = new THREE.Color(0x5b6ea8), BASE_MARK = new THREE.Color(0x2a3a66);
+const pulseCol = new THREE.Color(); let pulseK = 0;
+function roomPulse(hex, k = 1) { pulseCol.setHex(hex); pulseK = Math.max(pulseK, k); }
+function updateRoom(dt, t) {
+  pulseK = Math.max(0, pulseK - dt * 2.5);
+  if (game.feverT > 0) pulseCol.setHSL((t * 0.6) % 1, 0.9, 0.6), pulseK = Math.max(pulseK, 0.55 + 0.25 * beatPulse);
+  lineMat.color.copy(BASE_LINE).lerp(pulseCol, pulseK * 0.8);
+  frontLineMat.color.copy(BASE_FRONT).lerp(pulseCol, pulseK);
+  markMat.color.copy(BASE_MARK).lerp(pulseCol, Math.min(1, pulseK + beatPulse * 0.3));
+}
+
+// ===== 文字（キャンバス） =====
+function canvasPlane(w, h, cw, ch) {
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+  return { cv, ctx: cv.getContext('2d'), tex, mesh };
+}
+const FONT = 'system-ui, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif';
+
+const hud = canvasPlane(2.9, 0.7, 1024, 248);
+hud.mesh.position.set(0, 3.1, FRONT_Z + 0.02); scene.add(hud.mesh);
+const msg = canvasPlane(2.4, 1.2, 1024, 512);
+msg.mesh.position.set(0, 1.7, -2.8); msg.mesh.renderOrder = 10; scene.add(msg.mesh);
+
+// 大きな煽り文字（NICE! / AMAZING!! など）
+const hypeP = canvasPlane(3.0, 0.9, 1024, 307);
+hypeP.mesh.position.set(0, 2.75, FRONT_Z + 2.2); hypeP.mesh.visible = false; hypeP.mesh.renderOrder = 9; scene.add(hypeP.mesh);
+let hypeT = 0, hypeDur = 1;
+function hype(text, color, sub = '', dur = 1.1) {
+  const { ctx, cv } = hypeP;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `italic 900 ${sub ? 150 : 170}px ${FONT}`;
+  const grad = ctx.createLinearGradient(0, 40, 0, 240);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.55, color); grad.addColorStop(1, color);
+  ctx.lineWidth = 18; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.strokeText(text, 512, sub ? 120 : 150);
+  ctx.fillStyle = grad; ctx.fillText(text, 512, sub ? 120 : 150);
+  if (sub) {
+    ctx.font = `800 64px ${FONT}`; ctx.lineWidth = 10; ctx.strokeText(sub, 512, 250);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(sub, 512, 250);
+  }
+  hypeP.tex.needsUpdate = true; hypeP.mesh.visible = true; hypeT = dur; hypeDur = dur;
+}
+function updateHype(dt) {
+  if (hypeT <= 0) return;
+  hypeT -= dt;
+  const age = hypeDur - hypeT;
+  const s = age < 0.12 ? 0.4 + (age / 0.12) * 0.85 : age < 0.22 ? 1.25 - (age - 0.12) * 2.5 : 1;   // ポンと弾む
+  hypeP.mesh.scale.setScalar(s);
+  hypeP.mesh.rotation.z = Math.sin(age * 30) * 0.03 * Math.max(0, 1 - age * 3);
+  hypeP.mesh.material.opacity = Math.min(1, hypeT * 3);
+  if (hypeT <= 0) hypeP.mesh.visible = false;
+}
+
+// 壁に広がる衝撃波
+const waves = [];
+for (let i = 0; i < 8; i++) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  m.visible = false; scene.add(m); waves.push({ m, t: 0, dur: 0.4, size: 1 });
+}
+let waveIdx = 0;
+function shock(pos, hex, size = 1, z = PANEL_FACE + 0.02) {
+  const w = waves[waveIdx++ % waves.length];
+  w.m.position.set(pos.x, pos.y, z); w.m.material.color.setHex(hex);
+  w.m.visible = true; w.t = 0; w.size = size; w.dur = 0.3 + size * 0.15;
+}
+function updateWaves(dt) {
+  for (const w of waves) {
+    if (!w.m.visible) continue;
+    w.t += dt; const k = w.t / w.dur;
+    if (k >= 1) { w.m.visible = false; continue; }
+    w.m.scale.setScalar(0.1 + k * w.size); w.m.material.opacity = (1 - k) * 0.9;
+  }
+}
+
+// ===== ボール =====
+const ball = {
+  pos: new V3(0, 1.3, -0.7), vel: new V3(), spin: new V3(),
+  color: 'w', bank: false, fromPaddle: false, slowT: 0,
+};
+const ballMat = new THREE.MeshBasicMaterial({ color: COLOR.w });
+const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), ballMat);
+const glowMat = new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.22, depthWrite: false });
+const glow = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 1.9, 20, 12), glowMat);
+ballMesh.add(glow); scene.add(ballMesh);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24),
+  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+// 正面の壁に映るボールの位置（狙いの目安）
+const wallDot = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 32),
+  new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.0, depthWrite: false }));
+wallDot.position.z = PANEL_FACE + 0.005; scene.add(wallDot);
+// 尾
+const TRAIL = 12;
+const trailMat = new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.3, depthWrite: false });
+const trail = new THREE.InstancedMesh(new THREE.SphereGeometry(BALL_R, 10, 6), trailMat, TRAIL);
+trail.frustumCulled = false; scene.add(trail);
+const trailPts = Array.from({ length: TRAIL }, () => new V3(0, -10, 0));
+
+function setBallColor(k) {
+  ball.color = k; ballMat.color.setHex(COLOR[k]); glowMat.color.setHex(COLOR[k]);
+  trailMat.color.setHex(COLOR[k]); wallDot.material.color.setHex(COLOR[k]);
+}
+
+// ===== パネル =====
+let grid = [];
+const panelGeo = new THREE.BoxGeometry(CELL, CELL, 0.06);
+const panelGroup = new THREE.Group(); scene.add(panelGroup);
+const anims = [];
+function cellCenter(r, c) { return new V3(GRID_X0 + c * PITCH + CELL / 2, GRID_Y1 - r * PITCH - CELL / 2, FRONT_Z + 0.03); }
+function makeCell(r, c, type) {
+  const mesh = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: COLOR[type] }));
+  mesh.position.copy(cellCenter(r, c)); panelGroup.add(mesh);
+  return { r, c, type, mesh };
+}
+function clearGrid() {
+  for (const row of grid) for (const cell of row) if (cell) panelGroup.remove(cell.mesh);
+  for (const a of anims) panelGroup.remove(a.mesh);
+  anims.length = 0;
+  grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+}
+function buildWave(w) {
+  clearGrid();
+  const rows = Math.min(ROWS, 2 + w);
+  const r0 = Math.floor((ROWS - rows) / 2);           // 少ない段は中央の高さに置く
+  const grayRate = w >= 2 ? Math.min(0.25, 0.08 + 0.04 * w) : 0;
+  for (let r = r0; r < r0 + rows; r++) for (let c = 0; c < COLS; c++) {
+    const t = Math.random() < grayRate ? 'g' : (Math.random() < 0.5 ? 'c' : 'a');
+    grid[r][c] = makeCell(r, c, t);
+  }
+  const special = (type) => {
+    const r = r0 + Math.floor(Math.random() * rows), c = Math.floor(Math.random() * COLS);
+    const cell = grid[r][c]; cell.type = type; cell.mesh.material.color.setHex(COLOR[type]);
+  };
+  if (w >= 3) for (let i = 0, n = w >= 6 ? 3 : w >= 4 ? 2 : 1; i < n; i++) special('p');
+  if (w >= 2 ? Math.random() < 0.6 : true) special('j');     // 金の JACKPOT パネル
+}
+function remaining() { let n = 0; for (const row of grid) for (const c of row) if (c) n++; return n; }
+function flood(start) {
+  const out = [], seen = new Set([start]), q = [start];
+  while (q.length) {
+    const cell = q.pop(); out.push(cell);
+    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = grid[cell.r + dr]?.[cell.c + dc];
+      if (n && !seen.has(n) && n.type === start.type) { seen.add(n); q.push(n); }
+    }
+  }
+  return out;
+}
+function flipCell(cell, type, delay = 0) {
+  cell.type = type;
+  anims.push({ mesh: cell.mesh, kind: 'flip', t: -delay, dur: 0.22, color: COLOR[type], done: false });
+}
+function breakCell(cell, delay) {
+  grid[cell.r][cell.c] = null;
+  anims.push({ mesh: cell.mesh, kind: 'break', t: -delay, dur: 0.28, color: COLOR[cell.type === 'p' ? 'p' : cell.type] });
+}
+function updateAnims(dt) {
+  for (let i = anims.length - 1; i >= 0; i--) {
+    const a = anims[i]; a.t += dt;
+    if (a.t < 0) continue;
+    const k = Math.min(1, a.t / a.dur);
+    if (a.kind === 'flip') {
+      a.mesh.rotation.y = Math.PI * k;
+      if (k >= 0.5 && !a.done) { a.mesh.material.color.setHex(a.color); a.done = true; }
+      if (k >= 1) { a.mesh.rotation.y = 0; anims.splice(i, 1); }
+    } else {
+      if (!a.burst) { a.burst = true; burst(a.mesh.position, a.color, game.feverT > 0 ? 16 : 11); }
+      a.mesh.scale.setScalar(1 - k); a.mesh.position.z = FRONT_Z + 0.03 + k * 0.4;
+      if (k >= 1) { panelGroup.remove(a.mesh); a.mesh.material.dispose(); anims.splice(i, 1); }
+    }
+  }
+  // プリズムは虹色、JACKPOT はきらめく。全パネルが曲の拍に合わせて弾む
+  const t = performance.now() / 1000;
+  const beatS = 1 + beatPulse * 0.07;
+  for (const row of grid) for (const c of row) {
+    if (!c || anims.some(a => a.mesh === c.mesh)) continue;
+    c.mesh.scale.set(beatS, beatS, 1);
+    if (c.type === 'p') c.mesh.material.color.setHSL((t * 0.25 + c.c * 0.1) % 1, 0.6, 0.82);
+    else if (c.type === 'j') c.mesh.material.color.setHSL(0.13, 1, 0.5 + 0.18 * Math.sin(t * 9 + c.c));
+    else if (game.feverT > 0) c.mesh.material.color.setHex(COLOR[c.type]).offsetHSL(0, 0, 0.12 * Math.sin(t * 12 + c.r + c.c));
+  }
+}
+
+// ===== 破片 =====
+const PCOUNT = 420;
+const partGeo = new THREE.BoxGeometry(0.05, 0.05, 0.05);
+const confGeo = new THREE.BoxGeometry(0.06, 0.035, 0.004);
+const parts = [];
+for (let i = 0; i < PCOUNT; i++) {
+  const m = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide }));
+  m.visible = false; scene.add(m); parts.push({ m, v: new V3(), life: 0, g: 6, drag: 0 });
+}
+let partIdx = 0;
+function burst(p, color, n, power = 1) {
+  for (let i = 0; i < n; i++) {
+    const q = parts[partIdx++ % PCOUNT];
+    q.m.geometry = partGeo; q.g = 6; q.drag = 0;
+    q.m.visible = true; q.m.position.copy(p); q.m.material.color.setHex(color); q.m.material.opacity = 1;
+    q.m.scale.setScalar(0.6 + Math.random() * 0.8);
+    q.v.set((Math.random() - 0.5) * 5, Math.random() * 4 - 0.5, 1 + Math.random() * 4).multiplyScalar(power); q.life = 0.7 + Math.random() * 0.5;
+  }
+}
+// 紙吹雪（WAVE クリア・JACKPOT・FEVER）
+function confetti(n, colors, nearZ = -1.5) {
+  for (let i = 0; i < n; i++) {
+    const q = parts[partIdx++ % PCOUNT];
+    q.m.geometry = confGeo; q.g = 0.9; q.drag = 1.6;
+    q.m.visible = true; q.m.scale.setScalar(1);
+    q.m.position.set((Math.random() - 0.5) * ROOM_W, ROOM_H - 0.1 - Math.random() * 0.4, lerp(FRONT_Z + 0.5, nearZ, Math.random()));
+    q.m.material.color.setHex(colors[i % colors.length]); q.m.material.opacity = 1;
+    q.v.set((Math.random() - 0.5) * 1.5, -Math.random() * 0.5, (Math.random() - 0.5) * 1.5); q.life = 2.2 + Math.random() * 1.5;
+  }
+}
+function updateParts(dt) {
+  for (const q of parts) {
+    if (!q.m.visible) continue;
+    q.life -= dt; if (q.life <= 0) { q.m.visible = false; continue; }
+    q.v.y -= q.g * dt; if (q.drag) q.v.multiplyScalar(Math.exp(-q.drag * dt));
+    q.m.position.addScaledVector(q.v, dt);
+    q.m.rotation.x += dt * 6; q.m.rotation.y += dt * 4; q.m.material.opacity = Math.min(1, q.life * 2);
+  }
+}
+
+// ===== 得点ポップアップ =====
+const pops = [];
+for (let i = 0; i < 6; i++) {
+  const p = canvasPlane(2.4, 0.6, 512, 128); p.mesh.visible = false; scene.add(p.mesh);
+  pops.push({ ...p, life: 0 });
+}
+let popIdx = 0;
+function popup(pos, text, color) {
+  const p = pops[popIdx++ % pops.length];
+  const { ctx, cv } = p; ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.font = `italic 900 ${text.length > 14 ? 52 : 66}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(text, 256, 64);
+  ctx.fillStyle = color; ctx.fillText(text, 256, 64); p.tex.needsUpdate = true;
+  p.mesh.position.set(clamp(pos.x, -0.6, 0.6), clamp(pos.y, 0.6, 2.6), FRONT_Z + 0.5);
+  p.mesh.visible = true; p.life = 1.3; p.mesh.scale.setScalar(0.5);
+}
+function updatePops(dt) {
+  for (const p of pops) {
+    if (!p.mesh.visible) continue;
+    p.life -= dt; if (p.life <= 0) { p.mesh.visible = false; continue; }
+    p.mesh.position.y += dt * 0.35; p.mesh.material.opacity = Math.min(1, p.life * 1.5);
+    p.mesh.scale.setScalar(Math.min(1.15, p.mesh.scale.x + dt * 6));
+  }
+}
+
+// ===== 音 =====
+let ac = null;
+function audio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, dur = 0.12, type = 'sine', vol = 0.18, when = 0, slide = 0) {
+  if (!ac) return;
+  const t0 = ac.currentTime + when;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+let noiseBuf = null;
+function noise(dur = 0.04, vol = 0.06, when = 0, hp = 6000) {
+  if (!ac) return;
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const t0 = ac.currentTime + when;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp;
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start(t0); src.stop(t0 + dur + 0.02);
+}
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
+const note = (i) => 2 ** ((PENTA[i % PENTA.length] + 12 * Math.floor(i / PENTA.length)) / 12);
+const sfx = {
+  // ラリーが続くほど打球音の音程が上がっていく
+  paddle: (s, rally) => { const f = 262 * note(Math.min(rally, 20)); tone(f, 0.09, 'triangle', 0.26); tone(f * 2, 0.05, 'square', 0.04); noise(0.03, 0.08 + s * 0.006, 0, 2500); },
+  coin: (n = 1) => { for (let i = 0; i < n; i++) { tone(1976, 0.06, 'square', 0.07, i * 0.07); tone(2637, 0.22, 'square', 0.07, i * 0.07 + 0.06); } },
+  multUp: (m) => { tone(523 * note(m), 0.12, 'sawtooth', 0.09); tone(523 * note(m + 2), 0.2, 'sawtooth', 0.09, 0.08); },
+  fever: () => { for (let i = 0; i < 10; i++) tone(330 * note(i), 0.14, 'sawtooth', 0.1, i * 0.05); noise(0.6, 0.12, 0.5, 1500); },
+  jackpot: () => { for (let i = 0; i < 14; i++) tone(784 * note(i % 7), 0.1, 'square', 0.08, i * 0.06); sfx.coin(6); },
+  wall: () => tone(140, 0.08, 'sine', 0.2, 0, 0.6),
+  side: () => tone(260, 0.05, 'sine', 0.08),
+  flip: () => tone(660, 0.07, 'square', 0.06, 0, 1.5),
+  pop: (n) => { for (let i = 0; i < Math.min(n, 12); i++) tone(523.25 * 2 ** (PENTA[i] / 12), 0.18, 'triangle', 0.16, i * 0.045); },
+  prism: () => { for (let i = 0; i < 6; i++) tone(880 * 2 ** (i * 4 / 12), 0.25, 'sine', 0.1, i * 0.03); },
+  miss: () => tone(300, 0.5, 'sawtooth', 0.12, 0, 0.3),
+  clear: () => { [0, 4, 7, 12].forEach((s, i) => tone(392 * 2 ** (s / 12), 0.6, 'triangle', 0.14, i * 0.09)); },
+};
+
+// BGM：キック・ハイハット・ベース。倍率と FEVER でテンポと音数が増える
+let nextBeat = 0, beatN = 0, beatPulse = 0;
+const BASS = [0, 0, 7, 5, 0, 0, 10, 7];
+function updateMusic(dt) {
+  beatPulse = Math.max(0, beatPulse - dt * 4);
+  const playing = ac && (game.state === 'live' || game.state === 'serve' || game.state === 'clear');
+  if (!playing) { nextBeat = 0; return; }
+  const fever = game.feverT > 0, m = mult();
+  const bpm = fever ? 156 : 112 + m * 3;
+  const step = 60 / bpm / 2;                       // 8分音符
+  if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
+  while (nextBeat < ac.currentTime + 0.12) {
+    const when = nextBeat - ac.currentTime, i = beatN++ % 8;
+    if (i % 2 === 0) { tone(110, 0.16, 'sine', 0.22, when, 0.35); setTimeout(() => { beatPulse = 1; }, when * 1000); }
+    if (m >= 2 || fever) noise(0.03, i % 2 ? 0.05 : 0.025, when);
+    if (m >= 3 || fever) tone(55 * 2 ** (BASS[i] / 12) * (fever ? 2 : 1), step * 0.9, 'sawtooth', 0.05, when);
+    if ((m >= 6 || fever) && i % 2 === 1) tone(440 * note((beatN * 3) % 9), 0.08, 'square', 0.03, when);
+    nextBeat += step;
+  }
+}
+
+// ===== パドル =====
+function makePaddleMesh() {
+  const g = new THREE.Group();
+  const bladeMat = new THREE.MeshBasicMaterial({ color: COLOR.c, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+  const blade = new THREE.Mesh(new THREE.CylinderGeometry(BLADE_R, BLADE_R, 0.014, 40).rotateZ(Math.PI / 2), bladeMat);
+  blade.position.set(0, 0, -BLADE_OFF);
+  const rimMat = new THREE.MeshBasicMaterial({ color: COLOR.c });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(BLADE_R, 0.008, 8, 48).rotateY(Math.PI / 2), rimMat);
+  blade.add(rim);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.019, 0.11, 12).rotateX(Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0x2a3147 }));
+  handle.position.z = -0.01;
+  g.add(blade, handle);
+  return { g, blade, bladeMat, rimMat };
+}
+function makePaddle(parent, colorKey) {
+  const m = makePaddleMesh(); parent.add(m.g);
+  const p = { ...m, color: colorKey, curC: new V3(), prevC: new V3(), curN: new V3(1, 0, 0), prevN: new V3(1, 0, 0),
+    vel: new V3(), lastD: null, cool: 0, active: false, fresh: true, source: null };
+  setPaddleColor(p, colorKey);
+  return p;
+}
+function setPaddleColor(p, k) { p.color = k; p.bladeMat.color.setHex(COLOR[k]); p.rimMat.color.setHex(COLOR[k]); }
+function readPaddle(p, dt) {
+  p.blade.updateWorldMatrix(true, false);
+  p.prevC.copy(p.curC); p.prevN.copy(p.curN);
+  p.blade.getWorldPosition(p.curC);
+  p.curN.setFromMatrixColumn(p.blade.matrixWorld, 0).normalize();
+  if (p.fresh) { p.prevC.copy(p.curC); p.prevN.copy(p.curN); p.lastD = null; p.fresh = false; }
+  p.vel.subVectors(p.curC, p.prevC).divideScalar(Math.max(dt, 1e-3));
+  p.cool = Math.max(0, p.cool - dt);
+}
+
+// VR コントローラー
+const vrPaddles = [];
+for (let i = 0; i < 2; i++) {
+  const grip = renderer.xr.getControllerGrip(i);
+  scene.add(grip);
+  const p = makePaddle(grip, i === 0 ? 'c' : 'a');
+  p.grip = grip; p.g.visible = false;
+  grip.addEventListener('connected', (e) => {
+    p.source = e.data; p.fresh = true; p.g.visible = true;
+    setPaddleColor(p, e.data.handedness === 'left' ? 'c' : 'a');
+  });
+  grip.addEventListener('disconnected', () => { p.source = null; p.g.visible = false; p.active = false; });
+  vrPaddles.push(p);
+}
+function haptic(p, v, ms) {
+  try { p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(v, ms); } catch (_) { /* 未対応 */ }
+}
+
+// PC 用パドル（マウス）
+const deskRoot = new THREE.Group(); scene.add(deskRoot);
+const deskAim = new V3(), XAXIS = new V3(1, 0, 0), bladeOff = new V3();
+const deskPaddle = makePaddle(deskRoot, 'a');
+let deskMode = false;
+const mouse = new THREE.Vector2(0, -0.1);
+let mouseDown = false, deskZ = -0.45;
+const ray = new THREE.Raycaster();
+addEventListener('pointermove', (e) => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+addEventListener('pointerdown', (e) => { if (!deskMode) return; audio(); if (e.button === 2) toggleDeskColor(); else mouseDown = true; });
+addEventListener('pointerup', () => { mouseDown = false; });
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => { if (e.code === 'Space' && deskMode) { toggleDeskColor(); e.preventDefault(); } });
+function toggleDeskColor() { setPaddleColor(deskPaddle, deskPaddle.color === 'c' ? 'a' : 'c'); }
+function updateDesk(dt) {
+  let tx, ty, swing = mouseDown;
+  if (BOT) {
+    swing = game.state !== 'live' ? (bob % 1.2) > 0.6 : (ball.vel.z > 0 && ball.pos.z > -1.6);
+    tx = ball.pos.x; ty = ball.pos.y;
+    deskAim.set(Math.sin(bob * 1.3) * 0.25, 0.08 + Math.sin(bob * 0.7) * 0.1, -1);
+    if (ball.fromPaddle === false && ball.vel.z > 0 && ball.pos.z > -1.6 && Math.random() < 0.02) toggleDeskColor();
+  } else {
+    ray.setFromCamera(mouse, camera);
+    const o = ray.ray.origin, d = ray.ray.direction, t = (deskZ - o.z) / d.z;
+    tx = o.x + d.x * t; ty = o.y + d.y * t;
+    deskAim.set(clamp(tx, -1.3, 1.3) * 0.12, 0.1, -1);   // 少し上向き・端では外へ
+  }
+  deskZ = lerp(deskZ, swing ? -1.0 : -0.45, Math.min(1, dt * 22));
+  deskRoot.quaternion.setFromUnitVectors(XAXIS, deskAim.normalize());
+  bladeOff.set(0, 0, -BLADE_OFF).applyQuaternion(deskRoot.quaternion);
+  deskRoot.position.set(clamp(tx, -1.3, 1.3), clamp(ty, 0.25, 2.8), deskZ).sub(bladeOff);
+}
+
+// ===== ゲームの状態 =====
+const game = {
+  state: 'title', score: 0, shown: 0, lives: 3, wave: 1, rally: 0, lockT: 0, timer: 0,
+  gauge: 0, feverT: 0, record: false, lastPaddle: null,
+  best: Number(localStorage.getItem('prismRallyBest') || 0),
+};
+const MAX_MULT = 10;
+const mult = () => Math.min(MAX_MULT, 1 + Math.floor(game.rally / 3));
+const vMin = () => Math.min(7.5, 4 + 0.35 * (game.wave - 1));
+const head = new V3();
+function getHead() {
+  if (renderer.xr.isPresenting) { camera.getWorldPosition(head); head.y = Math.max(head.y, 1.0); }
+  else head.set(0, 1.45, 0);
+  return head;
+}
+const servePos = new V3();
+function ballToServe() {
+  const h = getHead();
+  servePos.set(clamp(h.x, -1.0, 1.0), h.y - 0.35, renderer.xr.isPresenting ? h.z - 0.55 : -0.8);
+  ball.pos.copy(servePos); ball.vel.set(0, 0, 0); ball.spin.set(0, 0, 0);
+  ball.fromPaddle = false; ball.bank = false; ball.slowT = 0;
+  setBallColor('w');
+  for (const p of trailPts) p.copy(servePos);
+}
+function startGame() {
+  game.score = 0; game.shown = 0; game.lives = 3; game.wave = 1; game.rally = 0;
+  game.gauge = 0; game.feverT = 0; game.record = false;
+  buildWave(1); drawHud(); showMsg(null);
+}
+
+function drawHud() {
+  const { ctx, cv } = hud;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = 'rgba(8,11,24,.82)'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 92px ${FONT}`; ctx.fillStyle = game.shown < game.score ? '#ffe066' : '#ffffff'; ctx.textAlign = 'left';
+  ctx.fillText(String(Math.floor(game.shown)).padStart(8, '0'), 36, 82);
+  const m = mult();
+  ctx.textAlign = 'center'; ctx.fillStyle = m >= MAX_MULT ? '#ff4fd8' : m > 1 ? '#ffe066' : '#5d6782';
+  ctx.fillText(m >= MAX_MULT ? 'MAX' : `×${m}`, 620, 82);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#9fb0d8'; ctx.font = `700 64px ${FONT}`;
+  ctx.fillText(`WAVE ${game.wave}`, 990, 82);
+  ctx.textAlign = 'left'; ctx.font = `700 52px ${FONT}`;
+  ctx.fillStyle = '#ff6b8a'; ctx.fillText('●'.repeat(Math.max(0, game.lives)) + '○'.repeat(Math.max(0, 3 - game.lives)), 36, 190);
+  // FEVER ゲージ
+  const gx = 250, gw = 500, gy = 168, gh = 44;
+  ctx.fillStyle = '#1a2036'; ctx.fillRect(gx, gy, gw, gh);
+  const fv = game.feverT > 0, k = fv ? game.feverT / FEVER_TIME : game.gauge;
+  const gr = ctx.createLinearGradient(gx, 0, gx + gw, 0);
+  gr.addColorStop(0, '#34dcff'); gr.addColorStop(0.5, '#ff4fd8'); gr.addColorStop(1, '#ffd23a');
+  ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw * k, gh);
+  ctx.textAlign = 'center'; ctx.font = `italic 900 38px ${FONT}`; ctx.fillStyle = '#ffffff';
+  ctx.fillText(fv ? 'FEVER!!' : k >= 0.999 ? 'READY' : 'FEVER', gx + gw / 2, gy + gh / 2 + 2);
+  ctx.textAlign = 'right'; ctx.font = `700 40px ${FONT}`; ctx.fillStyle = '#7d89a8';
+  ctx.fillText(`RALLY ${game.rally}`, 990, 172); ctx.fillText(`BEST ${game.best}`, 990, 218);
+  hud.tex.needsUpdate = true;
+}
+let msgT = 0;
+function showMsg(lines, dur = 0) {
+  const { ctx, cv } = msg;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  msg.mesh.visible = !!lines; msgT = dur;
+  if (!lines) return;
+  ctx.fillStyle = 'rgba(6,8,18,.72)';
+  ctx.beginPath(); ctx.roundRect(8, 8, cv.width - 16, cv.height - 16, 36); ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const gap = cv.height / (lines.length + 1);
+  lines.forEach(([text, size, color], i) => {
+    ctx.font = `800 ${size}px ${FONT}`; ctx.fillStyle = color || '#e8ecf5';
+    ctx.fillText(text, cv.width / 2, gap * (i + 1));
+  });
+  msg.tex.needsUpdate = true;
+}
+function titleMsg() {
+  showMsg([
+    ['PRISM RALLY', 104, '#ffffff'],
+    ['浮いているボールを打つと開始', 46, '#ffe066'],
+    ['左手＝シアン　右手＝アンバー', 40, '#9fb0d8'],
+    ['同じ色 → 塊ごと割れる　違う色 → 塗り替え', 40, '#9fb0d8'],
+    ['ゲージ満タンで FEVER！　金のパネルは JACKPOT', 40, '#ff8ee6'],
+  ]);
+}
+
+const dbg = { front: [] };
+// ===== 当たり =====
+const tmp = new V3(), tmp2 = new V3(), nrm = new V3(), ctr = new V3(), acc = new V3();
+function canHit() {
+  if (game.state === 'clear') return false;
+  if (game.state === 'over' && game.lockT > 0) return false;
+  return true;
+}
+function checkPaddle(p, a) {
+  if (!p.active || p.cool > 0 || !canHit()) return;
+  ctr.lerpVectors(p.prevC, p.curC, a);
+  nrm.lerpVectors(p.prevN, p.curN, a).normalize();
+  tmp.subVectors(ball.pos, ctr);
+  const d = tmp.dot(nrm);
+  const radial = tmp2.copy(tmp).addScaledVector(nrm, -d).length();
+  const prev = p.lastD; p.lastD = d;
+  if (radial > BLADE_R + BALL_R * 0.6) return;
+  const crossed = prev !== null && Math.sign(prev) !== Math.sign(d) && Math.abs(prev) < 0.4;
+  if (Math.abs(d) > BALL_R + 0.012 && !crossed) return;
+  const side = crossed ? Math.sign(prev) || 1 : Math.sign(d) || 1;
+  nrm.multiplyScalar(side);
+  const rel = tmp.subVectors(ball.vel, p.vel);
+  const vn = rel.dot(nrm);
+  if (vn >= 0) return;
+  const vt = tmp2.copy(rel).addScaledVector(nrm, -vn);
+  ball.spin.crossVectors(vt, nrm).multiplyScalar(1.0);
+  ball.vel.copy(p.vel).addScaledVector(nrm, -E_PAD * vn).addScaledVector(vt, 0.55);
+  if (ball.vel.z > -2.0) ball.vel.z = -2.0;        // 必ず正面の壁へ向かう
+  const s = ball.vel.length();
+  ball.vel.multiplyScalar(clamp(s, vMin(), VMAX) / s);
+  tmp.subVectors(ball.pos, ctr);
+  tmp.addScaledVector(nrm, -tmp.dot(nrm));          // 面に沿った位置はそのまま、面の外へ押し出す
+  ball.pos.copy(ctr).add(tmp).addScaledVector(nrm, BALL_R + 0.014);
+  p.cool = 0.15; p.lastD = null;
+  onPaddleHit(p, s);
+}
+function onPaddleHit(p, speed) {
+  if (game.state === 'title' || game.state === 'over') startGame();
+  game.state = 'live';
+  const before = mult();
+  game.rally++;
+  setBallColor(game.feverT > 0 ? 'r' : p.color);
+  ball.fromPaddle = true; ball.bank = false; game.lastPaddle = p;
+  sfx.paddle(Math.min(speed, 14), game.rally);
+  haptic(p, clamp(0.35 + speed / 18, 0.35, 1), 45);
+  shock(ball.pos, COLOR[ball.color], 0.6, ball.pos.z);
+  const m = mult();
+  if (m > before) { sfx.multUp(m); popup(new V3(0, 2.4, 0), m >= MAX_MULT ? 'MAX ×10!!' : `×${m} UP!`, '#ffe066'); }
+  if (game.rally % 10 === 0) { addScore(game.rally * 100); hype(`${game.rally} RALLY!`, '#7dfcff', `+${game.rally * 100}`, 0.9); sfx.coin(2); }
+  drawHud();
+}
+function onSurface(kind, impact) {
+  if (ball.fromPaddle) ball.bank = true;
+  if (impact > 1.0) (kind === 'floor' ? sfx.wall : sfx.side)();
+}
+function hitFront() {
+  sfx.wall();
+  const c = Math.floor((ball.pos.x - GRID_X0 + GAP / 2) / PITCH);
+  const r = Math.floor((GRID_Y1 - ball.pos.y + GAP / 2) / PITCH);
+  const cell = grid[r]?.[c];
+  dbg.front.push([+ball.pos.x.toFixed(2), +ball.pos.y.toFixed(2), r, c, cell ? cell.type : '-', game.state, ball.color]); if (dbg.front.length > 20) dbg.front.shift();
+  const bank = ball.bank && ball.fromPaddle;
+  if (game.state === 'live') shock(ball.pos, COLOR[ball.color], cell ? 1.2 : 0.7);
+  if (cell && game.state === 'live' && ball.color !== 'w') {
+    const fever = game.feverT > 0;
+    const m = mult() * (bank ? 2 : 1) * (fever ? 2 : 1);
+    const tag = `${bank ? ' BANK' : ''}${fever ? ' FEVER' : ''}`;
+    const col = ball.color === 'r' ? 'p' : ball.color;          // FEVER 中の塗りは白（プリズム扱いにはしない）
+    if (cell.type === 'j') {
+      const pts = 7777 * m; addScore(pts);
+      breakCell(cell, 0); sfx.jackpot(); confetti(90, [COLOR.j, 0xffffff, 0xfff1a8]);
+      shock(ball.pos, COLOR.j, 3.5); roomPulse(COLOR.j, 1);
+      hype('JACKPOT!!', '#ffd23a', `+${pts}${tag}`, 1.6); fillGauge(0.35);
+      hapticLast(1, 200);
+    } else if (cell.type === 'p') {
+      const pts = 500 * m; addScore(pts);
+      breakCell(cell, 0); sfx.prism(); shock(ball.pos, 0xffffff, 2.2); roomPulse(0xffffff, 0.8);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc], i) => {
+        const n = grid[r + dr]?.[c + dc];
+        if (n && n.type !== 'p' && n.type !== 'j' && !fever && n.type !== col) flipCell(n, col, 0.05 * i);
+      });
+      popup(ball.pos, `+${pts} PRISM${tag}`, '#ffffff'); fillGauge(0.12); hapticLast(0.8, 80);
+    } else if (cell.type === ball.color || fever) {
+      const group = flood(cell);
+      const n = group.length, pts = 100 * n * n * m;
+      addScore(pts);
+      group.sort((x, y) => (Math.abs(x.r - r) + Math.abs(x.c - c)) - (Math.abs(y.r - r) + Math.abs(y.c - c)))
+        .forEach((g, i) => breakCell(g, i * 0.035));
+      sfx.pop(n); if (n >= 3) sfx.coin(Math.min(5, n - 2));
+      popup(ball.pos, `+${pts}${n > 1 ? ` ${n}枚` : ''}${tag}`, CSS[ball.color]);
+      shock(ball.pos, COLOR[ball.color], 1.5 + n * 0.25); roomPulse(COLOR[ball.color], Math.min(1, 0.3 + n * 0.08));
+      const tier = n >= 18 ? ['GODLIKE!!!', '#ff4fd8'] : n >= 12 ? ['INSANE!!!', '#ff5b5b'] : n >= 8 ? ['AMAZING!!', '#ffd23a']
+        : n >= 5 ? ['GREAT!', '#7dfcff'] : n >= 3 ? ['NICE!', '#b8ff6b'] : null;
+      if (tier) { hype(tier[0], tier[1], `${n}枚  +${pts}`, 0.7 + Math.min(n, 18) * 0.05); if (n >= 8) confetti(n * 3, [COLOR[ball.color], 0xffffff]); }
+      fillGauge(0.04 * n + (n >= 5 ? 0.1 : 0)); hapticLast(clamp(0.4 + n * 0.06, 0.4, 1), 60 + n * 10);
+    } else {
+      flipCell(cell, ball.color); sfx.flip(); addScore(10 * mult()); fillGauge(0.025);
+    }
+    drawHud();
+    if (remaining() === 0) waveClear();
+  }
+  ball.fromPaddle = false; ball.bank = false;
+}
+function addScore(pts) {
+  game.score += pts;
+  if (!game.record && game.best > 0 && game.score > game.best) {
+    game.record = true; hype('NEW RECORD!', '#ffd23a', 'ベスト更新中', 1.4); sfx.jackpot(); confetti(60, [COLOR.j, COLOR.r, COLOR.c]);
+  }
+}
+function fillGauge(k) {
+  if (game.feverT > 0) return;
+  game.gauge = Math.min(1, game.gauge + k);
+  if (game.gauge >= 1) {
+    game.gauge = 0; game.feverT = FEVER_TIME;
+    if (ball.color !== 'w') setBallColor('r');
+    hype('FEVER!!', '#ff4fd8', `${FEVER_TIME}秒間 どの色でも割れる・得点2倍`, 1.8); sfx.fever();
+    confetti(80, [COLOR.r, COLOR.c, COLOR.a, COLOR.j]);
+  }
+}
+function hapticLast(v, ms) { if (game.lastPaddle) haptic(game.lastPaddle, v, ms); }
+function waveClear() {
+  const bonus = 3000 * game.wave * (game.lives >= 3 ? 2 : 1);
+  addScore(bonus); game.lives = Math.min(5, game.lives + 1);
+  game.state = 'clear'; game.timer = 2.0;
+  sfx.clear(); sfx.coin(4); ballToServe(); drawHud();
+  confetti(150, [COLOR.c, COLOR.a, COLOR.j, COLOR.r, 0xffffff]);
+  roomPulse(COLOR.j, 1);
+  hype(`WAVE ${game.wave} CLEAR!`, '#ffd23a', `+${bonus}${game.lives >= 4 ? '  ノーミス×2' : ''}  ライフ +1`, 2.0);
+}
+function miss() {
+  game.lives--; game.rally = 0;
+  roomPulse(0xff3355, 1);
+  sfx.miss();
+  for (const p of vrPaddles) haptic(p, 0.8, 120);
+  if (game.lives <= 0) {
+    game.state = 'over'; game.lockT = 1.5;
+    const isBest = game.score > game.best;
+    if (isBest) { game.best = game.score; localStorage.setItem('prismRallyBest', String(game.best)); }
+    showMsg([
+      ['GAME OVER', 100, '#ff6b8a'],
+      [`SCORE ${game.score}`, 64, '#ffffff'],
+      [isBest ? 'ベスト更新！' : `BEST ${game.best}`, 46, isBest ? '#ffe066' : '#9fb0d8'],
+      ['ボールを打つともう一度', 40, '#9fb0d8'],
+    ]);
+  } else {
+    game.state = 'serve';
+    hype('MISS', '#ff6b8a', 'ラリー倍率リセット', 0.9);
+  }
+  ballToServe(); drawHud();
+}
+function assistReturn() {
+  const h = getHead();
+  if (ball.vel.z <= 0.1) return;
+  const t = (h.z - 0.45 - ball.pos.z) / ball.vel.z;
+  if (t <= 0.05) return;
+  const tx = clamp(ball.pos.x + ball.vel.x * t, h.x - 0.5, h.x + 0.5);
+  const ty0 = ball.pos.y + ball.vel.y * t - 0.5 * G * t * t;
+  const ty = clamp(ty0, 0.85, h.y - 0.05);
+  ball.vel.x = lerp(ball.vel.x, (tx - ball.pos.x) / t, ASSIST);
+  ball.vel.y = lerp(ball.vel.y, (ty - ball.pos.y + 0.5 * G * t * t) / t, ASSIST);
+}
+
+function stepBall(h, a, paddles) {
+  if (game.state === 'live') {
+    ball.spin.multiplyScalar(Math.exp(-0.5 * h));
+    acc.crossVectors(ball.spin, ball.vel).multiplyScalar(MAGNUS);
+    acc.y -= G;
+    ball.vel.addScaledVector(acc, h);
+    ball.pos.addScaledVector(ball.vel, h);
+    const p = ball.pos, v = ball.vel;
+    if (p.x < -HALF_W + BALL_R) { p.x = -HALF_W + BALL_R; onSurface('side', Math.abs(v.x)); v.x = Math.abs(v.x) * E_WALL; }
+    if (p.x > HALF_W - BALL_R) { p.x = HALF_W - BALL_R; onSurface('side', Math.abs(v.x)); v.x = -Math.abs(v.x) * E_WALL; }
+    if (p.y > ROOM_H - BALL_R) { p.y = ROOM_H - BALL_R; onSurface('ceil', Math.abs(v.y)); v.y = -Math.abs(v.y) * E_WALL; }
+    if (p.y < BALL_R) {
+      p.y = BALL_R; const imp = Math.abs(v.y);
+      v.y = imp * E_FLOOR; v.x *= 0.97; v.z *= 0.97;
+      if (imp > 0.6) onSurface('floor', imp);
+    }
+    if (p.z < PANEL_FACE + BALL_R) {
+      p.z = PANEL_FACE + BALL_R; v.z = Math.abs(v.z) * E_FRONT;
+      ball.spin.multiplyScalar(0.3);
+      hitFront();
+      const s = v.length(); if (s < vMin()) v.multiplyScalar(vMin() / s);
+      assistReturn();
+    }
+    if (p.z > MISS_Z || p.z > getHead().z + 1.3) { miss(); return; }
+  }
+  for (const pd of paddles) checkPaddle(pd, a);
+}
+
+// ===== メインループ =====
+const clock = new THREE.Clock();
+const MTX = new THREE.Matrix4(), QID = new THREE.Quaternion();
+let bob = 0, frameN = 0, hudShown = -1, forceDt = 0;
+function loop() {
+  const dt = forceDt || Math.min(clock.getDelta(), 1 / 30);
+  const xr = renderer.xr.isPresenting;
+  bob += dt;
+
+  const paddles = [];
+  if (xr) {
+    for (const p of vrPaddles) {
+      p.grip.updateMatrixWorld(true);
+      const on = !!p.source && p.grip.visible;
+      if (on && !p.active) p.fresh = true;
+      p.active = on;
+      if (on) { readPaddle(p, dt); paddles.push(p); }
+    }
+    deskRoot.visible = false;
+  } else {
+    deskRoot.visible = deskMode;
+    if (deskMode) { updateDesk(dt); deskPaddle.active = true; readPaddle(deskPaddle, dt); paddles.push(deskPaddle); }
+  }
+
+  if (game.state !== 'live') {
+    ball.pos.copy(servePos); ball.pos.y += Math.sin(bob * 2.4) * 0.03;
+  }
+  for (let i = 0; i < SUB; i++) stepBall(dt / SUB, (i + 1) / SUB, paddles);
+
+  if (game.state === 'live') {
+    if (ball.vel.lengthSq() < 0.36) { ball.slowT += dt; if (ball.slowT > 1.2) { game.state = 'serve'; ballToServe(); } }
+    else ball.slowT = 0;
+  }
+  if (game.state === 'clear') {
+    game.timer -= dt;
+    if (game.timer <= 0) { game.wave++; buildWave(game.wave); game.state = 'serve'; ballToServe(); drawHud(); }
+  }
+  if (game.state === 'over') game.lockT -= dt;
+  if (game.feverT > 0 && game.state !== 'over') {
+    game.feverT -= dt;
+    if (game.feverT <= 0) { game.feverT = 0; if (ball.color === 'r') setBallColor(game.lastPaddle ? game.lastPaddle.color : 'a'); }
+  }
+  // スコアは数字が回って増える
+  if (game.shown < game.score) game.shown = Math.min(game.score, game.shown + Math.max(37, (game.score - game.shown) * dt * 6));
+  else game.shown = game.score;
+  frameN++;
+  if (((frameN & 1) === 0 && game.shown !== hudShown) || (game.feverT > 0 && frameN % 8 === 0)) { hudShown = game.shown; drawHud(); }
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) showMsg(null); }
+
+  // 見た目
+  ballMesh.position.copy(ball.pos);
+  shadow.position.set(ball.pos.x, 0.004, ball.pos.z);
+  const hgt = ball.pos.y; shadow.scale.setScalar(0.6 + hgt * 0.25); shadow.material.opacity = clamp(0.65 - hgt * 0.12, 0.15, 0.6);
+  wallDot.position.x = ball.pos.x; wallDot.position.y = ball.pos.y;
+  wallDot.material.opacity = game.state === 'live' ? clamp(1 - (ball.pos.z - FRONT_Z) / 6, 0.12, 0.9) : 0;
+  trailPts.unshift(trailPts.pop().copy(ball.pos));
+  for (let i = 0; i < TRAIL; i++) {
+    const s = game.state === 'live' ? 1 - i / TRAIL : 0.001;
+    trail.setMatrixAt(i, MTX.compose(trailPts[i], QID, tmp.setScalar(s * 0.9)));
+  }
+  trail.instanceMatrix.needsUpdate = true;
+  if (ball.color === 'r') { const h = (bob * 1.5) % 1; ballMat.color.setHSL(h, 1, 0.65); glowMat.color.setHSL(h, 1, 0.6); trailMat.color.setHSL((h + 0.1) % 1, 1, 0.6); }
+  const spd = game.state === 'live' ? ball.vel.length() : 0;
+  glow.scale.setScalar(1 + spd * 0.06 + beatPulse * 0.15);
+  updateMusic(dt); updateRoom(dt, bob);
+  updateAnims(dt); updateParts(dt); updatePops(dt); updateHype(dt); updateWaves(dt);
+
+  renderer.render(scene, camera);
+}
+
+// ===== 開始 =====
+clearGrid();
+buildWave(1);
+ballToServe(); drawHud(); titleMsg();
+renderer.setAnimationLoop(loop);
+
+const overlay = document.getElementById('overlay');
+const vrBtn = document.getElementById('vr');
+document.getElementById('pc').addEventListener('click', () => { audio(); deskMode = true; overlay.classList.add('hidden'); });
+if (navigator.xr) {
+  navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
+    if (ok) { vrBtn.disabled = false; document.getElementById('vrnote').firstChild.textContent = 'コントローラーをパドルとして使います。立って、周りに 1.5m ほど空間をあけてください。'; }
+  }).catch(() => {});
+}
+vrBtn.addEventListener('click', async () => {
+  audio();
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    await renderer.xr.setSession(session);
+    overlay.classList.add('hidden'); deskMode = false;
+    setTimeout(() => { if (game.state !== 'live') ballToServe(); }, 600);
+    session.addEventListener('end', () => { overlay.classList.remove('hidden'); deskCamera(); ballToServe(); });
+  } catch (e) { alert('VR を開始できませんでした: ' + e.message); }
+});
+
+if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, startGame, buildWave, remaining };
+if (BOT) { deskMode = true; overlay.classList.add('hidden'); }
