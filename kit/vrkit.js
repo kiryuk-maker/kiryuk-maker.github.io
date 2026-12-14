@@ -345,7 +345,7 @@ export function createKit(opt = {}) {
   const hypeP = canvasPlane(3.0, 0.9, 1024, 307);
   hypeP.mesh.visible = false; hypeP.mesh.renderOrder = 9; scene.add(hypeP.mesh);
   let hypeT = 0, hypeDur = 1;
-  K.hype = (text, color, sub = '', dur = 1.1, dist = 3.4) => {
+  K.hype = (text, color, sub = '', dur = 1.1, dist = 3.4, at = null) => {
     const { ctx, cv } = hypeP;
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -356,7 +356,8 @@ export function createKit(opt = {}) {
     outlined(ctx, text, 512, sub ? 120 : 150, grad, 18);
     if (sub) { ctx.font = `800 64px ${FONT}`; outlined(ctx, sub, 512, 252, '#ffffff', 10); }
     hypeP.tex.needsUpdate = true; hypeP.mesh.visible = true; hypeT = hypeDur = dur;
-    K.frontOf(dist, 0.75, hypeP.mesh.position); hypeP.mesh.lookAt(K.head);
+    if (at) hypeP.mesh.position.copy(at); else K.frontOf(dist, 0.75, hypeP.mesh.position);
+    hypeP.mesh.lookAt(K.head);
   };
   function updateHype(dt) {
     if (hypeT <= 0) return;

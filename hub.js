@@ -1,4 +1,4 @@
-import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261214';
+import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261214b';
 
 // <body data-cat="..."> があればカテゴリーのページ、なければホーム
 const root = document.getElementById('app');
