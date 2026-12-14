@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EGG CATCH</title>
+<link rel="stylesheet" href="../kit/page.css">
+<style>:root { --c1: #ffd23a; --c2: #5dff8a; }</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <h1>EGG CATCH</h1>
+    <p class="sub">まわりにゆっくり落ちてくる卵を、手でそっと受け止める</p>
+    <ul>
+      <li>ボタンは使わない。<b class="k">手を卵に触れさせる</b>と受け止める。落ちる場所は床の輪と光の柱でわかる</li>
+      <li>卵と同じ速さで手を下げながら受けると SOFT（2 倍）。下から勢いよく当てると割れる</li>
+      <li>青い卵は少し速い。金の卵は 500 点〜。黒いトゲ玉は触らずに見送る（触ると -300）</li>
+      <li>受け続けると倍率アップ（最大 ×8）。ゲージ満タンで FEVER（8 秒間 2 倍・金の卵が増える）。60 秒</li>
+    </ul>
+    <div class="btns">
+      <button id="vr" disabled>VR で遊ぶ</button>
+      <button id="pc">PC で試す</button>
+    </div>
+    <p class="note" id="vrnote">VR 対応ブラウザ（Meta Quest など）で開くと「VR で遊ぶ」が押せます。<br>
+      PC 操作：マウスで右手を動かす（Shift で左手）。PC では卵が正面寄りに落ちる</p>
+  </div>
+</div>
+<p class="back"><a href="../vr-mini/">← VR ミニゲーム一覧</a></p>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
