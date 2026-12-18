@@ -1,5 +1,5 @@
 // PARRY 360：まわり 360° の砲台が撃ってくる光弾を、両手の盾で弾き返す。黒いトゲ弾は盾で受けずに体でよける
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218b';
 
 const K = createKit({ bg: 0x1a1236, fog: [22, 80], exposure: 1.1,
   sky: { top: 0x07051a, hor: 0x2a1a56, ground: 0x0a0618, exp: 0.5, sun: [-0.6, 0.42, -0.7], sunCol: 0xffc890, glow: 0.25, glowP: 24, disc: 1, discSize: 0.05, neb: 1.5, nebA: 0x7a2a9a, nebB: 0x1f5a9a, stars: 1.2, milky: 0.3, seed: 7.7, space: 1 },

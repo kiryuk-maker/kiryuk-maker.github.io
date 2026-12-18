@@ -1,5 +1,5 @@
 // SKY ARCHER：片手で弓を持ち、もう片方の手で弦を引いて放つ。引いた長さで矢の速さが決まる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218b';
 
 const K = createKit({ bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
   sky: { top: 0x2a62b8, hor: 0xf2cfae, ground: 0xe6cfc6, exp: 0.5, sun: [-0.55, 0.3, -0.75], sunCol: 0xffd9a0, glow: 0.5, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.46, cloudScale: 0.7, cloudLit: 0xfff4e6, cloudDark: 0xa99bb8, seed: 8.3 },

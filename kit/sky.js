@@ -88,10 +88,11 @@ export function bakeSky(renderer, scene, o, { size = 1024, panels = [], envInten
   const pm = new THREE.PMREMGenerator(renderer), env = pm.fromScene(es, 0, 0.1, 50).texture; pm.dispose();
   renderer.toneMapping = tm;
   scene.environment = env; scene.environmentIntensity = envIntensity;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false, uniforms: { uT: { value: rt.texture }, uDim: { value: 1 } },
-    vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.);}',
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: { uT: { value: rt.texture }, uDim: { value: 1 } },
+    vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.);gl_Position.z=gl_Position.w*.999999;}',
     fragmentShader: 'uniform samplerCube uT;uniform float uDim;varying vec3 vD;void main(){vec3 c=textureCube(uT,normalize(vD)).rgb;gl_FragColor=vec4(pow(c,vec3(2.2))*uDim,1.);\n#include <colorspace_fragment>\n}' }));
-  dome.renderOrder = -1000; dome.frustumCulled = false; scene.add(dome);
+  dome.renderOrder = 900; // 不透明な物を描いた後の、空いている所だけ塗る
+  dome.frustumCulled = false; scene.add(dome);
   bm.material.dispose();
   return { dome, cube: rt.texture, env };
 }

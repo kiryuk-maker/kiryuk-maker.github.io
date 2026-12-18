@@ -1,5 +1,5 @@
 // LIGHT TRACE：目の前の空中に浮かぶ光の線を、手でなぞる。奥行きのある形や、両手で同時になぞる形もある
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218b';
 
 const K = createKit({ bg: 0x10203a, fog: [20, 90], exposure: 1.1,
   sky: { top: 0x050a1c, hor: 0x1b3350, ground: 0x050b14, exp: 0.5, sun: [0.6, 0.35, -0.7], sunCol: 0xeaf0ff, stars: 1, milky: 0.35, aurora: 1.5, ridge: [0.3, 0.17, 0.07], ridgeCol: [0x28405e, 0x152a40, 0x08131e], snow: 0.85, trees: 0.03, seed: 3.1 },

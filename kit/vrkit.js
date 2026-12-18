@@ -1,9 +1,9 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261218a';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218a';
+import { bakeSky } from './sky.js?v=20261218b';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218b';
 export { THREE };
-export * from './gfx.js?v=20261218a';
+export * from './gfx.js?v=20261218b';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

@@ -37,7 +37,7 @@ function genTex(size, f, seed, bump) {
   }
   const mk = (d, srgb) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = size; cv.getContext('2d').putImageData(new ImageData(d, size, size), 0, 0);
-    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
   };
   return { map: mk(C, true), normalMap: mk(M), roughnessMap: mk(R) };
 }
@@ -106,7 +106,10 @@ const waterNormal = () => (waterN ||= genTex(256, (u, v, N) => [N.fbm(u, v, 6, 6
 // 床や壁など広い面に貼る質感つき素材。rep は模様 1 枚の繰り返し回数
 export function texMat(kind, o = {}, rep = 1, m = {}) {
   const t = tex(kind, o), r = Array.isArray(rep) ? rep : [rep, rep], c = (x) => { const y = x.clone(); y.repeat.set(...r); y.needsUpdate = true; return y; };
-  const { metal = 0, ...rest } = m, rm = c(t.roughnessMap);
+  const { metal = 0, ...rest } = m;
+  // 草と土はつやがないので、反射計算のない軽い素材にする
+  if (kind === 'grass' || kind === 'dirt') { const l = new THREE.MeshLambertMaterial({ map: c(t.map), normalMap: c(t.normalMap), ...rest }); l.color.multiplyScalar(1.18); return l; }
+  const rm = c(t.roughnessMap);
   return new THREE.MeshStandardMaterial({ map: c(t.map), normalMap: c(t.normalMap), roughnessMap: rm, metalnessMap: metal ? rm : null, roughness: 1, metalness: metal, ...rest });
 }
 

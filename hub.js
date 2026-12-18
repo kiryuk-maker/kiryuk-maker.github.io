@@ -1,4 +1,4 @@
-import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261218a';
+import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261218b';
 
 // <body data-cat="..."> があればカテゴリーのページ、なければホーム
 const root = document.getElementById('app');
@@ -7,7 +7,7 @@ const base = catId ? '../' : './';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function itemCard(it) {
-  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261218a" width="640" height="360" alt="" loading="lazy">` : '';
+  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261218b" width="640" height="360" alt="" loading="lazy">` : '';
   return `<a class="item${img ? ' has-thumb' : ''}" href="${esc(it.url)}" style="--c:${it.color}">${img}
     <div class="item-title">${esc(it.title)}</div>
     <p>${esc(it.desc)}</p>

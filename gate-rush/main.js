@@ -1,5 +1,5 @@
 // GATE RUSH：迫ってくる壁の穴に頭を通す。体を傾ける・しゃがむ・手を伸ばすのが操作
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218b';
 
 const K = createKit({ bg: 0x150a30, fog: [14, 46], exposure: 1.1,
   sky: { top: 0x05030f, hor: 0x1c1040, ground: 0x070412, exp: 0.6, sun: [0.75, 0.3, -0.6], sunCol: 0x9fc8ff, glow: 0.35, glowP: 18, disc: 1, discSize: 0.07, neb: 1.5, nebA: 0x5a2aa8, nebB: 0x1460a0, stars: 1.3, milky: 0.4, seed: 9.1, space: 1 },
@@ -30,13 +30,13 @@ const movers = [];
       N.add(new THREE.BoxGeometry(0.03, TOP - 0.36, 0.06), { p: [s * (HALF + 0.075), TOP / 2, z] });
     }
     M.add(roundBox(HALF * 2 + 0.5, 0.2, 0.42, 0.05, 2), { ...st, p: [0, TOP + 0.16, z] }); N.add(new THREE.BoxGeometry(HALF * 2 - 0.5, 0.03, 0.06), { p: [0, TOP + 0.05, z] });
-    M.add(roundBox(0.7, 0.08, 1.8, 0.03, 1), { ...dk, p: [0, TOP + 0.14, z - 2.5] }); M.add(new THREE.BoxGeometry(0.34, 0.02, 1.5), { c: 0xe8f0ff, e: 2.2, p: [0, TOP + 0.095, z - 2.5] });
+    if (z < -4) { M.add(roundBox(0.7, 0.08, 1.8, 0.03, 1), { ...dk, p: [0, TOP + 0.14, z - 2.5] }); M.add(new THREE.BoxGeometry(0.34, 0.02, 1.5), { c: 0xe8f0ff, e: 2.2, p: [0, TOP + 0.095, z - 2.5] }); } // 1 つ目は得点板に重なるので置かない
   }
   for (const s of [-1, 1]) { N.add(new THREE.BoxGeometry(0.05, 0.02, L), { p: [s * (HALF - 0.02), 0.012, Z0 - L / 2] }); }
   const mm = M.mesh(vmat(), true); mm.castShadow = false; scene.add(mm);
   const nm = new THREE.Mesh(N.build(), frameMat); scene.add(nm);
   // 外：惑星・輪・小惑星・すれ違う光
-  const R = rnd(41), P = new THREE.Mesh(new THREE.SphereGeometry(16, 56, 40), texMat('dirt', { a: 0x3a4f9a, b: 0xb8c8f0, size: 512, bump: 0.5 }, [2, 1], { roughness: 1, fog: false, emissive: 0x10183a })); P.position.set(-46, 9, -62); P.rotation.z = 0.4; scene.add(P); movers.push(P);
+  const R = rnd(41), P = new THREE.Mesh(new THREE.SphereGeometry(16, 56, 40), texMat('dirt', { a: 0x3a4f9a, b: 0xb8c8f0, size: 512, bump: 0.5 }, [2, 1], { fog: false, emissive: 0x10183a })); P.position.set(-46, 9, -62); P.rotation.z = 0.4; scene.add(P); movers.push(P);
   const at = new THREE.Mesh(new THREE.SphereGeometry(16.9, 48, 32), energyMat(0x6aa8ff, { base: 0, power: 2.6, opacity: 0.8, side: THREE.BackSide })); at.material.uniforms.uP.value = 1.2; at.material.uniforms.uO.value = 0.4; at.position.copy(P.position); scene.add(at);
   const rg = new THREE.Mesh(new THREE.RingGeometry(21, 32, 96, 1), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexShader: 'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float r;void main(){float k=(r-21.)/11.;float a=smoothstep(0.,.08,k)*smoothstep(1.,.85,k)*(.35+.35*sin(k*58.)*sin(k*23.+1.)+.25*sin(k*131.));gl_FragColor=vec4(.75,.68,.95,clamp(a,0.,1.)*.6);\n#include <colorspace_fragment>\n}' })); rg.position.copy(P.position); rg.rotation.set(1.25, 0.35, 0); scene.add(rg);
   const rk = instances(rockGeo(5, 0x4a4660, 0x9a92b0), vmat(), 90, (o) => { const s = R() < 0.5 ? -1 : 1; o.position.set(s * (6 + R() * 26), -6 + R() * 18, 10 - R() * 80); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.setScalar(0.3 + R() ** 3 * 3); }, false); scene.add(rk);

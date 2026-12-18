@@ -1,7 +1,7 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261218a';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218a';
-import { glowSprite } from '../kit/vrkit.js?v=20261218a';
+import { bakeSky } from '../kit/sky.js?v=20261218b';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218b';
+import { glowSprite } from '../kit/vrkit.js?v=20261218b';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
