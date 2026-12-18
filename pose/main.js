@@ -1,40 +1,65 @@
 // POSE MIRROR：正面の鏡にお手本のポーズが出る。拍に合わせて、頭と両手を同じ形に合わせる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite } from '../kit/vrkit.js';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch } from '../kit/vrkit.js?v=20261218a';
 
-const K = createKit({ bg: 0x080614, fog: [6, 22], deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -3] });
+const K = createKit({ bg: 0x140c26, fog: [12, 40], exposure: 1.1,
+  sky: { top: 0x0a0618, hor: 0x2a1848, ground: 0x0a0614, exp: 0.5, neb: 0.4, stars: 0.4, seed: 1.9 },
+  skyOpt: { envIntensity: 1, panels: [{ p: [0, 7, 0], w: 6, h: 6, c: 0xffe8d0, i: 4 }, { p: [-7, 3, -2], w: 1.4, h: 5, c: 0x34dcff, i: 7 }, { p: [7, 3, -2], w: 1.4, h: 5, c: 0xff4fd8, i: 7 }, { p: [0, 3, 7], w: 8, h: 2, c: 0xffd0a0, i: 4 }] },
+  light: { hemi: [0xd8c8ff, 0x5a3a30, 0.85], sun: 0xfff0e0, int: 2.3, dir: [0.3, 1, 0.55], box: 4.5, at: [0, 0, -1.4] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -3] });
 const { scene, camera } = K;
 const TIME = 70, FEVER_T = 8, IMG = 2.7, F = new V3(0, 0, -1), R = new V3(1, 0, 0);
 const TOL = { head: [0.09, 0.2], hand: [0.13, 0.28] };
 
 // ===== 舞台 =====
-K.gridFloor(30, 0x241a4a, 30); K.stars(500, 60, 0xd8c8ff);
-const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.6, 2.3)), new THREE.LineBasicMaterial({ color: 0x5a4aa0, transparent: true, opacity: 0.6 }));
+const set = new THREE.Group(); scene.add(set); const bulbs = [], beams = [];
+{ // 舞台：磨いた木の床・幕・大きな鏡・照明
+  const up = (g) => g.rotateX(-Math.PI / 2);
+  const fl = new THREE.Mesh(planarUV(up(new THREE.PlaneGeometry(16, 12)), 0.42), texMat('wood', { a: 0x5a3018, b: 0xb87840, planks: 5, rough: 0.2 }, 1, { envMapIntensity: 1.1 })); fl.receiveShadow = true; set.add(fl);
+  const cur = (w, h, n, amp, sc) => { const g = new THREE.PlaneGeometry(w, h, n * 8, 10), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i) / h + 0.5; P.setZ(i, Math.sin(x / w * n * 6.2832) * amp * (1 - y * 0.35) + Math.sin(x * 1.7) * amp * 0.5); P.setX(i, x * (1 + (1 - y) * sc)); } g.computeVertexNormals(); return g; };
+  const M = new Model(), red = { c: 0x5a0c1c, top: 0xb82038, r: 0.75 }; M.add(cur(15, 6.4, 22, 0.14, 0), { c: 0x2a0a30, top: 0x5a1a5c, r: 0.8, p: [0, 3.2, -5.4] });
+  for (const s of [-1, 1]) { M.add(cur(2.8, 6.2, 7, 0.16, -0.08), { ...red, p: [s * 4.4, 3.1, -4.0], rot: [0, -s * 0.25, 0] }); M.add(cur(9, 6.4, 14, 0.14, 0), { ...red, p: [s * 6.6, 3.2, 0], rot: [0, -s * Math.PI / 2, 0] }); M.add(new THREE.TorusGeometry(0.5, 0.05, 8, 24), { c: 0xe8b850, r: 0.25, m: 1, p: [s * 4.4, 1.5, -3.9], s: [1.6, 0.5, 0.6], rot: [Math.PI / 2, 0, 0] }); }
+  M.add(cur(13, 1.1, 18, 0.12, 0), { ...red, p: [0, 5.3, -3.6] }); M.add(new THREE.CylinderGeometry(0.05, 0.05, 13, 10), { c: 0xe8b850, r: 0.25, m: 1, p: [0, 5.85, -3.6], rot: [0, 0, Math.PI / 2] });
+  for (let i = 0; i < 26; i++) M.add(new THREE.SphereGeometry(0.05, 8, 6), { c: 0xe8b850, r: 0.3, m: 1, p: [-6.25 + i * 0.5, 4.73, -3.5] });
+  set.add(M.mesh(vmat({ side: THREE.DoubleSide }), false));
+  const T = new Model(), st = { c: 0x5a6280, r: 0.35, m: 0.9 }; for (const y of [5.5, 5.85]) T.add(new THREE.CylinderGeometry(0.035, 0.035, 11, 8), { ...st, p: [0, y, -1.2], rot: [0, 0, Math.PI / 2] }); for (let i = 0; i < 24; i++) T.add(new THREE.CylinderGeometry(0.013, 0.013, 0.55, 5), { ...st, p: [-5.3 + i * 0.46, 5.67, -1.2], rot: [0, 0, i % 2 ? 0.85 : -0.85] });
+  for (let i = 0; i < 6; i++) { const x = -4 + i * 1.6; T.add(lathe([[0, 0.2], [0.1, 0.2], [0.13, 0.1], [0.14, -0.16], [0.16, -0.2], [0.13, -0.2]], 18), { c: 0x22263a, r: 0.4, m: 0.6, p: [x, 5.25, -1.2] }); T.add(new THREE.CircleGeometry(0.125, 18), { c: 0xffffff, e: 5, p: [x, 5.07, -1.2], rot: [Math.PI / 2, 0, 0] }); const c = [COL.c, COL.r, 0xffe8c0, 0xffe8c0, COL.v, COL.a][i], b = beamMesh(c, 5.6, 0.12, 0.85, 0.2); b.position.set(x, 5.05, -1.2); set.add(b); beams.push(b); } set.add(T.mesh(vmat({ side: THREE.DoubleSide }), false));
+}
+const frame = (() => { // 鏡の枠：金の額と電球
+  const M = new Model(), gd = { c: 0xe0b050, r: 0.25, m: 1 }, w = 1.42, h = 1.27;
+  for (const s of [-1, 1]) { M.add(roundBox(0.14, h * 2 + 0.14, 0.12, 0.04, 2), { ...gd, p: [s * w, 0, -0.06] }); M.add(roundBox(w * 2 + 0.14, 0.14, 0.12, 0.04, 2), { ...gd, p: [0, s * h, -0.06] }); M.add(roundBox(0.03, h * 2 - 0.1, 0.06, 0.01, 1), { c: 0x3a2a1a, r: 0.6, p: [s * (w - 0.09), 0, -0.03] }); for (const t of [-1, 1]) M.add(new THREE.SphereGeometry(0.11, 18, 12), { ...gd, p: [s * w, t * h, -0.04] }); }
+  for (const s of [-1, 1]) { M.add(new THREE.CylinderGeometry(0.05, 0.06, 0.5, 12), { ...gd, p: [s * 0.9, -h - 0.28, -0.1] }); M.add(roundBox(0.5, 0.06, 0.6, 0.03, 2), { ...gd, p: [s * 0.9, -h - 0.5, -0.1] }); }
+  const f = M.mesh(vmat()); const B = new Model(); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { if (i) B.add(new THREE.SphereGeometry(0.036, 12, 9), { c: 0xffe2a8, e: 2.2, p: [s * w, -h + i * h / 4.5, 0.025] }); B.add(new THREE.SphereGeometry(0.036, 12, 9), { c: 0xffe2a8, e: 2.2, p: [-w + (i + 0.5) * w / 4.5, s * h, 0.025] }); }
+  const bm = vmat(); bulbs.push(bm); f.add(B.mesh(bm, false)); return f;
+})();
 scene.add(frame);
-const mirrorBg = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.3), new THREE.MeshBasicMaterial({ color: 0x120c28, transparent: true, opacity: 0.55, depthWrite: false }));
+const mirrorBg = new THREE.Mesh(new THREE.PlaneGeometry(2.74, 2.44), new THREE.MeshStandardMaterial({ color: 0x7a7cb0, roughness: 0.16, metalness: 1, envMapIntensity: 1.5 }));
 scene.add(mirrorBg);
 
 // ===== 人形（お手本と、鏡に映った自分） =====
-function makeFigure(color, opacity, rad) {
+const J = { limb: new THREE.CylinderGeometry(1, 0.78, 1, 18, 1, true).rotateX(Math.PI), ball: new THREE.SphereGeometry(1, 22, 16) };
+const headGeo = (() => { const M = new Model(); M.add(lumpy(new THREE.SphereGeometry(0.105, 30, 24), 0.02, 4, 2), { c: 0xffffff, r: 0.3, s: [0.86, 1.14, 0.96] }); M.add(new THREE.SphereGeometry(0.1, 26, 10, 0.5, Math.PI - 1.0, 1.15, 0.62), { c: 0x141a2c, r: 0.08, m: 0.5, s: [0.92, 1.1, 1.08] }); for (const s of [-1, 1]) { M.add(new THREE.CylinderGeometry(0.028, 0.028, 0.022, 18), { c: 0x8a94b4, r: 0.3, m: 0.8, rot: [0, 0, Math.PI / 2], p: [s * 0.092, 0, 0] }); M.add(new THREE.SphereGeometry(0.0125, 12, 8), { c: 0x7ff0ff, e: 2.5, s: [1.3, 1, 0.5], p: [s * 0.034, 0.016, 0.1065] }); } return M.build(); })();
+const torsoGeo = lathe([[0, 0], [0.085, 0.005], [0.115, 0.05], [0.108, 0.16], [0.118, 0.27], [0.15, 0.38], [0.168, 0.455], [0.15, 0.51], [0.085, 0.545], [0.045, 0.56], [0.042, 0.62], [0, 0.62]], 34).scale(1, 1 / 0.62, 0.66);
+function makeFigure(color, ghostly) {
   const g = new THREE.Group(); scene.add(g);
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
-  const lmat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
-  const head = new THREE.Mesh(new THREE.TorusGeometry(rad * 1.25, rad * 0.22, 8, 32), mat); g.add(head);
-  const hands = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.SphereGeometry(rad * 0.75, 14, 10), mat.clone()); g.add(m); return m; });
-  const pos = new Float32Array(7 * 2 * 3);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const lines = new THREE.LineSegments(geo, lmat); lines.frustumCulled = false; g.add(lines);
-  return { g, head, hands, mat, lmat, geo, pos };
+  const mk = (c) => (ghostly ? energyMat(c, { base: 0.1, power: 1.3 }) : new THREE.MeshStandardMaterial({ color: c, roughness: 0.28, metalness: 0.1, envMapIntensity: 1.1 }));
+  const body = mk(color), dark = ghostly ? body : new THREE.MeshStandardMaterial({ color: 0x4a5474, roughness: 0.35, metalness: 0.7 }), hm = ghostly ? mk(color) : vmat(), hL = mk(ghostly ? color : COL.c), hR = mk(ghostly ? color : COL.a);
+  if (ghostly) K.anim(body, hm, hL, hR);
+  const add = (geo, mat, r = 1) => { const m = new THREE.Mesh(geo, mat); m.scale.setScalar(r); m.castShadow = !ghostly; g.add(m); return m; };
+  const fig = { g, body, mats: ghostly ? [body, hm, hL, hR] : [], headMat: hm, handMats: [hL, hR], head: add(headGeo, hm), torso: add(torsoGeo, body), pelvis: add(J.ball, dark, 0.1), hands: [add(J.ball, hL, 0.052), add(J.ball, hR, 0.052)], limbs: [], joints: [] };
+  const gk = fig.k = ghostly ? 1.28 : 1;
+  for (const [a, b] of [[0.046, 0.04], [0.04, 0.034], [0.046, 0.04], [0.04, 0.034], [0.07, 0.058], [0.056, 0.044], [0.07, 0.058], [0.056, 0.044]]) { const m = add(J.limb, body); m.scale.set(a * gk, 1, a * gk); fig.limbs.push(m); void b; }
+  for (const r of [0.058, 0.044, 0.058, 0.044, 0.06, 0.06]) fig.joints.push(add(J.ball, dark, r * gk)); fig.feet = [0, 1].map(() => { const m = add(J.ball, dark); m.scale.set(0.05, 0.042, 0.115); return m; });
+  return fig;
 }
-const ghost = makeFigure(COL.c, 0.85, 0.12);
-const me = makeFigure(0xffffff, 0.9, 0.1);
+const ghost = makeFigure(COL.c, true);
+const me = makeFigure(0xf2f4fb, false);
 const closing = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), new THREE.MeshBasicMaterial({ color: COL.j, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide }));
 scene.add(closing);
 // 手の目安（実際の手の位置。腕の届くところに小さな輪）
 const handMarks = [COL.c, COL.a].map((c) => {
-  const m = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 28), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.5, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.006, 10, 44), new THREE.MeshBasicMaterial({ toneMapped: false, color: c, transparent: true, opacity: 0.5, depthWrite: false }));
   scene.add(m); return m;
 });
-for (const h of K.hands) h.root.add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0xdfe6ff })));
+K.addGloves({ c1: 0xf4f4fa, c2: 0x2a2440, accent: [COL.c, COL.a] });
 
 // 体の座標（右 x・上 y・前 z）→ 世界。鏡の像は z を IMG - z に折り返す
 const home = new V3(); let H = 1.6, S = 1;
@@ -43,13 +68,18 @@ const mirror = (p, out = new V3()) => {
   const x = p.x - home.x, z = -(p.z - home.z);
   return toWorld(x, p.y, IMG - z, out);
 };
+const _a = new V3(), _b = new V3(), _n = new V3(), _down = new V3(), _front = new V3();
 function drawFigure(fig, head, lh, rh, hip) {
-  fig.head.position.copy(head); fig.head.lookAt(head.x, head.y, head.z + 5);
+  fig.head.position.copy(head); fig.head.lookAt(head.x - F.x * 5, head.y, head.z - F.z * 5); fig.head.scale.setScalar(S * (fig.k > 1 ? 1.16 : 1));
   fig.hands[0].position.copy(lh); fig.hands[1].position.copy(rh);
-  const neck = new V3().copy(head).setY(head.y - 0.17), sL = new V3().copy(neck).addScaledVector(R, -0.19).setY(neck.y - 0.06), sR = new V3().copy(neck).addScaledVector(R, 0.19).setY(neck.y - 0.06);
-  const segs = [[neck, hip], [sL, sR], [sL, lh], [sR, rh], [hip, new V3().copy(hip).addScaledVector(R, -0.14).setY(0.02)], [hip, new V3().copy(hip).addScaledVector(R, 0.14).setY(0.02)], [head, neck]];
-  segs.forEach(([a, b], i) => { fig.pos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6); });
-  fig.geo.attributes.position.needsUpdate = true;
+  _n.copy(head); _n.y -= 0.1 * S; _b.copy(hip); _b.y -= 0.02; stretch(fig.torso, _b, _n); fig.torso.position.copy(_b); fig.torso.scale.x = fig.torso.scale.z = S * (fig.k > 1 ? 1.16 : 1); fig.pelvis.position.copy(hip); fig.pelvis.scale.set(0.125 * S, 0.1 * S, 0.09 * S);
+  const sh = [0, 1].map((i) => new V3().copy(_n).addScaledVector(R, (i ? 1 : -1) * 0.17 * S).setY(_n.y - 0.1 * S)), tip = [lh, rh];
+  for (let i = 0; i < 2; i++) {
+    const sg = i ? 1 : -1, e = new V3(); _down.set(0, -1, 0).addScaledVector(R, sg * 0.55).addScaledVector(F, 0.35); joint(sh[i], tip[i], 0.3 * S, 0.29 * S, _down, e);
+    stretch(fig.limbs[i * 2], sh[i], e); stretch(fig.limbs[i * 2 + 1], e, tip[i]); fig.joints[i * 2].position.copy(sh[i]); fig.joints[i * 2 + 1].position.copy(e);
+    const hp = _a.copy(hip).addScaledVector(R, sg * 0.085 * S).setY(hip.y - 0.03).clone(), ft = new V3().copy(home).addScaledVector(F, IMG).addScaledVector(R, sg * 0.16 * S).setY(0.07), kn = new V3(); _front.copy(F).negate().addScaledVector(R, sg * 0.35); joint(hp, ft, 0.44 * S, 0.43 * S, _front, kn);
+    stretch(fig.limbs[4 + i * 2], hp, kn); stretch(fig.limbs[5 + i * 2], kn, ft); fig.joints[4 + i].position.copy(kn); fig.feet[i].position.copy(ft).addScaledVector(F, -0.05).setY(0.045);
+  }
 }
 
 // ===== ポーズ（頭の高さ 1.65m の人を基準に、身長で伸び縮み） =====
@@ -98,8 +128,8 @@ function layout() {
   home.set(K.head.x, 0, K.head.z);
   H = clamp(K.head.y, 1.0, 2.0); S = H / 1.65;
   const c = toWorld(0, H - 0.35, IMG - 0.05);
-  frame.position.copy(c); mirrorBg.position.copy(c).addScaledVector(F, 0.15);
-  frame.lookAt(home.x, c.y, home.z); mirrorBg.lookAt(home.x, c.y, home.z);
+  frame.position.copy(c); mirrorBg.position.copy(c).addScaledVector(F, 0.32); frame.position.addScaledVector(F, 0.3);
+  set.position.copy(home); frame.lookAt(home.x, c.y, home.z); mirrorBg.lookAt(home.x, c.y, home.z);
   hud.mesh.position.copy(toWorld(0, H + 1.05, IMG)); hud.mesh.lookAt(home.x, H, home.z);
 }
 function readyBoard() {
@@ -243,19 +273,19 @@ function update(dt) {
     const gh = mirror(t.head, new V3()), gl = mirror(t.l, new V3()), gr = mirror(t.r, new V3()), gp = mirror(t.hip, new V3());
     drawFigure(ghost, gh, gl, gr, gp);
     const k = clamp(1 - (cur.at - K.t) / cur.lead, 0, 1);
-    ghost.mat.opacity = 0.35 + k * 0.5; ghost.lmat.opacity = 0.35 + k * 0.5;
+    for (const m of ghost.mats) m.uniforms.uO.value = 0.55 + k * 0.6;
     const g = parts();
     const cols = g.map((x) => (x === 2 ? COL.j : x === 1 ? COL.g : fv ? COL.r : COL.c));
-    ghost.head.material.color.setHex(cols[0]);
-    ghost.hands[0].material.color.setHex(cols[1]); ghost.hands[1].material.color.setHex(cols[2]);
-    ghost.hands[0].material.opacity = ghost.hands[1].material.opacity = ghost.mat.opacity;
-    ghost.lmat.color.setHex(fv ? COL.r : COL.c);
+    ghost.headMat.uniforms.uC.value.setHex(cols[0]); ghost.handMats.forEach((m, i) => m.uniforms.uC.value.setHex(cols[i + 1]));
+    ghost.body.uniforms.uC.value.setHex(fv ? COL.r : COL.c);
     closing.position.copy(toWorld(0, H - 0.35, IMG - 0.1)); closing.lookAt(home.x, closing.position.y, home.z);
     closing.scale.setScalar(0.35 + (1 - k) * 1.3);
     closing.material.color.setHex(fv ? COL.r : COL.j);
     handMarks[0].position.copy(t.l); handMarks[1].position.copy(t.r);
     for (const m of handMarks) { m.lookAt(K.head); m.material.opacity = 0.25 + k * 0.4; }
   }
+
+  bulbs[0].userData.u.uGlow.value = 0.55 + K.beat.pulse * 0.7; beams.forEach((b, i) => { b.rotation.set(Math.sin(K.t * 0.8 + i) * 0.22, 0, Math.sin(K.t * 0.6 + i * 1.9) * 0.3); b.material.uniforms.uO.value = 0.1 + K.beat.pulse * 0.12 + (fv ? 0.1 : 0); });
 
   K.beat.on = playing;
   K.beat.level = fv ? 4 : Math.min(3, 1 + Math.floor(game.combo / 4));

@@ -1,4 +1,7 @@
-import * as THREE from './vendor/three.module.js';
+import * as THREE from '../kit/vendor/three.module.js';
+import { bakeSky } from '../kit/sky.js?v=20261218a';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218a';
+import { glowSprite } from '../kit/vrkit.js?v=20261218a';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
@@ -35,8 +38,17 @@ document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x05060c);
-scene.fog = new THREE.Fog(0x05060c, 7, 16);
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.03, 60);
+scene.fog = new THREE.Fog(0x0a1024, 14, 60);
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+if (SLOW_HMD) renderer.xr.setFramebufferScaleFactor(0.9);
+const sky = bakeSky(renderer, scene, { top: 0x050818, hor: 0x2c2a66, ground: 0x070a18, exp: 0.42, sun: [0.5, 0.35, -0.8], neb: 0.8, nebA: 0x4a2090, nebB: 0x14508a, stars: 1, milky: 0.4, cloud: 0.3, cloudCov: 0.55, cloudLit: 0x4a4a8a, cloudDark: 0x14163a, city: 1.4, seed: 6.6 },
+  { envIntensity: 1.7, panels: [{ p: [0, 6, -2], w: 1, h: 8, c: 0xeaf0ff, i: 9 }, { p: [-5, 3, -3], w: 0.7, h: 5, c: 0x34dcff, i: 8 }, { p: [5, 3, -3], w: 0.7, h: 5, c: 0xffa43a, i: 8 }, { p: [0, 2, 6], w: 5, h: 1, c: 0xff4fd8, i: 4 }] });
+scene.add(new THREE.HemisphereLight(0xb8c4ff, 0x2a2450, 0.9));
+const sun = new THREE.DirectionalLight(0xf4f6ff, 2.2); sun.position.set(1.2, 14, 3); sun.target.position.set(0, 0, -2.2); sun.castShadow = true;
+{ const c = sun.shadow.camera; c.left = c.bottom = -5; c.right = c.top = 5; c.near = 1; c.far = 24; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.015; }
+scene.add(sun, sun.target);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.03, 200);
 function deskCamera() { camera.position.set(0, 1.55, 1.6); camera.lookAt(0, 1.4, FRONT_Z); }
 deskCamera();
 addEventListener('resize', () => {
@@ -47,41 +59,45 @@ addEventListener('resize', () => {
 // ===== 部屋 =====
 function buildRoom() {
   const len = BACK_Z - FRONT_Z, midZ = (BACK_Z + FRONT_Z) / 2;
-  const mat = (c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, len), mat(0x090c18));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, midZ); scene.add(floor);
-  const ceil = floor.clone(); ceil.position.y = ROOM_H; scene.add(ceil);
-  for (const s of [-1, 1]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(len, ROOM_H), mat(0x0a0e1d));
-    w.rotation.y = Math.PI / 2; w.position.set(s * HALF_W, ROOM_H / 2, midZ); scene.add(w);
-  }
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), mat(0x0c1125));
-  front.position.set(0, ROOM_H / 2, FRONT_Z); scene.add(front);
+  // 床：磨いた金属板
+  const floor = new THREE.Mesh(planarUV(new THREE.PlaneGeometry(ROOM_W, len).rotateX(-Math.PI / 2).translate(0, 0, midZ), 0.5), texMat('panel', { a: 0x2c3454, b: 0x566088, n: 2, rough: 0.2 }, 1, { metal: 0.8 })); floor.receiveShadow = true; scene.add(floor);
+  // 壁と天井：ガラス（外の夜景が見える）
+  const glass = new THREE.MeshStandardMaterial({ color: 0x9ab4ff, roughness: 0.06, metalness: 0.9, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6 });
+  for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(len, ROOM_H), glass); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HALF_W, ROOM_H / 2, midZ); scene.add(w); }
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, len).rotateX(Math.PI / 2), glass); ceil.position.set(0, ROOM_H, midZ); scene.add(ceil);
+  // 正面の壁：パネルのはまる格子
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), texMat('panel', { a: 0x161c34, b: 0x2a3458, n: 4, rough: 0.35 }, [1.5, 1.8], { metal: 0.7 })); front.position.set(0, ROOM_H / 2, FRONT_Z); front.receiveShadow = true; scene.add(front);
+  const S = new Model(), gw = COLS * PITCH - GAP, gh = ROWS * PITCH - GAP, gy = GRID_Y1 - gh / 2, st = { c: 0x8e9ac4, r: 0.25, m: 0.95 }, dk = { c: 0x0c1020, r: 0.5, m: 0.4 };
+  S.add(new THREE.BoxGeometry(gw + 0.06, gh + 0.06, 0.012), { ...dk, p: [0, gy, FRONT_Z + 0.006] });
+  for (const s of [-1, 1]) { S.add(roundBox(0.06, gh + 0.18, 0.09, 0.02, 2), { ...st, p: [s * (gw / 2 + 0.06), gy, FRONT_Z + 0.03] }); S.add(roundBox(gw + 0.18, 0.06, 0.09, 0.02, 2), { ...st, p: [0, gy + s * (gh / 2 + 0.06), FRONT_Z + 0.03] }); for (const t of [-1, 1]) S.add(new THREE.CylinderGeometry(0.035, 0.035, 0.11, 8), { c: 0xe8c060, r: 0.2, m: 1, p: [s * (gw / 2 + 0.06), gy + t * (gh / 2 + 0.06), FRONT_Z + 0.03], rot: [Math.PI / 2, 0, 0] }); }
+  // 鉄骨：1m ごとの枠と四隅の梁
+  for (let z = FRONT_Z; z <= BACK_Z; z += 2) { for (const s of [-1, 1]) { S.add(roundBox(0.1, ROOM_H + 0.2, 0.12, 0.025, 1), { ...st, p: [s * (HALF_W + 0.07), ROOM_H / 2, z] }); S.add(roundBox(0.34, 0.1, 0.1, 0.02, 1), { ...st, p: [s * (HALF_W - 0.05), ROOM_H + 0.05, z], rot: [0, 0, -s * 0.7] }); } S.add(roundBox(ROOM_W + 0.24, 0.12, 0.12, 0.025, 1), { ...st, p: [0, ROOM_H + 0.08, z] }); }
+  for (const s of [-1, 1]) { S.add(new THREE.BoxGeometry(0.16, 0.12, len), { ...dk, c: 0x2a3150, p: [s * (HALF_W + 0.08), -0.02, midZ] }); S.add(new THREE.BoxGeometry(0.12, 0.12, len), { ...st, p: [s * (HALF_W + 0.07), ROOM_H + 0.07, midZ] }); }
+  // 外のビル群（足場になる塔の屋上）
+  const R = rnd(5); S.add(roundBox(9, 0.5, 14, 0.12, 2), { c: 0x1c2138, r: 0.7, p: [0, -0.42, midZ] }); S.add(roundBox(9.3, 0.16, 14.3, 0.05, 1), { c: 0x34dcff, e: 0.9, p: [0, -0.3, midZ] }); for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1, h = 0.4 + R() * 0.9; S.add(roundBox(0.7 + R() * 0.6, h, 0.7 + R(), 0.05, 1), { c: 0x2e3656, r: 0.6, m: 0.4, p: [s * (2.6 + R() * 1.3), h / 2 - 0.2, FRONT_Z + 0.5 + R() * 8] }); }
+  const sm = S.mesh(); sm.castShadow = false; scene.add(sm);
+  const win = document.createElement('canvas'); win.width = win.height = 256; const wx = win.getContext('2d'); wx.fillStyle = '#000'; wx.fillRect(0, 0, 256, 256); for (let a = 0; a < 16; a++) for (let b = 0; b < 32; b++) if (R() < 0.42) { wx.fillStyle = R() < 0.65 ? `rgba(255,${190 + R() * 40},${110 + R() * 60},${0.3 + R() * 0.7})` : `rgba(150,210,255,${0.3 + R() * 0.7})`; wx.fillRect(a * 16 + 4, b * 8 + 2, 8, 4); }
+  const wt = new THREE.CanvasTexture(win); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(1, 2);
+  const tower = instances(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ color: 0x3a4270, roughness: 0.35, metalness: 0.5, emissive: 0xffffff, emissiveMap: wt, emissiveIntensity: 0.9 }), 60, (o) => { const a = R() * 6.28, r = 20 + R() * 34, h = 18 + R() ** 2 * 34; o.position.set(Math.sin(a) * r, -34, Math.cos(a) * r - 2); o.rotation.y = Math.floor(R() * 4) * 0.4; o.scale.set(4 + R() * 4, h, 4 + R() * 4); }, false); scene.add(tower);
 
-  // 奥行きが分かるように 1m ごとの枠線と床の線
-  const pts = [];
-  const ring = (z) => {
-    const c = [[-HALF_W, 0], [HALF_W, 0], [HALF_W, ROOM_H], [-HALF_W, ROOM_H]];
-    for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; pts.push(p[0], p[1], z, q[0], q[1], z); }
-  };
-  for (let z = FRONT_Z + 1; z <= BACK_Z; z += 1) ring(z);
-  for (let x = -HALF_W + 0.5; x < HALF_W; x += 0.5) pts.push(x, 0.001, FRONT_Z, x, 0.001, BACK_Z);
-  for (const [x, y] of [[-HALF_W, 0], [HALF_W, 0], [-HALF_W, ROOM_H], [HALF_W, ROOM_H]]) pts.push(x, y, FRONT_Z, x, y, BACK_Z);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.LineSegments(g, lineMat));
-  pts.length = 0; ring(FRONT_Z + 0.002);
-  const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.LineSegments(g2, frontLineMat));
+  // 奥行きが分かるように 1m ごとの枠線と床の線（発光する細い管）
+  const L = new Model(), t = 0.012, bx = (w, h, d, x, y, z, M = L) => M.add(new THREE.BoxGeometry(w, h, d), { p: [x, y, z] });
+  const ring = (z, M, w) => { for (const s of [-1, 1]) { bx(w, ROOM_H, w, s * (HALF_W - w / 2), ROOM_H / 2, z, M); } bx(ROOM_W, w, w, 0, w / 2 - 0.004, z, M); bx(ROOM_W, w, w, 0, ROOM_H - w / 2, z, M); };
+  for (let z = FRONT_Z + 1; z <= BACK_Z; z += 1) ring(z, L, t);
+  for (let x = -HALF_W + 0.5; x < HALF_W; x += 0.5) bx(0.006, 0.004, len, x, 0.002, midZ);
+  for (const s of [-1, 1]) for (const y of [0, ROOM_H]) bx(t * 1.6, t * 1.6, len, s * (HALF_W - 0.01), Math.abs(y - 0.01), midZ);
+  scene.add(new THREE.Mesh(L.build(), lineMat));
+  const L2 = new Model(); ring(FRONT_Z + 0.02, L2, 0.03); scene.add(new THREE.Mesh(L2.build(), frontLineMat));
   // 立ち位置の目印
   const mark = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.31, 48), markMat);
-  mark.rotation.x = -Math.PI / 2; mark.position.y = 0.003; scene.add(mark);
+  mark.rotation.x = -Math.PI / 2; mark.position.y = 0.008; scene.add(mark);
 }
-const lineMat = new THREE.LineBasicMaterial({ color: 0x1f2b4d });
-const frontLineMat = new THREE.LineBasicMaterial({ color: 0x5b6ea8 });
-const markMat = new THREE.MeshBasicMaterial({ color: 0x2a3a66 });
+const lineMat = new THREE.MeshBasicMaterial({ color: 0x1f2b4d, toneMapped: false });
+const frontLineMat = new THREE.MeshBasicMaterial({ color: 0x5b6ea8, toneMapped: false });
+const markMat = new THREE.MeshBasicMaterial({ color: 0x2a3a66, toneMapped: false });
 buildRoom();
 // 当たるたびに部屋の線が光る（画面全体は光らせない）
-const BASE_LINE = new THREE.Color(0x1f2b4d), BASE_FRONT = new THREE.Color(0x5b6ea8), BASE_MARK = new THREE.Color(0x2a3a66);
+const BASE_LINE = new THREE.Color(0x33488a), BASE_FRONT = new THREE.Color(0x5b6ea8), BASE_MARK = new THREE.Color(0x2a3a66);
 const pulseCol = new THREE.Color(); let pulseK = 0;
 function roomPulse(hex, k = 1) { pulseCol.setHex(hex); pulseK = Math.max(pulseK, k); }
 function updateRoom(dt, t) {
@@ -97,15 +113,15 @@ function canvasPlane(w, h, cw, ch) {
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false })); tex.anisotropy = 4;
   return { cv, ctx: cv.getContext('2d'), tex, mesh };
 }
 const FONT = 'system-ui, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif';
 
 const hud = canvasPlane(2.9, 0.7, 1024, 248);
-hud.mesh.position.set(0, 3.1, FRONT_Z + 0.02); scene.add(hud.mesh);
+hud.mesh.position.set(0, 3.08, FRONT_Z + 0.1); hud.mesh.rotation.x = 0.06; hud.mesh.add(slab(2.9, 0.7)); scene.add(hud.mesh);
 const msg = canvasPlane(2.4, 1.2, 1024, 512);
-msg.mesh.position.set(0, 1.7, -2.8); msg.mesh.renderOrder = 10; scene.add(msg.mesh);
+msg.mesh.position.set(0, 1.7, -2.8); msg.mesh.renderOrder = 10; msg.mesh.add(slab(2.4, 1.2)); scene.add(msg.mesh);
 
 // 大きな煽り文字（NICE! / AMAZING!! など）
 const hypeP = canvasPlane(3.0, 0.9, 1024, 307);
@@ -139,9 +155,9 @@ function updateHype(dt) {
 
 // 壁に広がる衝撃波
 const waves = [];
+const waveGeo = (() => { const g = new THREE.RingGeometry(0.5, 1, 56, 6), P = g.attributes.position, c = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { const r = Math.hypot(P.getX(i), P.getY(i)), k = r > 0.97 ? 0 : ((r - 0.5) / 0.5) ** 3; c.fill(k, i * 3, i * 3 + 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; })();
 for (let i = 0; i < 8; i++) {
-  const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+  const m = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   m.visible = false; scene.add(m); waves.push({ m, t: 0, dur: 0.4, size: 1 });
 }
 let waveIdx = 0;
@@ -164,25 +180,18 @@ const ball = {
   pos: new V3(0, 1.3, -0.7), vel: new V3(), spin: new V3(),
   color: 'w', bank: false, fromPaddle: false, slowT: 0,
 };
-const ballMat = new THREE.MeshBasicMaterial({ color: COLOR.w });
-const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), ballMat);
-const glowMat = new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.22, depthWrite: false });
-const glow = new THREE.Mesh(new THREE.SphereGeometry(BALL_R * 1.9, 20, 12), glowMat);
+const ballMat = vmat({ fog: false, envMapIntensity: 1.2 });
+const ballMesh = new THREE.Mesh((() => { const M = new Model(); M.add(new THREE.SphereGeometry(BALL_R, 36, 26), { r: 0.15, m: 0.1, e: 0.55 }); for (const r of [[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]]) M.add(new THREE.TorusGeometry(BALL_R * 0.995, 0.0035, 8, 48), { c: 0xffffff, r: 0.2, m: 0.8, e: 1.6, rot: r }); return M.build(); })(), ballMat);
+ballMesh.castShadow = true;
+const glow = glowSprite(COLOR.w, 1), glowMat = glow.material; glowMat.opacity = 0.55;
 ballMesh.add(glow); scene.add(ballMesh);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.1, 24),
-  new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthWrite: false }));
-shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+const shadow = blob(0.16, 0.55); scene.add(shadow);
 // 正面の壁に映るボールの位置（狙いの目安）
 const wallDot = new THREE.Mesh(new THREE.RingGeometry(0.07, 0.1, 32),
   new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.0, depthWrite: false }));
 wallDot.position.z = PANEL_FACE + 0.005; scene.add(wallDot);
 // 尾
-const TRAIL = 12;
-const trailMat = new THREE.MeshBasicMaterial({ color: COLOR.w, transparent: true, opacity: 0.3, depthWrite: false });
-const trail = new THREE.InstancedMesh(new THREE.SphereGeometry(BALL_R, 10, 6), trailMat, TRAIL);
-trail.frustumCulled = false; scene.add(trail);
-const trailPts = Array.from({ length: TRAIL }, () => new V3(0, -10, 0));
-
+const trail = makeTrail(scene, 26, BALL_R * 0.95, COLOR.w, 0.75), trailMat = { color: trail.color };
 function setBallColor(k) {
   ball.color = k; ballMat.color.setHex(COLOR[k]); glowMat.color.setHex(COLOR[k]);
   trailMat.color.setHex(COLOR[k]); wallDot.material.color.setHex(COLOR[k]);
@@ -190,12 +199,18 @@ function setBallColor(k) {
 
 // ===== パネル =====
 let grid = [];
-const panelGeo = new THREE.BoxGeometry(CELL, CELL, 0.06);
+const panelGeo = (() => {
+  const M = new Model(), w = CELL - 0.008; M.add(roundBox(w, w, 0.048, 0.014, 2), { c: 0xb8c0d0, r: 0.2, m: 0.55, e: 0.16 });
+  for (const s of [1, -1]) { const rot = [s * Math.PI / 2, 0, 0]; // 8 角の宝石カット（表と裏）
+    M.add(new THREE.CylinderGeometry(0.115, 0.172, 0.011, 8, 1).rotateY(Math.PI / 8), { c: 0xffffff, r: 0.07, m: 0.15, e: 0.42, p: [0, 0, s * 0.0285], rot, flat: true });
+    for (const a of [-1, 1]) for (const b of [-1, 1]) M.add(new THREE.ConeGeometry(0.03, 0.01, 4).rotateY(Math.PI / 4), { c: 0xffffff, r: 0.1, m: 0.3, e: 0.5, p: [a * 0.158, b * 0.158, s * 0.027], rot, flat: true }); }
+  return M.build();
+})();
 const panelGroup = new THREE.Group(); scene.add(panelGroup);
 const anims = [];
 function cellCenter(r, c) { return new V3(GRID_X0 + c * PITCH + CELL / 2, GRID_Y1 - r * PITCH - CELL / 2, FRONT_Z + 0.03); }
 function makeCell(r, c, type) {
-  const mesh = new THREE.Mesh(panelGeo, new THREE.MeshBasicMaterial({ color: COLOR[type] }));
+  const mesh = new THREE.Mesh(panelGeo, vmat({ color: COLOR[type], envMapIntensity: 1.5 }));
   mesh.position.copy(cellCenter(r, c)); panelGroup.add(mesh);
   return { r, c, type, mesh };
 }
@@ -270,20 +285,17 @@ function updateAnims(dt) {
 
 // ===== 破片 =====
 const PCOUNT = 420;
-const partGeo = new THREE.BoxGeometry(0.05, 0.05, 0.05);
-const confGeo = new THREE.BoxGeometry(0.06, 0.035, 0.004);
-const parts = [];
-for (let i = 0; i < PCOUNT; i++) {
-  const m = new THREE.Mesh(partGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide }));
-  m.visible = false; scene.add(m); parts.push({ m, v: new V3(), life: 0, g: 6, drag: 0 });
-}
+const shardGeo = (() => { const M = new Model(); M.add(new THREE.TetrahedronGeometry(0.042), { r: 0.1, m: 0.3, e: 0.5, s: [1, 1.5, 0.6], flat: true }); return M.build(); })();
+const confGeo = (() => { const M = new Model(); M.add(new THREE.BoxGeometry(0.06, 0.035, 0.003), { r: 0.4, e: 0.25 }); return M.build(); })();
+const partIM = [shardGeo, confGeo].map((g) => { const m = new THREE.InstancedMesh(g, vmat({ fog: false }), PCOUNT); m.frustumCulled = false; const z = new THREE.Matrix4().makeScale(0, 0, 0), c = new THREE.Color(1, 1, 1); for (let i = 0; i < PCOUNT; i++) { m.setMatrixAt(i, z); m.setColorAt(i, c); } scene.add(m); return m; });
+const parts = Array.from({ length: PCOUNT }, (_, i) => ({ i, k: 0, o: new THREE.Object3D(), on: false, v: new V3(), life: 0, g: 6, drag: 0, s: 1 }));
+const partCol = new THREE.Color(), partZero = new THREE.Matrix4().makeScale(0, 0, 0);
+function partOn(q, kind, hex, s) { if (q.on && q.k !== kind) { partIM[q.k].setMatrixAt(q.i, partZero); } q.k = kind; q.on = true; q.s = s; partIM[kind].setColorAt(q.i, partCol.setHex(hex)); partIM[kind].instanceColor.needsUpdate = true; }
 let partIdx = 0;
 function burst(p, color, n, power = 1) {
   for (let i = 0; i < n; i++) {
     const q = parts[partIdx++ % PCOUNT];
-    q.m.geometry = partGeo; q.g = 6; q.drag = 0;
-    q.m.visible = true; q.m.position.copy(p); q.m.material.color.setHex(color); q.m.material.opacity = 1;
-    q.m.scale.setScalar(0.6 + Math.random() * 0.8);
+    q.g = 6; q.drag = 0; partOn(q, 0, color, 0.6 + Math.random() * 0.9); q.o.position.copy(p); q.o.rotation.set(Math.random() * 6, Math.random() * 6, 0);
     q.v.set((Math.random() - 0.5) * 5, Math.random() * 4 - 0.5, 1 + Math.random() * 4).multiplyScalar(power); q.life = 0.7 + Math.random() * 0.5;
   }
 }
@@ -291,20 +303,18 @@ function burst(p, color, n, power = 1) {
 function confetti(n, colors, nearZ = -1.5) {
   for (let i = 0; i < n; i++) {
     const q = parts[partIdx++ % PCOUNT];
-    q.m.geometry = confGeo; q.g = 0.9; q.drag = 1.6;
-    q.m.visible = true; q.m.scale.setScalar(1);
-    q.m.position.set((Math.random() - 0.5) * ROOM_W, ROOM_H - 0.1 - Math.random() * 0.4, lerp(FRONT_Z + 0.5, nearZ, Math.random()));
-    q.m.material.color.setHex(colors[i % colors.length]); q.m.material.opacity = 1;
+    q.g = 0.9; q.drag = 1.6; partOn(q, 1, colors[i % colors.length], 1);
+    q.o.position.set((Math.random() - 0.5) * ROOM_W, ROOM_H - 0.1 - Math.random() * 0.4, lerp(FRONT_Z + 0.5, nearZ, Math.random()));
     q.v.set((Math.random() - 0.5) * 1.5, -Math.random() * 0.5, (Math.random() - 0.5) * 1.5); q.life = 2.2 + Math.random() * 1.5;
   }
 }
 function updateParts(dt) {
   for (const q of parts) {
-    if (!q.m.visible) continue;
-    q.life -= dt; if (q.life <= 0) { q.m.visible = false; continue; }
+    if (!q.on) continue;
+    q.life -= dt; if (q.life <= 0) { q.on = false; partIM[q.k].setMatrixAt(q.i, partZero); partIM[q.k].instanceMatrix.needsUpdate = true; continue; }
     q.v.y -= q.g * dt; if (q.drag) q.v.multiplyScalar(Math.exp(-q.drag * dt));
-    q.m.position.addScaledVector(q.v, dt);
-    q.m.rotation.x += dt * 6; q.m.rotation.y += dt * 4; q.m.material.opacity = Math.min(1, q.life * 2);
+    q.o.position.addScaledVector(q.v, dt); q.o.rotation.x += dt * 6; q.o.rotation.y += dt * 4; q.o.scale.setScalar(q.s * Math.min(1, q.life * 2.5)); q.o.updateMatrix();
+    partIM[q.k].setMatrixAt(q.i, q.o.matrix); partIM[q.k].instanceMatrix.needsUpdate = true;
   }
 }
 
@@ -403,18 +413,25 @@ function updateMusic(dt) {
 }
 
 // ===== パドル =====
+const energyMats = [], paddleMat = vmat(), paddleGeo = (() => {
+  const M = new Model(), st = { c: 0xc4cee8, r: 0.2, m: 1 }, dk = { c: 0x20263c, r: 0.5, m: 0.5 };
+  M.add(new THREE.TorusGeometry(BLADE_R + 0.005, 0.0085, 12, 64).rotateY(Math.PI / 2), { ...st, p: [0, 0, -BLADE_OFF] });
+  for (let i = 0; i < 5; i++) { const a = (i - 2) * 1.05; M.add(roundBox(0.024, 0.02, 0.032, 0.006, 2), { ...dk, p: [0, Math.sin(a) * (BLADE_R + 0.006), -BLADE_OFF - Math.cos(a) * (BLADE_R + 0.006)], rot: [-a, 0, 0] }); }
+  for (const s of [-1, 1]) M.add(new THREE.CylinderGeometry(0.0065, 0.008, 0.062, 10), { ...st, p: [0, s * 0.022, -0.033], rot: [Math.PI / 2 - s * 0.42, 0, 0] });
+  M.add(lathe([[0, -0.062], [0.018, -0.06], [0.0205, -0.052], [0.0185, -0.03], [0.0165, 0.01], [0.018, 0.04], [0.0205, 0.05], [0.0165, 0.058], [0, 0.06]], 24), { ...dk, r: 0.8, m: 0.1, p: [0, 0, 0.035], rot: [-Math.PI / 2, 0, 0] });
+  for (let i = 0; i < 8; i++) M.add(new THREE.TorusGeometry(0.0182, 0.0019, 6, 22), { c: 0x3a4468, r: 0.7, p: [0, 0, 0.004 + i * 0.0095] });
+  for (const z of [-0.014, 0.088]) M.add(new THREE.TorusGeometry(0.0205, 0.0028, 8, 26), { c: 0xe8c060, r: 0.2, m: 1, p: [0, 0, z] });
+  return M.build();
+})();
 function makePaddleMesh() {
   const g = new THREE.Group();
-  const bladeMat = new THREE.MeshBasicMaterial({ color: COLOR.c, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
-  const blade = new THREE.Mesh(new THREE.CylinderGeometry(BLADE_R, BLADE_R, 0.014, 40).rotateZ(Math.PI / 2), bladeMat);
-  blade.position.set(0, 0, -BLADE_OFF);
-  const rimMat = new THREE.MeshBasicMaterial({ color: COLOR.c });
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(BLADE_R, 0.008, 8, 48).rotateY(Math.PI / 2), rimMat);
-  blade.add(rim);
-  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.019, 0.11, 12).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x2a3147 }));
-  handle.position.z = -0.01;
-  g.add(blade, handle);
+  const bladeMat = energyMat(COLOR.c, { base: 0.34, power: 1.6, hex: 26, opacity: 0.85 }); bladeMat.color = bladeMat.uniforms.uC.value; energyMats.push(bladeMat);
+  const blade = new THREE.Group(); blade.position.set(0, 0, -BLADE_OFF); // 打つ面の法線は X 軸
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(BLADE_R, 48).rotateY(0), bladeMat); disc.rotation.y = Math.PI / 2; blade.add(disc);
+  const rimMat = new THREE.MeshBasicMaterial({ color: COLOR.c, toneMapped: false });
+  blade.add(new THREE.Mesh(new THREE.TorusGeometry(BLADE_R - 0.004, 0.0045, 8, 56).rotateY(Math.PI / 2), rimMat));
+  const body = new THREE.Mesh(paddleGeo, paddleMat); body.castShadow = true;
+  g.add(blade, body);
   return { g, blade, bladeMat, rimMat };
 }
 function makePaddle(parent, colorKey) {
@@ -508,7 +525,7 @@ function ballToServe() {
   ball.pos.copy(servePos); ball.vel.set(0, 0, 0); ball.spin.set(0, 0, 0);
   ball.fromPaddle = false; ball.bank = false; ball.slowT = 0;
   setBallColor('w');
-  for (const p of trailPts) p.copy(servePos);
+  trail.reset(servePos);
 }
 function startGame() {
   game.score = 0; game.shown = 0; game.lives = 3; game.wave = 1; game.rally = 0;
@@ -519,7 +536,7 @@ function startGame() {
 function drawHud() {
   const { ctx, cv } = hud;
   ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.fillStyle = 'rgba(8,11,24,.82)'; ctx.fillRect(0, 0, cv.width, cv.height);
+  { const hg = ctx.createLinearGradient(0, 0, 0, cv.height); hg.addColorStop(0, 'rgba(58,74,124,.5)'); hg.addColorStop(0.5, 'rgba(10,13,28,.5)'); hg.addColorStop(1, 'rgba(6,8,18,.6)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(8, 8, cv.width - 16, cv.height - 16, 14); ctx.fill(); }
   ctx.textBaseline = 'middle';
   ctx.font = `800 92px ${FONT}`; ctx.fillStyle = game.shown < game.score ? '#ffe066' : '#ffffff'; ctx.textAlign = 'left';
   ctx.fillText(String(Math.floor(game.shown)).padStart(8, '0'), 36, 82);
@@ -532,11 +549,11 @@ function drawHud() {
   ctx.fillStyle = '#ff6b8a'; ctx.fillText('●'.repeat(Math.max(0, game.lives)) + '○'.repeat(Math.max(0, 3 - game.lives)), 36, 190);
   // FEVER ゲージ
   const gx = 250, gw = 500, gy = 168, gh = 44;
-  ctx.fillStyle = '#1a2036'; ctx.fillRect(gx, gy, gw, gh);
+  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, gh / 2); ctx.fill();
   const fv = game.feverT > 0, k = fv ? game.feverT / FEVER_TIME : game.gauge;
   const gr = ctx.createLinearGradient(gx, 0, gx + gw, 0);
   gr.addColorStop(0, '#34dcff'); gr.addColorStop(0.5, '#ff4fd8'); gr.addColorStop(1, '#ffd23a');
-  ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw * k, gh);
+  if (k > 0.01) { ctx.save(); ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, gh / 2); ctx.clip(); ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw * k, gh); const gs = ctx.createLinearGradient(0, gy, 0, gy + gh); gs.addColorStop(0, 'rgba(255,255,255,.55)'); gs.addColorStop(0.45, 'rgba(255,255,255,.05)'); gs.addColorStop(1, 'rgba(0,0,0,.35)'); ctx.fillStyle = gs; ctx.fillRect(gx, gy, gw * k, gh); ctx.restore(); }
   ctx.textAlign = 'center'; ctx.font = `italic 900 38px ${FONT}`; ctx.fillStyle = '#ffffff';
   ctx.fillText(fv ? 'FEVER!!' : k >= 0.999 ? 'READY' : 'FEVER', gx + gw / 2, gy + gh / 2 + 2);
   ctx.textAlign = 'right'; ctx.font = `700 40px ${FONT}`; ctx.fillStyle = '#7d89a8';
@@ -761,10 +778,14 @@ function stepBall(h, a, paddles) {
 
 // ===== メインループ =====
 const clock = new THREE.Clock();
+let slowT = 0, slowN = 0, slowBad = 0, shadowOff = false;
+function shadowsOff() { shadowOff = true; sun.shadow.intensity = 0; renderer.shadowMap.autoUpdate = false; }
 const MTX = new THREE.Matrix4(), QID = new THREE.Quaternion();
 let bob = 0, frameN = 0, hudShown = -1, forceDt = 0;
 function loop() {
-  const dt = forceDt || Math.min(clock.getDelta(), 1 / 30);
+  const raw = forceDt ? 0 : clock.getDelta(), dt = forceDt || Math.min(raw, 1 / 30);
+  // 重い状態が続いたら影を止める
+  if (renderer.xr.isPresenting && raw > 0 && raw < 0.25 && !shadowOff) { slowT += raw; slowN++; if (slowT > 1.5) { slowBad = slowT / slowN > 1 / 56 ? slowBad + 1 : 0; slowT = slowN = 0; if (slowBad >= 2) shadowsOff(); } }
   const xr = renderer.xr.isPresenting;
   bob += dt;
 
@@ -814,19 +835,15 @@ function loop() {
   const hgt = ball.pos.y; shadow.scale.setScalar(0.6 + hgt * 0.25); shadow.material.opacity = clamp(0.65 - hgt * 0.12, 0.15, 0.6);
   wallDot.position.x = ball.pos.x; wallDot.position.y = ball.pos.y;
   wallDot.material.opacity = game.state === 'live' ? clamp(1 - (ball.pos.z - FRONT_Z) / 6, 0.12, 0.9) : 0;
-  trailPts.unshift(trailPts.pop().copy(ball.pos));
-  for (let i = 0; i < TRAIL; i++) {
-    const s = game.state === 'live' ? 1 - i / TRAIL : 0.001;
-    trail.setMatrixAt(i, MTX.compose(trailPts[i], QID, tmp.setScalar(s * 0.9)));
-  }
-  trail.instanceMatrix.needsUpdate = true;
+  if (game.state === 'live') { trail.push(ball.pos); trail.mesh.visible = true; } else { trail.reset(ball.pos); trail.mesh.visible = false; }
+  ballMesh.rotation.x -= ball.vel.z * dt * 2.2; ballMesh.rotation.y += ball.vel.x * dt * 2.2;
   if (ball.color === 'r') { const h = (bob * 1.5) % 1; ballMat.color.setHSL(h, 1, 0.65); glowMat.color.setHSL(h, 1, 0.6); trailMat.color.setHSL((h + 0.1) % 1, 1, 0.6); }
   const spd = game.state === 'live' ? ball.vel.length() : 0;
-  glow.scale.setScalar(1 + spd * 0.06 + beatPulse * 0.15);
-  updateMusic(dt); updateRoom(dt, bob);
+  glow.scale.setScalar(0.42 + spd * 0.022 + beatPulse * 0.07);
+  updateMusic(dt); updateRoom(dt, bob); for (const m of energyMats) m.uniforms.uT.value = bob;
   updateAnims(dt); updateParts(dt); updatePops(dt); updateHype(dt); updateWaves(dt);
 
-  renderer.render(scene, camera);
+  if (!forceDt) renderer.render(scene, camera);
 }
 
 // ===== 開始 =====
@@ -837,6 +854,7 @@ renderer.setAnimationLoop(loop);
 
 const overlay = document.getElementById('overlay');
 const vrBtn = document.getElementById('vr');
+{ const b = document.getElementById('pc'); b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; }
 document.getElementById('pc').addEventListener('click', () => { audio(); deskMode = true; overlay.classList.add('hidden'); });
 if (navigator.xr) {
   navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
@@ -847,12 +865,12 @@ vrBtn.addEventListener('click', async () => {
   audio();
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    await renderer.xr.setSession(session); tuneSession(renderer, session); if (SLOW_HMD) shadowsOff();
     overlay.classList.add('hidden'); deskMode = false;
     setTimeout(() => { if (game.state !== 'live') ballToServe(); }, 600);
     session.addEventListener('end', () => { overlay.classList.remove('hidden'); deskCamera(); ballToServe(); });
   } catch (e) { alert('VR を開始できませんでした: ' + e.message); }
 });
 
-if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, startGame, buildWave, remaining };
+if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, startGame, buildWave, remaining };
 if (BOT) { deskMode = true; overlay.classList.add('hidden'); }

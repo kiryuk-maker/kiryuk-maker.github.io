@@ -1,32 +1,53 @@
 // GATE RUSH：迫ってくる壁の穴に頭を通す。体を傾ける・しゃがむ・手を伸ばすのが操作
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite } from '../kit/vrkit.js';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218a';
 
-const K = createKit({ bg: 0x080314, fog: [9, 36], deskCam: [0, 1.6, 0], deskLook: [0, 1.5, -6] });
+const K = createKit({ bg: 0x150a30, fog: [14, 46], exposure: 1.1,
+  sky: { top: 0x05030f, hor: 0x1c1040, ground: 0x070412, exp: 0.6, sun: [0.75, 0.3, -0.6], sunCol: 0x9fc8ff, glow: 0.35, glowP: 18, disc: 1, discSize: 0.07, neb: 1.5, nebA: 0x5a2aa8, nebB: 0x1460a0, stars: 1.3, milky: 0.4, seed: 9.1, space: 1 },
+  skyOpt: { envIntensity: 2.4, panels: [{ p: [0, 5, -4], w: 1.2, h: 9, c: 0xdfe6ff, i: 9 }, { p: [-5, 2, -4], w: 0.6, h: 4, c: 0x8a5aff, i: 8 }, { p: [5, 2, -4], w: 0.6, h: 4, c: 0x34dcff, i: 8 }] },
+  light: { hemi: [0xa8a8ff, 0x3a2a60, 0.8], sun: 0xdce6ff, int: 2.0, dir: [0.35, 1, 0.25], box: 7, at: [0, 0, -4], map: 1024 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.5, -6] });
 const { scene, camera } = K;
 const TOP = 2.8, HALF = 1.7, SPAWN_Z = -36, LIVES = 3, FEVER_T = 10;
 const MX = 0.09, MY = 0.06;          // 頭の大きさぶんの余白
 let H = 1.6;                          // スタート時に測る立った頭の高さ
 
 // ===== 部屋 =====
-K.gridFloor(60, 0x2a1850, 60);
-const frameMat = new THREE.LineBasicMaterial({ color: 0x4a2f8f });
-const frameBase = new THREE.Color(0x4a2f8f), frameHot = new THREE.Color();
-for (let z = -3; z >= -42; z -= 5) {
-  const pts = [new V3(-HALF, 0, z), new V3(-HALF, TOP, z), new V3(HALF, TOP, z), new V3(HALF, 0, z)];
-  scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), frameMat));
-}
-for (const [x, y] of [[-HALF, 0], [HALF, 0], [-HALF, TOP], [HALF, TOP]]) {
-  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(x, y, 3), new V3(x, y, -44)]), frameMat));
+const frameMat = new THREE.MeshBasicMaterial({ color: 0x4a2f8f, toneMapped: false });
+const frameBase = new THREE.Color(0x6a48c8), frameHot = new THREE.Color();
+const movers = [];
+{ // 通路：磨いた床板・リブ・天井の梁。壁はガラスで外の宇宙が見える
+  const L = 52, Z0 = 4, up = (g) => g.rotateX(-Math.PI / 2), panel = (o, m) => texMat('panel', { a: 0x3a4060, b: 0x6a7298, n: 2, rough: 0.2, ...o }, 1, { metal: 0.85, ...m });
+  const fl = new THREE.Mesh(planarUV(up(new THREE.PlaneGeometry(HALF * 2 + 0.1, L)).translate(0, 0, Z0 - L / 2), 0.42), panel({})); fl.receiveShadow = true; scene.add(fl);
+  const M = new Model(), st = { c: 0x8a94b8, r: 0.28, m: 0.95 }, dk = { c: 0x2a2e48, r: 0.45, m: 0.7 };
+  for (const s of [-1, 1]) {
+    M.add(new THREE.BoxGeometry(0.34, 0.2, L), { ...dk, p: [s * (HALF + 0.2), 0.04, Z0 - L / 2] }); M.add(new THREE.BoxGeometry(0.3, 0.16, L), { ...dk, p: [s * (HALF + 0.18), TOP + 0.12, Z0 - L / 2] });
+    M.add(new THREE.CylinderGeometry(0.045, 0.045, L, 10), { ...st, p: [s * (HALF + 0.32), 0.34, Z0 - L / 2], rot: [Math.PI / 2, 0, 0] }); M.add(new THREE.CylinderGeometry(0.03, 0.03, L, 8), { c: 0xd88a3a, r: 0.35, m: 0.8, p: [s * (HALF + 0.3), 0.46, Z0 - L / 2], rot: [Math.PI / 2, 0, 0] });
+  }
+  const N = new Model();
+  for (let z = -3; z >= -46; z -= 5) {
+    for (const s of [-1, 1]) {
+      M.add(roundBox(0.22, TOP + 0.3, 0.42, 0.05, 2), { ...st, p: [s * (HALF + 0.2), TOP / 2 + 0.05, z] }); M.add(roundBox(0.12, TOP - 0.5, 0.6, 0.03, 1), { ...dk, p: [s * (HALF + 0.3), TOP / 2, z] });
+      M.add(roundBox(0.5, 0.2, 0.36, 0.04, 2), { ...dk, p: [s * (HALF - 0.02), TOP + 0.06, z], rot: [0, 0, -s * 0.7] }); for (const y of [0.35, 2.4]) M.add(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 6), { c: 0xd8dff0, r: 0.2, m: 1, p: [s * (HALF + 0.08), y, z + 0.13], rot: [0, 0, Math.PI / 2] });
+      N.add(new THREE.BoxGeometry(0.03, TOP - 0.36, 0.06), { p: [s * (HALF + 0.075), TOP / 2, z] });
+    }
+    M.add(roundBox(HALF * 2 + 0.5, 0.2, 0.42, 0.05, 2), { ...st, p: [0, TOP + 0.16, z] }); N.add(new THREE.BoxGeometry(HALF * 2 - 0.5, 0.03, 0.06), { p: [0, TOP + 0.05, z] });
+    M.add(roundBox(0.7, 0.08, 1.8, 0.03, 1), { ...dk, p: [0, TOP + 0.14, z - 2.5] }); M.add(new THREE.BoxGeometry(0.34, 0.02, 1.5), { c: 0xe8f0ff, e: 2.2, p: [0, TOP + 0.095, z - 2.5] });
+  }
+  for (const s of [-1, 1]) { N.add(new THREE.BoxGeometry(0.05, 0.02, L), { p: [s * (HALF - 0.02), 0.012, Z0 - L / 2] }); }
+  const mm = M.mesh(vmat(), true); mm.castShadow = false; scene.add(mm);
+  const nm = new THREE.Mesh(N.build(), frameMat); scene.add(nm);
+  // 外：惑星・輪・小惑星・すれ違う光
+  const R = rnd(41), P = new THREE.Mesh(new THREE.SphereGeometry(16, 56, 40), texMat('dirt', { a: 0x3a4f9a, b: 0xb8c8f0, size: 512, bump: 0.5 }, [2, 1], { roughness: 1, fog: false, emissive: 0x10183a })); P.position.set(-46, 9, -62); P.rotation.z = 0.4; scene.add(P); movers.push(P);
+  const at = new THREE.Mesh(new THREE.SphereGeometry(16.9, 48, 32), energyMat(0x6aa8ff, { base: 0, power: 2.6, opacity: 0.8, side: THREE.BackSide })); at.material.uniforms.uP.value = 1.2; at.material.uniforms.uO.value = 0.4; at.position.copy(P.position); scene.add(at);
+  const rg = new THREE.Mesh(new THREE.RingGeometry(21, 32, 96, 1), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexShader: 'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float r;void main(){float k=(r-21.)/11.;float a=smoothstep(0.,.08,k)*smoothstep(1.,.85,k)*(.35+.35*sin(k*58.)*sin(k*23.+1.)+.25*sin(k*131.));gl_FragColor=vec4(.75,.68,.95,clamp(a,0.,1.)*.6);\n#include <colorspace_fragment>\n}' })); rg.position.copy(P.position); rg.rotation.set(1.25, 0.35, 0); scene.add(rg);
+  const rk = instances(rockGeo(5, 0x4a4660, 0x9a92b0), vmat(), 90, (o) => { const s = R() < 0.5 ? -1 : 1; o.position.set(s * (6 + R() * 26), -6 + R() * 18, 10 - R() * 80); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.setScalar(0.3 + R() ** 3 * 3); }, false); scene.add(rk);
 }
 
 // ===== 手 =====
-for (const h of K.hands) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  h.root.add(m, glowSprite(COL.j, 0.14));
-}
+K.addGloves({ c1: 0xe8ecf8, c2: 0x3a4468, accent: [COL.j, COL.j] });
+for (const h of K.hands) { h.fist = false; const s = glowSprite(COL.j, 0.22); s.material.opacity = 0.3; h.root.add(s); }
 
 // ===== 壁 =====
-const box = new THREE.BoxGeometry(1, 1, 1);
+const box = new THREE.BoxGeometry(1, 1, 1), wallT = { value: 0 };
 // 穴の形と、頭を通すと PERFECT になる点
 const TYPES = {
   C: () => ({ x0: -0.3, x1: 0.3, y0: H - 0.55, y1: TOP, col: COL.g, tx: 0, ty: H }),
@@ -37,15 +58,29 @@ const TYPES = {
   DL: () => ({ x0: -1.2, x1: -0.12, y0: 0, y1: H - 0.26, col: COL.v, tx: -0.4, ty: H - 0.48 }),
   DR: () => ({ x0: 0.12, x1: 1.2, y0: 0, y1: H - 0.26, col: COL.v, tx: 0.4, ty: H - 0.48 }),
 };
-const orbGeo = new THREE.IcosahedronGeometry(0.06, 1);
-const orbMat = new THREE.MeshBasicMaterial({ color: COL.j });
+const orbGeo = (() => { const M = new Model(); M.add(new THREE.OctahedronGeometry(0.055, 0), { c: COL.j, r: 0.12, m: 0.6, e: 0.7, s: [0.85, 1.25, 0.85], flat: true }); M.add(new THREE.TorusGeometry(0.082, 0.006, 8, 36), { c: 0xfff0b0, r: 0.2, m: 1, e: 0.5, rot: [Math.PI / 2.6, 0, 0] }); return M.build(); })();
+const orbMat = vmat({ fog: false });
+const gateMat = vmat();
 const markGeo = new THREE.TorusGeometry(0.16, 0.012, 8, 40);
+// 壁：六角の網目が流れるエネルギー膜。縁ほど濃い
+function wallMat(c) {
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { uC: { value: new THREE.Color(c) }, uO: { value: 0.3 }, uT: wallT, uFC: { value: scene.fog.color }, uFR: { value: new THREE.Vector2(scene.fog.near, scene.fog.far) } },
+    vertexShader: 'varying vec3 vW;varying vec2 vU;varying float vD;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 m=viewMatrix*w;vD=-m.z;gl_Position=projectionMatrix*m;}',
+    fragmentShader: `uniform vec3 uC,uFC;uniform float uO,uT;uniform vec2 uFR;varying vec3 vW;varying vec2 vU;varying float vD;
+float hx(vec2 p){p=abs(p);return max(dot(p,vec2(.5,.8660254)),p.x);}
+void main(){vec2 p=vW.xy*5.5,r=vec2(1.,1.7320508),h=r*.5;vec2 g1=mod(p,r)-h,g2=mod(p-h,r)-h;bool k=dot(g1,g1)<dot(g2,g2);vec2 g=k?g1:g2;vec2 id=p-g;float e=smoothstep(.38,.5,hx(g));
+ float f=fract(sin(dot(floor(id*3.1),vec2(12.9,78.2)))*43758.5);float pu=.5+.5*sin(uT*2.5+f*6.28);float sc=.5+.5*sin(vW.y*9.-uT*4.);
+ float a=uO*(.55+.5*pu*pu+.35*sc)+e*uO*1.5;vec3 c=uC*(.55+.5*pu)+vec3(1.)*e*.25;c=mix(c,uFC,smoothstep(uFR.x,uFR.y,vD)*.7);gl_FragColor=vec4(c,clamp(a,0.,.92));
+ #include <colorspace_fragment>
+}` });
+  m.color = m.uniforms.uC.value; Object.defineProperty(m, 'opacity', { get: () => m.uniforms.uO.value, set: (v) => { if (m.uniforms) m.uniforms.uO.value = v; } }); return m;
+}
 let walls = [];
 function makeWall(type, z) {
   const h = TYPES[type]();
   const g = new THREE.Group(); g.position.z = z; scene.add(g);
-  const mat = new THREE.MeshBasicMaterial({ color: h.col, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
-  const fmat = new THREE.MeshBasicMaterial({ color: h.col, transparent: true, opacity: 1 });
+  const mat = wallMat(h.col);
+  const fmat = new THREE.MeshBasicMaterial({ color: h.col, transparent: true, opacity: 1, toneMapped: false });
   const add = (x0, x1, y0, y1, m, d = 0.05) => {
     if (x1 - x0 < 0.01 || y1 - y0 < 0.01) return;
     const b = new THREE.Mesh(box, m); b.scale.set(x1 - x0, y1 - y0, d); b.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); g.add(b);
@@ -56,6 +91,11 @@ function makeWall(type, z) {
   if (h.y1 < TOP - 0.01) add(h.x0 - t, h.x1 + t, h.y1, h.y1 + t, fmat, 0.09);
   add(h.x0 - t, h.x0, h.y0, h.y1, fmat, 0.09); add(h.x1, h.x1 + t, h.y0, h.y1, fmat, 0.09);
   add(-HALF, HALF, TOP - 0.03, TOP, fmat); add(-HALF, -HALF + 0.03, 0, TOP, fmat); add(HALF - 0.03, HALF, 0, TOP, fmat);
+  // 枠の金具（四隅の機械と発光）
+  const fr = new Model(), cs = [[h.x0, h.y0 > 0.01 ? h.y0 : 0.1], [h.x1, h.y0 > 0.01 ? h.y0 : 0.1], [h.x0, h.y1 < TOP - 0.01 ? h.y1 : TOP - 0.1], [h.x1, h.y1 < TOP - 0.01 ? h.y1 : TOP - 0.1]];
+  for (const [x, y] of cs) { fr.add(roundBox(0.17, 0.17, 0.17, 0.035, 2), { c: 0xc4cce4, r: 0.25, m: 1, p: [x + (x === h.x0 ? -0.05 : 0.05), y, 0] }); fr.add(new THREE.CylinderGeometry(0.04, 0.04, 0.19, 12), { c: h.col, e: 2, p: [x + (x === h.x0 ? -0.05 : 0.05), y, 0], rot: [Math.PI / 2, 0, 0] }); }
+  for (const s of [-1, 1]) fr.add(roundBox(0.1, TOP, 0.16, 0.03, 1), { c: 0x8a94b8, r: 0.28, m: 0.95, p: [s * (HALF - 0.02), TOP / 2, 0] }); fr.add(roundBox(HALF * 2, 0.1, 0.16, 0.03, 1), { c: 0x8a94b8, r: 0.28, m: 0.95, p: [0, TOP - 0.02, 0] });
+  const frm = new THREE.Mesh(fr.build(), gateMat); g.add(frm);
   const mark = new THREE.Mesh(markGeo, fmat); mark.position.set(h.tx, h.ty, 0); g.add(mark);
   // 手で触れて取る玉（頭の目標点の左右下あたり）
   const orbs = [];
@@ -67,10 +107,10 @@ function makeWall(type, z) {
     const s = glowSprite(COL.j, 0.32); m.add(s);
     g.add(m); orbs.push({ m, alive: true });
   }
-  return { g, h, mat, fmat, type, z, passed: false, hit: false, orbs, mark };
+  return { g, h, frm, mat, fmat, type, z, passed: false, hit: false, orbs, mark };
 }
 function removeWall(w) {
-  scene.remove(w.g); w.mat.dispose(); w.fmat.dispose();
+  scene.remove(w.g); w.frm.geometry.dispose(); w.mat.dispose(); w.fmat.dispose();
   for (const o of w.orbs) o.m.children[0]?.material.dispose();
 }
 
@@ -268,11 +308,12 @@ function update(dt) {
     const past = z - K.head.z;
     w.mat.opacity = past > 0 ? Math.max(0, 0.3 - past * 0.4) : 0.3 + K.beat.pulse * 0.08;
     w.fmat.opacity = past > 0 ? Math.max(0, 1 - past * 1.2) : 1;
-    w.mark.rotation.z += dt * 2;
+    w.mark.rotation.z += dt * 2; w.frm.visible = past < 0.15;
     for (const o of w.orbs) o.m.rotation.y += dt * 3;
   }
   walls = walls.filter((w) => { if (w.g.position.z > K.head.z + 2.5) { removeWall(w); return false; } return true; });
 
+  wallT.value = K.t; movers[0].rotation.y += dt * 0.01;
   // 拍に合わせて部屋の線が光る。FEVER 中は虹色
   frameHot.setHSL((K.t * 0.4) % 1, 0.9, 0.6);
   frameMat.color.copy(frameBase).lerp(fever ? frameHot : frameHot.setHex(0x9b6bff), K.beat.pulse * (fever ? 1 : 0.5));

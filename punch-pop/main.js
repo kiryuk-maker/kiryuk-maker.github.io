@@ -1,7 +1,10 @@
 // PUNCH POP：拍に合わせて飛んでくる玉を、色の合う手で殴って割る。こぶしの速さが判定に入る
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite } from '../kit/vrkit.js';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, tex, roundBox, lathe, planarUV, instances, rnd, lumpy, beamMesh, personGeo, blob } from '../kit/vrkit.js?v=20261218a';
 
-const K = createKit({ bg: 0x0b0418, fog: [8, 26], deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -4] });
+const K = createKit({ bg: 0x1a0c34, fog: [14, 46], exposure: 1.1,
+  sky: { top: 0x07031a, hor: 0x35155c, ground: 0x0a0616, exp: 0.4, sun: [0, 0.5, -1], neb: 0.9, nebA: 0x5a1a90, nebB: 0x1a3a8a, stars: 0.9, city: 1.2, seed: 4.4 },
+  skyOpt: { envIntensity: 1, panels: [{ p: [0, 6, -3], w: 7, h: 1.2, c: 0xffffff, i: 8 }, { p: [-6, 2, -3], w: 1, h: 5, c: 0x34dcff, i: 7 }, { p: [6, 2, -3], w: 1, h: 5, c: 0xff8a3a, i: 7 }, { p: [0, 3, 6], w: 6, h: 1, c: 0xff4fd8, i: 5 }] },
+  light: { hemi: [0xb8a8ff, 0x3a1a4a, 0.8], sun: 0xfff4ea, int: 2.4, dir: [0.25, 1, 0.35], box: 5, at: [0, 0, -1.5] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -4] });
 const { scene, camera } = K;
 const TIME = 80, TRAVEL_D = 7, FEVER_T = 8, MIN_SPEED = 1.0, POWER = 3.2, FIST_R = 0.07;
 const UP = new V3(0, 1, 0);
@@ -11,20 +14,54 @@ const C = new V3(0, 0, 0), F = new V3(0, 0, -1), R = new V3(1, 0, 0);
 let H = 1.6;
 
 // ===== ステージ =====
-K.gridFloor(40, 0x2b1450, 40);
 const tunnel = new THREE.Group(); scene.add(tunnel);
-const tunnelMats = [];
-for (let i = 0; i < 7; i++) {
-  const m = new THREE.MeshBasicMaterial({ color: 0x5a2aa0, transparent: true, opacity: 0.7, fog: true });
-  const r = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.025, 8, 64), m);
-  r.position.set(0, 1.4, -2.5 - i * 2.2); tunnel.add(r); tunnelMats.push(m);
+const arena = new THREE.Group(); scene.add(arena);
+const tunnelMats = [], crowd = [], beams = [];
+{ // 鉄骨の輪＋ネオン管
+  const M = new Model(), st = { c: 0x707a98, r: 0.32, m: 0.95 };
+  for (const [r, z] of [[2.62, -0.13], [2.62, 0.13], [2.86, 0]]) M.add(new THREE.TorusGeometry(r, 0.024, 8, 72), { ...st, p: [0, 0, z] });
+  for (let i = 0; i < 36; i++) { const a = i / 36 * 6.2832, b = a + 0.087, P = (r, t, z) => new V3(Math.cos(t) * r, Math.sin(t) * r, z); for (const s of [-1, 1]) { const p = P(2.62, a, s * 0.13), q = P(2.86, b, 0), d = q.clone().sub(p), l = d.length(); M.add(new THREE.CylinderGeometry(0.01, 0.01, l, 5, 1, true), { ...st, p: p.clone().addScaledVector(d, 0.5), q: new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()) }); } }
+  const rg = M.build(), rm = vmat(), ng = new THREE.TorusGeometry(2.5, 0.032, 10, 96);
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.MeshBasicMaterial({ color: 0x5a2aa0, toneMapped: false }), r = new THREE.Group(); r.add(new THREE.Mesh(rg, rm), new THREE.Mesh(ng, m));
+    r.position.set(0, 1.5, -2.9 - i * 2.3); tunnel.add(r); tunnelMats.push(m);
+  }
+}
+{ // リング（マット・支柱・ロープ）と会場
+  const R0 = rnd(31), W = 3.1, up = (g) => g.rotateX(-Math.PI / 2);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'); x.fillStyle = '#31407e'; x.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${R0() < 0.5 ? '0,0,20' : '190,200,255'},.05)`; x.fillRect(R0() * 1024, R0() * 1024, 2 + R0() * 22, 1.5); }
+  x.strokeStyle = '#ff4fd8'; x.lineWidth = 16; x.strokeRect(50, 50, 924, 924); x.strokeStyle = '#eef2ff'; x.lineWidth = 10; x.beginPath(); x.arc(512, 512, 250, 0, 7); x.stroke(); x.font = `italic 900 128px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#eef2ff'; x.fillText('PUNCH', 512, 455); x.fillStyle = '#ffa43a'; x.fillText('POP', 512, 575);
+  const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; ct.anisotropy = 8; const nn = tex('cloth').normalMap.clone(); nn.repeat.set(5, 5); nn.needsUpdate = true;
+  const mat = new THREE.Mesh(up(new THREE.PlaneGeometry(W * 2, W * 2)), new THREE.MeshStandardMaterial({ map: ct, normalMap: nn, roughness: 0.82 })); mat.position.y = 0.004; mat.receiveShadow = true; arena.add(mat);
+  const M = new Model(), st = { c: 0x8a94b4, r: 0.3, m: 0.95 }; M.add(roundBox(W * 2 + 0.5, 0.9, W * 2 + 0.5, 0.08, 2), { c: 0x1c1438, top: 0x2a1e54, r: 0.6, p: [0, -0.46, 0] }); M.add(roundBox(W * 2 + 0.56, 0.07, W * 2 + 0.56, 0.03, 1), { c: COL.r, e: 1.6, p: [0, -0.34, 0] });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = sx < 0 ? COL.c : COL.a; M.add(new THREE.CylinderGeometry(0.06, 0.07, 1.62, 16), { ...st, p: [sx * W, 0.8, sz * W] }); M.add(roundBox(0.26, 1.15, 0.26, 0.09, 3), { c, r: 0.45, p: [sx * (W - 0.1), 0.86, sz * (W - 0.1)], rot: [0, Math.PI / 4, 0] }); M.add(new THREE.SphereGeometry(0.085, 18, 12), { c: 0xffd23a, r: 0.2, m: 1, p: [sx * W, 1.66, sz * W] }); }
+  for (const [i, y] of [0.5, 0.88, 1.26].entries()) for (const s of [-1, 1]) { const c = [0xe8ecf8, COL.r, 0xe8ecf8][i]; M.add(new THREE.CylinderGeometry(0.022, 0.022, W * 2, 10), { c, r: 0.5, p: [s * W, y, 0], rot: [Math.PI / 2, 0, 0] }); if (s > 0) M.add(new THREE.CylinderGeometry(0.022, 0.022, W * 2, 10), { c, r: 0.5, p: [0, y, W], rot: [0, 0, Math.PI / 2] }); }
+  arena.add(M.mesh());
+  const fl = new THREE.Mesh(planarUV(up(new THREE.CircleGeometry(44, 48)), 0.35), texMat('panel', { a: 0x191430, b: 0x2c2450, n: 2, rough: 0.14 }, 1, { metal: 0.75 })); fl.position.y = -0.9; arena.add(fl);
+  // 観客
+  const pm = vmat(), S = new Model(); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(1.1, 0.5, 26), { c: 0x1c1538, top: 0x30245c, r: 0.8, p: [s * (6.2 + i * 1.1), -0.65 + i * 0.5, -9] }); arena.add(S.mesh(vmat(), false));
+  for (let g = 0; g < 4; g++) { const im = instances(personGeo([COL.c, COL.r, COL.j, COL.g][g]), pm, 96, (o, i, c) => { const s = i % 2 ? 1 : -1, row = Math.floor(R0() * 6); o.position.set(s * (6.1 + row * 1.1), -0.4 + row * 0.5, 3.5 - R0() * 25); o.rotation.y = -s * (1.1 + R0() * 0.5); c.setHSL(R0(), 0.35, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; arena.add(im); crowd.push(im); }
+  // 天井の鉄骨と動くライト
+  const T = new Model(); for (const z of [-2, -9]) { for (const y of [5.2, 5.6]) for (const d of [-0.2, 0.2]) T.add(new THREE.CylinderGeometry(0.035, 0.035, 15, 8), { ...st, p: [0, y, z + d], rot: [0, 0, Math.PI / 2] }); for (let i = 0; i < 30; i++) T.add(new THREE.CylinderGeometry(0.014, 0.014, 0.62, 5), { ...st, p: [-7.2 + i * 0.5, 5.4, z + (i % 2 ? 0.2 : -0.2)], rot: [0, 0, i % 2 ? 0.8 : -0.8] }); }
+  arena.add(T.mesh(vmat(), false));
+  const H2 = new Model(); H2.add(roundBox(0.1, 0.34, 0.2, 0.03, 2), { c: 0x22263a, r: 0.5, m: 0.5, p: [0.17, 0.05, 0] }); H2.add(roundBox(0.1, 0.34, 0.2, 0.03, 2), { c: 0x22263a, r: 0.5, m: 0.5, p: [-0.17, 0.05, 0] }); H2.add(new THREE.CylinderGeometry(0.1, 0.14, 0.34, 20), { c: 0x2a2f48, r: 0.35, m: 0.7, p: [0, -0.04, 0] }); H2.add(new THREE.CircleGeometry(0.125, 20), { c: 0xffffff, e: 5, p: [0, -0.215, 0], rot: [Math.PI / 2, 0, 0] }); const hg = H2.build(), hm = vmat();
+  for (let i = 0; i < 8; i++) { const b = new THREE.Group(), c = [COL.c, COL.r, COL.a, COL.v][i % 4]; b.position.set(-6 + (i % 4) * 4, 5.1, i < 4 ? -2 : -9); b.add(new THREE.Mesh(hg, hm)); const bm = beamMesh(c, 8, 0.12, 1.15, 0.28); b.add(bm); const gs = glowSprite(c, 0.9); gs.position.y = -0.25; b.add(gs); arena.add(b); beams.push({ b, bm, i }); }
 }
 
 // ===== グローブ =====
+const leather = tex('leather', { size: 256 }).normalMap.clone(); leather.repeat.set(1.5, 1.5); leather.needsUpdate = true;
+const gloveBody = (() => { const M = new Model(); // こぶしの先が -Z
+  M.add(lumpy(new THREE.SphereGeometry(0.074, 32, 24), 0.05, 14, 4), { s: [0.92, 0.86, 1.02], p: [0, 0.004, -0.022] }); M.add(new THREE.SphereGeometry(0.06, 28, 20), { s: [0.95, 0.9, 1.15], p: [0, -0.004, 0.032] });
+  M.add(new THREE.CapsuleGeometry(0.026, 0.05, 8, 18), { p: [0, 0.066, -0.012], rot: [Math.PI / 2 - 0.25, 0, 0] }); return M.build(); })();
+const gloveTrim = (() => { const M = new Model(), w = { c: 0xf4f6fb, r: 0.55 };
+  M.add(lathe([[0.04, 0], [0.045, 0.006], [0.042, 0.02], [0.042, 0.045], [0.044, 0.054], [0.041, 0.058], [0.034, 0.054], [0.03, 0.04], [0, 0.038]], 30), { ...w, p: [0, -0.004, 0.072], rot: [Math.PI / 2, 0, 0] }); M.add(new THREE.TorusGeometry(0.0435, 0.004, 8, 32), { c: 0xffd23a, r: 0.25, m: 1, p: [0, -0.004, 0.088] }); M.add(new THREE.CircleGeometry(0.0345, 24), { c: 0x2a2440, r: 0.9, p: [0, -0.004, 0.1245] });
+  for (let i = 0; i < 4; i++) M.add(new THREE.CapsuleGeometry(0.003, 0.028, 4, 6), { ...w, p: [0, -0.064 + i * 0.0006, 0.018 + i * 0.013], rot: [0, 0, Math.PI / 2 + (i % 2 ? 0.25 : -0.25)] }); M.add(roundBox(0.042, 0.006, 0.026, 0.003, 2), { ...w, p: [0, 0.061, 0.03], rot: [0.16, 0, 0] }); return M.build(); })();
+const trimMat = vmat();
 for (const h of K.hands) {
-  h.gloveMat = new THREE.MeshBasicMaterial({ color: COL.a });
-  h.root.add(new THREE.Mesh(new THREE.SphereGeometry(0.06, 18, 14), h.gloveMat));
-  h.glow = glowSprite(COL.a, 0.25); h.root.add(h.glow);
+  h.gloveMat = new THREE.MeshStandardMaterial({ color: COL.a, roughness: 0.42, normalMap: leather, normalScale: new THREE.Vector2(0.22, 0.22), envMapIntensity: 1.3 });
+  h.glove = new THREE.Mesh(gloveBody, h.gloveMat); h.glove.castShadow = true; const tr = new THREE.Mesh(gloveTrim, trimMat); tr.castShadow = true; h.glove.add(tr); h.root.add(h.glove);
+  h.glow = glowSprite(COL.a, 0.3); h.glow.material.opacity = 0.35; h.root.add(h.glow);
   h.jab = null; h.idle = new V3();
 }
 const handKey = (h) => (h.side === 'left' ? 'c' : 'a');
@@ -32,7 +69,22 @@ function colorGloves() { for (const h of K.hands) { const c = COL[handKey(h)]; h
 colorGloves(); K.onHandSide = colorGloves;
 
 // ===== 玉 =====
-const ballGeo = new THREE.SphereGeometry(1, 24, 16), spikeGeo = new THREE.OctahedronGeometry(1, 0);
+// 玉：つやのあるゴム玉に顔をつけた。半径 1 で作って拡大する（顔は +Z）
+const faceBall = (c, mood) => {
+  const M = new Model(), dk = { c: 0x14101e, r: 0.15 }; M.add(new THREE.SphereGeometry(1, 36, 26), { c, r: 0.22 });
+  for (const s of [-1, 1]) {
+    M.add(new THREE.SphereGeometry(0.25, 18, 14), { c: 0xffffff, r: 0.12, e: 0.25, s: [1, mood === 'angry' ? 0.85 : 1.15, 0.5], p: [s * 0.36, 0.22, 0.86], rot: [-0.2, s * 0.38, 0] }); M.add(new THREE.SphereGeometry(0.115, 14, 10), { ...dk, s: [1, 1.15, 0.5], p: [s * 0.34, 0.2, 0.985], rot: [-0.2, s * 0.3, 0] });
+    if (mood === 'angry') M.add(roundBox(0.42, 0.11, 0.12, 0.05, 2), { ...dk, p: [s * 0.36, 0.5, 0.9], rot: [-0.4, s * 0.35, s * 0.42] });
+    if (mood === 'gold') { M.add(new THREE.ConeGeometry(0.16, 0.34, 10), { c: 0xfff0a0, r: 0.15, m: 1, p: [s * 0.4, 1.05, 0], rot: [0, 0, -s * 0.35] }); }
+    M.add(new THREE.SphereGeometry(0.12, 10, 8), { c: 0xff8aa8, r: 0.5, s: [1.2, 0.7, 0.3], p: [s * 0.62, -0.1, 0.76], rot: [0, s * 0.7, 0] });
+  }
+  if (mood === 'gold') M.add(new THREE.ConeGeometry(0.18, 0.42, 10), { c: 0xfff0a0, r: 0.15, m: 1, p: [0, 1.15, 0] });
+  M.add(new THREE.TorusGeometry(0.2, 0.05, 8, 18, Math.PI), { ...dk, p: [0, mood === 'angry' ? -0.36 : -0.16, 0.95], rot: [mood === 'angry' ? -0.35 : 0.2, 0, mood === 'angry' ? 0 : Math.PI] });
+  return M.build();
+};
+const spikeGeo = (() => { const M = new Model(); M.add(new THREE.SphereGeometry(0.72, 28, 20), { c: 0x2a0c14, r: 0.3, m: 0.6 }); for (let i = 0; i < 28; i++) { const y = 1 - (i + 0.5) / 14, r = Math.sqrt(1 - y * y), a = i * 2.39996, d = new V3(Math.cos(a) * r, y, Math.sin(a) * r); if (d.z > 0.72) continue; M.add(new THREE.ConeGeometry(0.15, 0.55, 10), { c: 0xff3b3b, top: 0xffd0b0, r: 0.25, m: 0.3, e: 0.25, p: d.clone().multiplyScalar(0.92), q: new THREE.Quaternion().setFromUnitVectors(UP, d) }); }
+  for (const s of [-1, 1]) { M.add(new THREE.SphereGeometry(0.17, 14, 10), { c: 0xffd23a, e: 2.2, s: [1.1, 0.6, 0.5], p: [s * 0.27, 0.12, 0.64], rot: [0, s * 0.35, -s * 0.35] }); } M.add(roundBox(0.4, 0.09, 0.1, 0.04, 2), { c: 0xffd23a, e: 1.6, p: [0, -0.22, 0.68] }); return M.build(); })();
+const ballGeos = { c: faceBall(COL.c), a: faceBall(COL.a), w: faceBall(0xf2f4fa), heavy: faceBall(COL.v, 'angry'), gold: faceBall(COL.j, 'gold'), bomb: spikeGeo };
 const ringGeo = new THREE.RingGeometry(0.92, 1, 48);
 let bubbles = [];
 const KIND = {
@@ -45,10 +97,9 @@ function spawnBubble(kind, x, y, arrive) {
   const r = kind === 'heavy' ? 0.22 : 0.13;
   const target = zonePos(x, y);
   const g = new THREE.Group(); scene.add(g);
-  const mat = new THREE.MeshBasicMaterial({ color: k.color, transparent: true, opacity: kind === 'bomb' ? 1 : 0.85 });
-  const body = new THREE.Mesh(kind === 'bomb' ? spikeGeo : ballGeo, mat); body.scale.setScalar(r); g.add(body);
-  if (kind !== 'bomb') { const hl = new THREE.Mesh(ballGeo, new THREE.MeshBasicMaterial({ color: 0xffffff })); hl.scale.setScalar(r * 0.22); hl.position.set(-r * 0.4, r * 0.45, r * 0.6); g.add(hl); }
-  const glow = glowSprite(k.color, r * 3.5); g.add(glow);
+  const mat = vmat({ rim: new THREE.Color(k.color).multiplyScalar(0.55), rimP: 2.2, envMapIntensity: 1.4, fog: false });
+  const body = new THREE.Mesh(ballGeos[kind], mat); body.scale.setScalar(r * (kind === 'bomb' ? 1.15 : 1)); body.castShadow = true; g.add(body);
+  const glow = glowSprite(k.color, r * 3.6); glow.material.opacity = 0.4; g.add(glow);
   const ringMat = new THREE.MeshBasicMaterial({ color: k.color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
   const ring = new THREE.Mesh(ringGeo, ringMat); ring.position.copy(target); ring.lookAt(target.clone().sub(F)); scene.add(ring);
   const b = { g, body, mat, glow, ring, ringMat, kind, r, target, arrive, hp: kind === 'heavy' ? 3 : 1, cool: 0, alive: true, hold: kind === 'heavy' ? 1.6 : 0, speed: TRAVEL_D / game.travel };
@@ -63,7 +114,6 @@ function placeBubble(b) {
 }
 function removeBubble(b) {
   scene.remove(b.g, b.ring); b.mat.dispose(); b.glow.material.dispose(); b.ringMat.dispose();
-  b.g.children[1]?.material?.dispose?.();
 }
 
 // ===== 得点板 =====
@@ -93,7 +143,7 @@ function startGame() {
   for (const b of bubbles) removeBubble(b); bubbles = [];
   C.set(K.head.x, 0, K.head.z); F.copy(K.flatFwd); R.crossVectors(F, UP).normalize();
   H = K.desk ? 1.6 : clamp(K.head.y, 1.1, 2.0);
-  tunnel.position.copy(C); tunnel.quaternion.setFromUnitVectors(new V3(0, 0, -1), F);
+  tunnel.position.copy(C); tunnel.quaternion.setFromUnitVectors(new V3(0, 0, -1), F); arena.position.copy(C); arena.quaternion.copy(tunnel.quaternion);
   hud.mesh.position.copy(C).addScaledVector(F, 4).setY(H + 1.3); hud.mesh.lookAt(C.x, H, C.z);
   Object.assign(game, { state: 'play', score: 0, shown: 0, combo: 0, maxCombo: 0, time: TIME, pops: 0, misses: 0, powers: 0, justs: 0, gauge: 0, feverT: 0, count: 0, lastX: 0 });
   K.hideBoard(); K.sfx.fanfare(); K.hype('FIGHT!', CSS.a);
@@ -200,7 +250,7 @@ function punch(b, h) {
 function startFever() {
   game.feverT = FEVER_T; game.gauge = 0;
   K.sfx.fever(); K.hype('FEVER!!', CSS.r, '8秒間 どの手でも OK・得点2倍'); K.confetti(K.frontOf(2.4, 0.5), 100);
-  for (const b of bubbles) if (b.kind === 'c' || b.kind === 'a') { b.kind = 'w'; b.mat.color.setHex(COL.w); b.ringMat.color.setHex(COL.w); b.glow.material.color.setHex(COL.w); }
+  for (const b of bubbles) if (b.kind === 'c' || b.kind === 'a') { b.kind = 'w'; b.body.geometry = ballGeos.w; b.mat.userData.u.uRim.value.setHex(0x8a94b0); b.ringMat.color.setHex(COL.w); b.glow.material.color.setHex(COL.w); }
   for (const h of K.hands) h.haptic(0.8, 200);
 }
 
@@ -262,8 +312,8 @@ function update(dt) {
     if (!b.alive) continue;
     b.cool = Math.max(0, b.cool - dt);
     placeBubble(b);
-    b.g.rotation.y += dt * 2;
-    b.g.scale.setScalar(1 + K.beat.pulse * 0.08);
+    b.g.lookAt(K.head); b.g.rotateZ(Math.sin(K.t * 5 + b.arrive * 7) * 0.22);
+    { const q = K.beat.pulse * 0.12, hit = b.cool > 0 ? Math.sin(b.cool * 60) * 0.12 : 0; b.g.scale.set(1 + q + hit, 1 - q * 0.6 - hit, 1 + q); }
     // 到着の目安：輪が縮んで、玉が届く瞬間にぴったり重なる
     const toArr = b.arrive - K.t;
     b.ring.visible = toArr > -0.1 && toArr < 0.8;
@@ -287,6 +337,8 @@ function update(dt) {
     if (fever) m.color.copy(rainbow.setHSL((K.t * 0.5 + i * 0.12) % 1, 0.9, 0.6));
     else m.color.copy(baseTun).lerp(rainbow.setHex(0xff4fd8), K.beat.pulse * 0.6);
   });
+  crowd.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * (K.beat.bpm / 60) * Math.PI + i * 0.5)) * (playing ? fever ? 0.34 : 0.16 : 0.04); });
+  for (const { b, bm, i } of beams) { b.rotation.set(0.35 * Math.sin(K.t * 0.9 + i * 1.1), 0, 0.5 * Math.sin(K.t * 0.7 + i * 1.7)); bm.material.uniforms.uO.value = 0.16 + K.beat.pulse * 0.2 + (fever ? 0.1 : 0); }
   tunnel.children.forEach((r, i) => r.scale.setScalar(1 + K.beat.pulse * 0.05 * (1 + i * 0.2)));
   K.beat.on = playing;
   K.beat.level = fever ? 4 : Math.min(3, 1 + Math.floor(game.combo / 8));

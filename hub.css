@@ -18,6 +18,7 @@ h2 { margin: 34px 0 14px; font-size: 15px; letter-spacing: .12em; color: #7d869b
   transition: transform .15s, border-color .15s; }
 .cat::before, .item::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
 .cat:hover, .item:hover, .cat:focus, .item:focus { transform: translateY(-3px); border-color: var(--c); }
+.thumb { display: block; width: calc(100% + 48px); height: auto; margin: -24px -24px 16px; aspect-ratio: 16 / 9; object-fit: cover; background: #0b1020; }
 .icon { font-size: 40px; }
 .cat-title, .item-title { font-size: 26px; font-weight: 800; margin-top: 6px; }
 .item-title { color: var(--c); }

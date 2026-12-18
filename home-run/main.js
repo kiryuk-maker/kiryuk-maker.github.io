@@ -1,65 +1,109 @@
 // HOME RUN：手に持ったバットで投球を打ち返す。振る速さと当たった位置で打球が変わり、柵越えでホームラン
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT } from '../kit/vrkit.js';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261218a';
 
-const K = createKit({ bg: 0x040814, fog: [40, 95], deskCam: [0, 1.6, 0.9], deskLook: [0, 1.3, -6] });
+const K = createKit({ bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
+  sky: { top: 0x050a1e, hor: 0x2a3a66, ground: 0x0a0f1c, exp: 0.5, sun: [0.35, 0.8, 0.45], stars: 0.8, cloud: 0.55, cloudCov: 0.5, cloudLit: 0x46557f, cloudDark: 0x141c38, city: 1.1, seed: 5.2 },
+  skyOpt: { envIntensity: 0.9, panels: [[-6, 6, -5], [6, 6, -5], [-6, 6, 5], [6, 6, 5]].map((p) => ({ p, w: 4, h: 2, c: 0xeaf2ff, i: 9 })) },
+  light: { hemi: [0xaec4ff, 0x2a4a30, 0.75], sun: 0xf2f6ff, int: 2.6, box: 11, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0.9], deskLook: [0, 1.3, -6] });
 const { scene } = K;
 const G = 9.8, BALL_R = 0.05, FENCE = 35, FENCE_H = 2.6, BAT_LEN = 0.86, BAT_R = 0.045, BALLS = 15, FEVER_N = 3;
 const GV = new V3(0, -G, 0), R = new V3(1, 0, 0), F = new V3(0, 0, -1);
 
 // ===== 球場（打席を原点に置き、開始時に頭の位置へ動かす） =====
 const park = new THREE.Group(); scene.add(park);
-K.stars(700, 85);
-const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x07101e }));
-park.add(ground);
-const grass = new THREE.Mesh(new THREE.CircleGeometry(FENCE, 64, Math.PI / 4, Math.PI / 2).rotateX(-Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 0x0d3a24 }));
-grass.position.y = 0.005; park.add(grass);
-for (let r = 5; r < FENCE; r += 5) {
-  const band = new THREE.Mesh(new THREE.RingGeometry(r, r + 2.5, 48, 1, Math.PI / 4, Math.PI / 2).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x0f4229 }));
-  band.position.y = 0.008; park.add(band);
+{ // 芝：同心の刈り跡。外は暗い芝
+  const M = new Model(), up = (g) => g.rotateX(-Math.PI / 2), Q4 = Math.PI / 4;
+  M.add(up(new THREE.RingGeometry(0, 24, 64, 1)), { c: 0x8f9f8a });
+  for (let r = 0, i = 0; r < FENCE; r += 2.5, i++) M.add(up(new THREE.RingGeometry(r, r + 2.5, 64, 1, Q4, Math.PI / 2)), { c: i % 2 ? 0xffffff : 0xa9bfa2, p: [0, 0.006, 0] });
+  const g = new THREE.Mesh(planarUV(M.build(), 0.22), texMat('grass', { a: 0x1f5a2c, b: 0x4f9440, dirt: 0.06, bump: 0.8 }, 1, { vertexColors: true })); g.receiveShadow = true; park.add(g);
+  const D = new Model(); D.add(up(new THREE.RingGeometry(0, 6, 48, 1, Q4 - 0.06, Math.PI / 2 + 0.12)), { p: [0, 0.011, 0] }); D.add(up(new THREE.CircleGeometry(2.3, 40)), { p: [0, 0.012, 0] });
+  D.add(new THREE.SphereGeometry(6, 40, 8, 0, Math.PI * 2, 0, 0.36).translate(0, -5.6, 0), { p: [0, -0.1, -17] }); D.add(up(new THREE.RingGeometry(FENCE - 3, FENCE, 64, 1, Q4, Math.PI / 2)), { p: [0, 0.012, 0] });
+  const d = new THREE.Mesh(planarUV(D.build(), 0.35), texMat('dirt', { a: 0x7a4526, b: 0xb5774a })); d.receiveShadow = true; park.add(d);
+  const W = new Model(), w = { c: 0xf2f4f8, r: 0.85 }; // 白線・ベース・打席
+  for (const s of [-1, 1]) {
+    W.add(new THREE.BoxGeometry(0.1, 0.004, FENCE - 1), { ...w, p: [s * (FENCE / 2 + 0.2) * Math.SQRT1_2, 0.016, -(FENCE / 2 + 0.2) * Math.SQRT1_2], rot: [0, -s * Math.PI / 4, 0] });
+    for (const [x0, z0, x1, z1] of [[0.42, 0.95, 0.42, -0.95], [1.62, 0.95, 1.62, -0.95], [0.42, -0.95, 1.62, -0.95], [0.42, 0.95, 1.62, 0.95]]) W.add(new THREE.BoxGeometry(Math.abs(x1 - x0) + 0.06, 0.004, Math.abs(z1 - z0) + 0.06), { ...w, p: [s * (x0 + x1) / 2, 0.016, (z0 + z1) / 2] });
+    W.add(roundBox(0.38, 0.09, 0.38, 0.03, 2), { ...w, r: 0.6, p: [s * 5, 0.04, -5], rot: [0, Math.PI / 4, 0] });
+    W.add(new THREE.CylinderGeometry(0.09, 0.09, 11, 10), { c: 0xffd23a, r: 0.35, m: 0.2, e: 0.25, p: [s * FENCE * Math.SQRT1_2, 5.5, -FENCE * Math.SQRT1_2] });
+  }
+  W.add(new THREE.CylinderGeometry(0.25, 0.27, 0.03, 5), { ...w, r: 0.5, p: [0, 0.018, 0] });
+  const wm = W.mesh(); wm.castShadow = false; park.add(wm);
 }
-const infield = new THREE.Mesh(new THREE.CircleGeometry(6, 40, Math.PI / 4, Math.PI / 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2e2218 }));
-infield.position.y = 0.01; park.add(infield);
-const lineMat = new THREE.LineBasicMaterial({ color: 0xe8ecf5 });
-for (const s of [-1, 1]) park.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(0, 0.02, 0), new V3(s * FENCE * Math.SQRT1_2, 0.02, -FENCE * Math.SQRT1_2)]), lineMat));
-const fence = new THREE.Mesh(new THREE.CylinderGeometry(FENCE, FENCE, FENCE_H, 64, 1, true, Math.PI * 0.75, Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: 0x123a6e, side: THREE.DoubleSide }));
-fence.position.y = FENCE_H / 2; park.add(fence);
-const topPts = [];
-for (let a = -Math.PI / 4; a <= Math.PI / 4 + 1e-3; a += Math.PI / 96) topPts.push(new V3(Math.sin(a) * FENCE, FENCE_H, -Math.cos(a) * FENCE));
-park.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(topPts), new THREE.LineBasicMaterial({ color: COL.j })));
-for (const [a, txt] of [[0, `${FENCE}m`], [-0.55, `${FENCE}m`], [0.55, `${FENCE}m`]]) {
-  const lab = canvasPlane(4, 1.3, 384, 125);
-  lab.ctx.font = `900 96px ${FONT}`; lab.ctx.textAlign = 'center'; lab.ctx.textBaseline = 'middle';
-  lab.ctx.fillStyle = '#ffd23a'; lab.ctx.fillText(txt, 192, 66); lab.tex.needsUpdate = true; lab.mesh.material.fog = true;
-  lab.mesh.position.set(Math.sin(a) * (FENCE - 0.1), FENCE_H * 0.5, -Math.cos(a) * (FENCE - 0.1)); lab.mesh.lookAt(0, FENCE_H * 0.5, 0); park.add(lab.mesh);
+{ // 柵：ウレタンの板が並ぶ。距離表示つき
+  const cv = document.createElement('canvas'); cv.width = 4096; cv.height = 192; const x = cv.getContext('2d');
+  for (let i = 0; i < 32; i++) {
+    const g = x.createLinearGradient(i * 128, 0, i * 128 + 128, 0); g.addColorStop(0, '#0d2c5c'); g.addColorStop(0.12, '#1c4f97'); g.addColorStop(0.88, '#17447f'); g.addColorStop(1, '#0a2144'); x.fillStyle = g; x.fillRect(i * 128, 0, 128, 192);
+  }
+  const sh = x.createLinearGradient(0, 0, 0, 192); sh.addColorStop(0, 'rgba(255,255,255,.16)'); sh.addColorStop(0.2, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,10,.5)'); x.fillStyle = sh; x.fillRect(0, 0, 4096, 192);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const [u, t, c, s] of [[0.5, `${FENCE}m`, '#ffd23a', 130], [0.15, `${FENCE}m`, '#ffd23a', 130], [0.85, `${FENCE}m`, '#ffd23a', 130], [0.325, 'VR あそび場', '#eef4ff', 84], [0.675, 'PRISM RALLY', '#eef4ff', 84]]) { x.font = `900 ${s}px ${FONT}`; x.fillStyle = 'rgba(0,0,0,.45)'; x.fillText(t, u * 4096 + 5, 104); x.fillStyle = c; x.fillText(t, u * 4096, 98); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1;
+  const fm = new THREE.Mesh(new THREE.CylinderGeometry(FENCE, FENCE, FENCE_H, 64, 1, true, Math.PI * 0.75, Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, side: THREE.BackSide })); fm.position.y = FENCE_H / 2; park.add(fm);
+  const R2 = new Model(); R2.add(new THREE.TorusGeometry(FENCE, 0.09, 8, 72, Math.PI / 2), { c: COL.j, r: 0.4, e: 0.5, rot: [-Math.PI / 2, 0, Math.PI / 4], p: [0, FENCE_H + 0.04, 0] }); park.add(R2.mesh(vmat(), false));
 }
-// 観客席（光の点）。ホームランで色が変わって瞬く
-const CROWD = 1400, crowdPos = new Float32Array(CROWD * 3), crowdCol = new Float32Array(CROWD * 3);
-for (let i = 0; i < CROWD; i++) {
-  const a = rand(-0.95, 0.95), d = rand(FENCE + 3, FENCE + 16), y = 1 + (d - FENCE - 3) * 0.75 + rand(0, 0.6);
-  crowdPos.set([Math.sin(a) * d, y, -Math.cos(a) * d], i * 3); crowdCol.set([0.18, 0.21, 0.32], i * 3);
+// 観客席：段々の床と、人の形。4 組に分けて跳ねる
+const CROWD = 1500, crowd = [];
+{
+  const S = new Model(), seats = [];
+  const tier = (r0, rows, a0, a1, y0) => {
+    for (let i = 0; i < rows; i++) {
+      const r = r0 + i * 1.15, y = y0 + i * 0.72, th = a1 - a0, n = Math.ceil(th * 22);
+      S.add(new THREE.RingGeometry(r, r + 1.15, n, 1, Math.PI / 2 - a1, th).rotateX(-Math.PI / 2), { c: i % 2 ? 0x3a4668 : 0x323d5c, r: 0.9, p: [0, y, 0] });
+      S.add(new THREE.CylinderGeometry(r, r, 0.72, n, 1, true, Math.PI - a1, th), { c: 0x222b45, top: 0x4d5b86, r: 0.9, p: [0, y - 0.36, 0], s: [1, 1, 1] });
+      for (let a = a0 + 0.02; a < a1 - 0.02; a += 0.68 / r) seats.push([Math.sin(a) * (r + 0.55), y, -Math.cos(a) * (r + 0.55), -a]);
+    }
+    const R9 = r0 + rows * 1.15; S.add(new THREE.CylinderGeometry(R9, R9, 3.4, 64, 1, true, Math.PI - a1, a1 - a0), { c: 0x141b30, top: 0x2c3858, r: 0.8, p: [0, y0 + rows * 0.72 + 0.9, 0] });
+  };
+  tier(FENCE + 2.5, 14, -0.95, 0.95, 2.6); tier(24, 11, 1.12, Math.PI * 2 - 1.12, 1.6);
+  const sm = S.mesh(vmat({ side: THREE.DoubleSide }), false); park.add(sm);
+  for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
+  const P = new Model(), limb = (r, l) => new THREE.CylinderGeometry(r, r * 0.9, l, 4, 1, true); P.add(new THREE.CapsuleGeometry(0.2, 0.36, 1, 6), { c: 0xffffff, r: 0.85, p: [0, 0.62, 0], s: [1.1, 1, 0.8] }); P.add(new THREE.SphereGeometry(0.14, 6, 4), { c: 0xd9a883, r: 0.7, p: [0, 1.13, 0] });
+  P.add(new THREE.SphereGeometry(0.152, 6, 2, 0, Math.PI * 2, 0, 1.45), { c: 0x2a2430, r: 0.8, p: [0, 1.15, -0.01] }); for (const s of [-1, 1]) P.add(limb(0.06, 0.46), { c: 0xffffff, r: 0.85, p: [s * 0.25, 0.86, 0], rot: [0, 0, -s * 0.5] });
+  const pg = P.build(), pm = vmat(), n = Math.min(CROWD, seats.length) >> 2, pal = [0xe8eef8, 0x2f6fd0, 0xd8463c, 0xffc83a, 0x2aa86a, 0x8a94b0, 0xf08a3a, 0x7a52c8];
+  for (let g = 0; g < 4; g++) { const im = instances(pg, pm, n, (o, i, c) => { const s = seats[g * n + i]; o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3] + rand(-0.3, 0.3); o.scale.setScalar(rand(0.88, 1.08)); c.set(pick(pal)).multiplyScalar(rand(0.6, 1)); }, false); im.frustumCulled = false; park.add(im); crowd.push(im); }
 }
-const crowdGeo = new THREE.BufferGeometry();
-crowdGeo.setAttribute('position', new THREE.BufferAttribute(crowdPos, 3)); crowdGeo.setAttribute('color', new THREE.BufferAttribute(crowdCol, 3));
-park.add(new THREE.Points(crowdGeo, new THREE.PointsMaterial({ size: 0.35, vertexColors: true })));
 let crowdHype = 0;
-for (const a of [-0.9, -0.35, 0.35, 0.9]) {
-  const d = FENCE + 18, p = new V3(Math.sin(a) * d, 22, -Math.cos(a) * d);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 22, 8), new THREE.MeshBasicMaterial({ color: 0x1a2438 }));
-  pole.position.set(p.x, 11, p.z); park.add(pole);
-  const lamp = glowSprite(0xe8f0ff, 9); lamp.position.copy(p); park.add(lamp);
+for (const a of [-0.95, -0.36, 0.36, 0.95, 2.3, -2.3]) { // 照明塔
+  const back = Math.abs(a) > 1.2, d = back ? 40 : FENCE + 21, M = new Model();
+  for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) M.add(new THREE.CylinderGeometry(0.1, 0.14, 25, 6), { c: 0x5a6684, r: 0.5, m: 0.7, p: [dx, 12.5, dz] });
+  for (let i = 0; i < 10; i++) M.add(new THREE.BoxGeometry(0.07, 2.9, 0.07), { c: 0x4a5674, r: 0.5, m: 0.7, p: [0, 1.5 + i * 2.4, 0.7], rot: [0, 0, i % 2 ? 0.52 : -0.52] });
+  M.add(roundBox(8.4, 4.2, 0.4, 0.1, 1), { c: 0x2a344e, r: 0.5, m: 0.6, p: [0, 26, 0.2] });
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { M.add(new THREE.CylinderGeometry(0.55, 0.42, 0.3, 14), { c: 0x8a94ae, r: 0.3, m: 0.9, p: [-3.35 + i * 1.34, 24.7 + j * 1.3, 0.5], rot: [Math.PI / 2, 0, 0] }); M.add(new THREE.CircleGeometry(0.48, 14), { c: 0xf4f8ff, e: 5, p: [-3.35 + i * 1.34, 24.7 + j * 1.3, 0.67] }); }
+  const t = M.mesh(vmat({ fog: false }), false); t.position.set(Math.sin(a) * d, 0, -Math.cos(a) * d); t.lookAt(0, 0, 0); park.add(t);
+  const lamp = glowSprite(0xcfe0ff, 17); lamp.material.opacity = 0.7; lamp.position.set(Math.sin(a) * (d - 1.5), 26, -Math.cos(a) * (d - 1.5)); park.add(lamp);
+  const bm = beamMesh(0xbfd4ff, 48, 3, 13, 0.09); bm.position.copy(lamp.position); bm.quaternion.setFromUnitVectors(new V3(0, -1, 0), new V3(-Math.sin(a) * (d - 8), -26, Math.cos(a) * (d - 8)).normalize()); park.add(bm); K.lowHide.push(bm);
 }
-const plate = new THREE.Mesh(new THREE.CircleGeometry(0.22, 5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf4f6fb }));
-plate.position.y = 0.02; park.add(plate);
+// 電光掲示板
+const big = canvasPlane(15, 5.6, 1024, 382); big.mesh.position.set(0, 18.2, -(FENCE + 19)); park.add(big.mesh); big.mesh.material.transparent = false; big.mesh.material.depthWrite = true;
+{ const M = new Model(); M.add(roundBox(16.2, 6.8, 1.2, 0.25, 2), { c: 0x2c3756, r: 0.4, m: 0.7, p: [0, 0, -0.75] }); for (const s of [-1, 1]) M.add(new THREE.CylinderGeometry(0.4, 0.4, 14, 10), { c: 0x4a5674, r: 0.5, m: 0.6, p: [s * 5.5, -10, -1] }); for (let i = 0; i < 12; i++) M.add(new THREE.SphereGeometry(0.16, 8, 6), { c: COL.j, e: 4, p: [-7.2 + i * 1.31, 3.2, -0.05] }); big.mesh.add(M.mesh(vmat({ fog: false }), false)); }
+function drawBig(a, b = '', color = '#ffd23a') {
+  const { ctx: x, cv } = big; x.fillStyle = '#05080f'; x.fillRect(0, 0, cv.width, cv.height); x.textAlign = 'center'; x.textBaseline = 'middle';
+  let s = 190; x.font = `900 ${s}px ${FONT}`; while (x.measureText(a).width > 960 && s > 60) { s -= 8; x.font = `900 ${s}px ${FONT}`; }
+  x.shadowColor = color; x.shadowBlur = 26; x.fillStyle = color; x.fillText(a, 512, b ? 150 : 195); x.shadowBlur = 0;
+  if (b) { x.font = `800 74px ${FONT}`; x.fillStyle = '#eef4ff'; x.fillText(b, 512, 305); }
+  x.fillStyle = 'rgba(0,0,0,.42)'; for (let i = 0; i < 382; i += 6) x.fillRect(0, i, 1024, 2); for (let i = 0; i < 1024; i += 6) x.fillRect(i, 0, 2, 382); big.tex.needsUpdate = true;
+}
+drawBig('HOME RUN', 'PLAY BALL');
 
 // ===== 投球機 =====
 const MOUND = 17;
 const machine = new THREE.Group(); machine.position.set(0, 0, -MOUND); park.add(machine);
-{ const body = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 1.1, 12), new THREE.MeshBasicMaterial({ color: 0x223050 })); body.position.y = 0.55; machine.add(body); }
-const mLight = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-mLight.position.set(0, 1.45, 0); machine.add(mLight);
+const wheels = [];
+{ // 車輪 2 つで球をはさんで送り出す機械
+  const M = new Model(), steel = { c: 0x9aa6c4, r: 0.28, m: 0.95 }, paint = { c: 0x2463c4, r: 0.32, m: 0.35 }, dark = { c: 0x1c2233, r: 0.6, m: 0.4 };
+  for (const a of [0.5, 2.6, 4.71]) { M.add(new THREE.CylinderGeometry(0.035, 0.045, 1.3, 10), { ...steel, p: [Math.cos(a) * 0.36, 0.52, Math.sin(a) * 0.36], rot: [-Math.sin(a) * 0.5, 0, Math.cos(a) * 0.5] }); M.add(new THREE.CylinderGeometry(0.09, 0.1, 0.05, 12), { ...dark, p: [Math.cos(a) * 0.68, 0.03, Math.sin(a) * 0.68] }); }
+  M.add(roundBox(0.5, 0.34, 0.62, 0.06, 3), { ...paint, p: [0, 1.06, -0.12] }); M.add(roundBox(0.3, 0.16, 0.2, 0.03, 2), { ...dark, p: [0, 1.06, -0.5] });
+  for (const s of [-1, 1]) { M.add(roundBox(0.09, 1.05, 0.2, 0.03, 2), { ...paint, p: [s * 0.36, 1.5, -0.02] }); M.add(new THREE.CylinderGeometry(0.13, 0.13, 0.16, 18), { ...dark, p: [s * 0.46, 1.45 + s * 0.31, -0.02], rot: [0, 0, Math.PI / 2] }); }
+  M.add(new THREE.CylinderGeometry(0.075, 0.075, 0.9, 16, 1, true), { ...steel, p: [0, 1.62, -0.5], rot: [1.1, 0, 0] }); M.add(lathe([[0.075, 0], [0.2, 0.2], [0.22, 0.2], [0.09, 0]], 20), { ...steel, p: [0, 1.82, -0.9], rot: [-0.45, 0, 0] });
+  M.add(new THREE.CylinderGeometry(0.36, 0.36, 0.12, 36, 1, true), { ...paint, p: [0, 1.45, 0.02], rot: [Math.PI / 2, 0, 0] });
+  for (let i = 0; i < 5; i++) M.add(new THREE.SphereGeometry(0.05, 10, 8), { c: 0xf4f6fb, r: 0.6, p: [0.02 * (i % 2 ? 1 : -1), 1.95 + i * 0.07, -0.98 - i * 0.01] });
+  machine.add(M.mesh(vmat({ side: THREE.DoubleSide })));
+  const W = new Model(); W.add(new THREE.TorusGeometry(0.19, 0.055, 12, 30), { c: 0x22242c, r: 0.85 }); W.add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 24), { ...steel, rot: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 6; i++) W.add(new THREE.BoxGeometry(0.03, 0.3, 0.07), { ...paint, rot: [0, 0, i * Math.PI / 6] });
+  const wg = W.build(), wm = vmat(); for (const s of [-1, 1]) { const w = new THREE.Mesh(wg, wm); w.rotation.y = Math.PI / 2; w.position.set(0, 1.45 + s * 0.31, -0.02); w.castShadow = true; w.userData.s = s; machine.add(w); wheels.push(w); }
+  const bl = blob(1.1, 0.5); bl.position.y = 0.36; machine.add(bl);
+}
+const mLight = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.035, 10, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+mLight.position.set(0, 1.45, 0.08); machine.add(mLight);
 const mGlow = glowSprite(0xffffff, 1.6); mGlow.position.copy(mLight.position); machine.add(mGlow);
 const pitchLabel = canvasPlane(3, 0.75, 512, 128); pitchLabel.mesh.position.set(0, 2.5, 0); machine.add(pitchLabel.mesh);
 function drawPitchLabel(text, color) {
@@ -71,37 +115,52 @@ function drawPitchLabel(text, color) {
 }
 
 // 打つ場所の目安（枠）
-const zoneFrame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.5, 0.56)),
-  new THREE.LineBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.35 }));
+const zoneFrame = (() => { // 四隅のかぎ形
+  const M = new Model(), w = 0.25, h = 0.28, l = 0.11, t = 0.009;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { M.add(new THREE.BoxGeometry(l, t, t), { p: [sx * (w - l / 2), sy * h, 0] }); M.add(new THREE.BoxGeometry(t, l, t), { p: [sx * w, sy * (h - l / 2), 0] }); }
+  return new THREE.Mesh(M.build(), new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false }));
+})();
 scene.add(zoneFrame);
 
 // ===== バット =====
 const bat = new THREE.Group(); scene.add(bat);
-const batGeo = new THREE.CylinderGeometry(0.034, 0.016, BAT_LEN, 14).rotateX(Math.PI / 2).translate(0, 0, -BAT_LEN / 2 + 0.06);
-const batMat = new THREE.MeshBasicMaterial({ color: 0xd9b27a });
-const batMesh = new THREE.Mesh(batGeo, batMat); bat.add(batMesh);
-const sweet = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.2, 14, 1, true).rotateX(Math.PI / 2),
-  new THREE.MeshBasicMaterial({ color: COL.j, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+const batGeo = lathe([[0, 0], [0.026, 0.002], [0.029, 0.012], [0.024, 0.024], [0.0155, 0.036], [0.0145, 0.1], [0.015, 0.26], [0.019, 0.4], [0.026, 0.54], [0.0325, 0.66], [0.0345, 0.76], [0.0335, 0.835], [0.026, 0.855], [0.012, 0.85], [0, 0.848]], 28).rotateX(-Math.PI / 2).translate(0, 0, 0.06);
+const batMat = texMat('wood', { a: 0xa8713a, b: 0xe9c48c, planks: 1, ends: false, rough: 0.3 }, [1, 1], { envMapIntensity: 1.3 });
+const batMesh = new THREE.Mesh(batGeo, batMat); batMesh.castShadow = true; bat.add(batMesh);
+{ // 握りのテープと焼き印の帯
+  const M = new Model(); for (let i = 0; i < 18; i++) M.add(new THREE.TorusGeometry(0.0165, 0.0035, 6, 18), { c: i % 2 ? 0x1a1c26 : 0x262a38, r: 0.85, p: [0, 0, 0.015 - i * 0.0125], rot: [0, 0.12, 0] });
+  for (const z of [-0.5, -0.515, -0.75]) M.add(new THREE.TorusGeometry(z < -0.7 ? 0.0347 : 0.0272, 0.0016, 6, 28), { c: 0x7a1f1f, r: 0.5, p: [0, 0, z + (z < -0.7 ? 0 : 0.02)] });
+  bat.add(M.mesh());
+}
+const sweet = new THREE.Mesh(new THREE.CylinderGeometry(0.0365, 0.0325, 0.2, 24, 1, true).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: COL.j, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 sweet.position.z = -BAT_LEN * 0.68; bat.add(sweet);
 const batGlow = glowSprite(COL.r, 0.8); batGlow.position.z = -BAT_LEN * 0.6; batGlow.visible = false; bat.add(batGlow);
 let batSide = 'right';
 const batA = new V3(), batB = new V3(), batA0 = new V3(), batB0 = new V3();
-for (const h of K.hands) h.root.add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: 0x8fa2c8 })));
+K.addGloves({ c1: 0xf2f4f8, c2: 0x1c4f97, accent: [COL.j, COL.j] });
 
 // ===== 球 =====
+function seamTexture() { // 硬球の縫い目
+  const W = 320, H = 160, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'), im = x.createImageData(W, H), N = 170, C = [];
+  for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 4, al = Math.PI / 2 - (Math.PI / 2 - 0.44) * Math.cos(t), be = t / 2 + 0.44 * Math.sin(2 * t); C.push([Math.sin(al) * Math.cos(be), Math.sin(al) * Math.sin(be), Math.cos(al)]); }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const ph = i / W * Math.PI * 2, th = j / H * Math.PI, p = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; let m = 9, k = 0;
+    for (let n = 0; n < N; n++) { const c = C[n], d = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2; if (d < m) { m = d; k = n; } }
+    m = Math.sqrt(m); const s = m < 0.018 ? 0.55 : m < 0.085 && k % 3 === 0 ? 1 : 0, o = (j * W + i) * 4, n = 0.95 + Math.sin(i * 1.7) * Math.sin(j * 2.1) * 0.02;
+    im.data[o] = s === 1 ? 205 : 246 * n * (s ? 0.8 : 1); im.data[o + 1] = s === 1 ? 32 : 244 * n * (s ? 0.75 : 1); im.data[o + 2] = s === 1 ? 38 : 236 * n * (s ? 0.75 : 1); im.data[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 const ball = {
-  m: new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 18, 12), new THREE.MeshBasicMaterial({ color: 0xffffff })),
+  m: new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, map: seamTexture(), roughness: 0.55, emissive: 0xffffff, emissiveIntensity: 0.12 })),
   pos: new V3(), vel: new V3(), acc: new V3(), state: 'none', hit: false, hr: false, landed: false, kind: null, peak: 0,
 };
-ball.glow = glowSprite(0xffffff, 0.35); ball.m.add(ball.glow); ball.m.visible = false; scene.add(ball.m);
-ball.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.45 }));
+ball.m.castShadow = true; ball.glow = glowSprite(0xffffff, 0.35); ball.glow.material.opacity = 0.55; ball.m.add(ball.glow); ball.m.visible = false; scene.add(ball.m);
+ball.shadow = blob(0.12, 0.6);
 scene.add(ball.shadow);
-const TRAIL = 40, trailPos = new Float32Array(TRAIL * 3);
-const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
-const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
-trail.frustumCulled = false; scene.add(trail);
-function resetTrail() { for (let i = 0; i < TRAIL; i++) trailPos.set([ball.pos.x, ball.pos.y, ball.pos.z], i * 3); trailGeo.attributes.position.needsUpdate = true; }
-function pushTrail() { trailPos.copyWithin(3, 0, (TRAIL - 1) * 3); trailPos.set([ball.pos.x, ball.pos.y, ball.pos.z], 0); trailGeo.attributes.position.needsUpdate = true; }
+const trail = K.trail(40, 0.045, 0xffffff, 0.75);
+const resetTrail = () => trail.reset(ball.pos), pushTrail = () => trail.push(ball.pos);
 
 const PITCH = {
   straight: { name: 'ストレート', color: CSS.w, hex: COL.w, T: 0.95, brk: 0 },
@@ -146,7 +205,7 @@ function startGame(side) {
   layout(); game.fresh = true; swing.t = -1;
   Object.assign(game, { state: 'play', score: 0, shown: 0, combo: 0, maxCombo: 0, left: BALLS, hr: 0, hrRow: 0, hits: 0, far: 0, fastest: 0, gauge: 0, fever: 0, phase: 'wait', phaseT: 1.2, slowT: 0, n: 0 });
   ball.state = 'none'; ball.m.visible = false;
-  K.hideBoard(); K.sfx.fanfare(); K.hype('PLAY BALL!', CSS.g, '', 1.2, 5);
+  drawBig('PLAY BALL!'); K.hideBoard(); K.sfx.fanfare(); K.hype('PLAY BALL!', CSS.g, '', 1.2, 5);
   drawHud();
 }
 function endGame() {
@@ -179,7 +238,7 @@ function windup() {
   ball.kind = choosePitch();
   const P = PITCH[ball.kind];
   mLight.material.color.setHex(P.hex); mGlow.material.color.setHex(P.hex);
-  drawPitchLabel(P.name, P.color);
+  drawPitchLabel(P.name, P.color); drawBig(P.name, `${Math.round(17 / P.T * 3.6)}km/h`, P.color);
   K.tone(440, 0.08, 'square', 0.05); K.tone(660, 0.08, 'square', 0.05, 0.3); K.tone(880, 0.12, 'square', 0.06, 0.6);
 }
 function pitch() {
@@ -193,7 +252,7 @@ function pitch() {
   ball.vel.subVectors(game.cross, ball.pos).addScaledVector(ball.acc, -0.5 * T * T).addScaledVector(GV, -0.5 * T * T).divideScalar(T);
   ball.state = 'pitch'; ball.hit = ball.hr = ball.landed = false; ball.peak = 0; ball.fenceHit = false;
   ball.m.visible = true; ball.m.material.color.setHex(game.fever > 0 ? 0xffffff : P.hex === COL.w ? 0xffffff : P.hex);
-  ball.glow.material.color.setHex(P.hex); trail.material.color.setHex(P.hex);
+  ball.glow.material.color.setHex(P.hex); trail.color.setHex(P.hex); ball.m.material.emissive.setHex(P.hex);
   resetTrail(); K.noise(0.12, 0.12, 0, 700); K.tone(180, 0.15, 'sine', 0.15, 0, 0.5);
   drawPitchLabel('', '');
 }
@@ -289,7 +348,7 @@ function homeRun() {
   K.sfx.fanfare(); K.noise(1.6, 0.18, 0, 500); K.noise(1.2, 0.1, 0.4, 2500);
   const row = game.hrRow + 1;
   K.hype(row >= 2 ? `${row}連発!!` : 'HOME RUN!!', CSS.j, row >= 2 ? `+${1000 * (row - 1)}  1球追加` : '1球追加', 1.8, 5);
-  crowdHype = 3;
+  crowdHype = 3; drawBig(row >= 2 ? `${row}連発!!` : 'HOME RUN!!', `${Math.round(ball.kmh)}km/h`);
   for (let i = 0; i < 5; i++) {
     const p = tmp.copy(game.home).add(new V3(rand(-25, 25), rand(14, 24), -rand(30, 45)));
     K.confetti(p, 70);
@@ -336,7 +395,7 @@ function update(rdt) {
   batA0.copy(batA); batB0.copy(batB);
   const H = K.hand(batSide);
   if (K.xr) for (const h of K.hands) if (h.active && h.side !== batSide && h.triggerDown && game.phase !== 'flight') { batSide = h.side; }
-  bat.visible = H.active;
+  bat.visible = H.active; for (const h of K.hands) h.fist = h === H || h.trigger;
   bat.position.copy(H.pos); bat.quaternion.setFromUnitVectors(F, H.dir);
   batA.copy(H.pos); batB.copy(H.pos).addScaledVector(H.dir, BAT_LEN - 0.06);
   if (game.state === 'ready' || game.fresh) { batA0.copy(batA); batB0.copy(batB); game.fresh = false; }
@@ -399,17 +458,12 @@ function update(rdt) {
   zoneFrame.material.opacity = 0.2 + near * 0.6;
   zoneFrame.material.color.setHex(game.fever > 0 ? COL.r : 0x8fb4ff);
 
-  // 観客
-  if (crowdHype > 0 || game.fever > 0) {
-    crowdHype = Math.max(0, crowdHype - rdt);
-    const a = crowdGeo.attributes.color;
-    for (let i = 0; i < 60; i++) {
-      const j = Math.floor(Math.random() * CROWD);
-      if (crowdHype > 0 || game.fever > 0) { const c = new THREE.Color().setHSL(Math.random(), 1, 0.65); a.setXYZ(j, c.r, c.g, c.b); }
-    }
-    if (crowdHype <= 0 && game.fever <= 0) for (let j = 0; j < CROWD; j++) a.setXYZ(j, 0.18, 0.21, 0.32);
-    a.needsUpdate = true;
-  }
+  // 観客：ふだんは少し揺れ、ホームランと FEVER で跳ねる
+  crowdHype = Math.max(0, crowdHype - rdt);
+  const ch = crowdHype > 0 ? 1 : game.fever > 0 ? 0.55 : 0.06;
+  crowd.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * (5.5 + i * 0.6) + i * 1.9)) * 0.42 * ch; });
+  for (const w of wheels) w.rotation.z += w.userData.s * rdt * (game.phase === 'windup' ? 34 : 9);
+  if (ball.m.visible) { ball.m.rotation.x += dt * (ball.state === 'hit' ? 22 : -16); ball.m.rotation.y += dt * 5; }
 
   K.beat.on = playing;
   K.beat.bpm = game.fever > 0 ? 140 : 104;

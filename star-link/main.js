@@ -1,29 +1,40 @@
 // STAR LINK：見上げた夜空の星を、視線で番号順につないで星座を完成させる。流れ星は目で追って捕まえる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note } from '../kit/vrkit.js';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, treeGeo, rockGeo, tuftGeo, stretch, flareSprite, flameMesh } from '../kit/vrkit.js?v=20261218a';
 
-const K = createKit({ bg: 0x02030a, fog: null, deskCam: [0, 1.6, 0], deskLook: [0, 2.6, -3], fov: 75 });
+const K = createKit({ bg: 0x101a34, fog: [24, 90], exposure: 1.1,
+  sky: { top: 0x03060f, hor: 0x1a2a4c, ground: 0x04070d, exp: 0.42, stars: 0.75, milky: 0.85, neb: 0.35, nebA: 0x3a1f6a, nebB: 0x123a5a, ridge: [0.2, 0.12, 0.05], ridgeCol: [0x1c2c4a, 0x0f1a30, 0x070d18], snow: 0.6, trees: 0.02, seed: 12.4 },
+  skyOpt: { envIntensity: 0.8, size: 1536 },
+  light: { hemi: [0x6a86c8, 0x181a1c, 0.5], sun: 0xa8c0ff, int: 0.8, dir: [0.4, 0.8, -0.3], box: 9, at: [0, 0, 0] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.6, -3], fov: 75 });
 const { scene, camera } = K;
 const TIME = 90, SKY = 40, FEVER_T = 8, TOL = 0.065, DWELL = 0.18;
 
 // ===== 空と地面 =====
-K.stars(1600, 90, 0x9fb2e8);
-const horizon = new THREE.Mesh(new THREE.CircleGeometry(60, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x05070f }));
-scene.add(horizon);
-for (let i = 0; i < 40; i++) {
-  const a = i / 40 * Math.PI * 2 + rand(-0.05, 0.05), h = rand(1.5, 5), d = 55;
-  const m = new THREE.Mesh(new THREE.ConeGeometry(h * 0.8, h, 3), new THREE.MeshBasicMaterial({ color: 0x060914 }));
-  m.position.set(Math.sin(a) * d, h / 2, -Math.cos(a) * d); scene.add(m);
+let flame = null, fireLight = null, fireGlow = null, embersT = 0; const camp = new THREE.Group(); scene.add(camp); const FIRE = new V3(-2.1, 0, -2.6);
+{
+  const R = rnd(27); K.stars(420, 90, 0x9fb2e8);
+  const g = new THREE.CircleGeometry(60, 90).rotateX(-Math.PI / 2), up = g.attributes.position; void up;
+  const ground = new THREE.Mesh(planarUV(g, 0.24), texMat('grass', { a: 0x2a3c24, b: 0x5c7440, d: 0x3a3020, dirt: 0.8 })); ground.receiveShadow = true; camp.add(ground);
+  const at = (r0, r1) => { const a = R() * 6.2832, r = Math.sqrt(R() * (r1 * r1 - r0 * r0) + r0 * r0); return [Math.sin(a) * r, Math.cos(a) * r]; }, tm = vmat();
+  for (const sd of [2, 9]) camp.add(instances(treeGeo({ pine: true, seed: sd, leaf: 0x16281f, leafTop: 0x3c5e46 }), tm, 46, (o) => { const [x, z] = at(13, 42); o.position.set(x, -0.05, z); o.rotation.y = R() * 6; o.scale.setScalar(1 + R() * 0.9); }, false));
+  camp.add(instances(rockGeo(4, 0x3a4048, 0x7c8794), tm, 34, (o) => { const [x, z] = at(3.4, 24); o.position.set(x, 0, z); o.rotation.set(R() * 0.5, R() * 6, 0); o.scale.setScalar(0.25 + R() ** 2 * 1.5); }));
+  const tu = instances(tuftGeo(0x2a3c20, 0x86a060, 7, 0.2), vmat({ side: THREE.DoubleSide }), 900, (o) => { const [x, z] = at(1.0, 10); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; camp.add(tu); K.lowHide.push(tu);
+  // たき火
+  const M = new Model(); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832; M.add(lumpy(new THREE.IcosahedronGeometry(0.1, 2), 0.25, 14, i + 1), { c: 0x3a3c42, top: 0x7a7e88, r: 0.95, p: [FIRE.x + Math.cos(a) * 0.4, 0.05, FIRE.z + Math.sin(a) * 0.4], s: [1.2, 0.85, 1] }); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; M.add(new THREE.CylinderGeometry(0.035, 0.045, 0.55, 9), { c: 0x2a1a12, top: 0x7a4a28, r: 0.9, p: [FIRE.x + Math.cos(a) * 0.13, 0.17, FIRE.z + Math.sin(a) * 0.13], rot: [Math.sin(a) * -0.75, 0, Math.cos(a) * 0.75] }); } M.add(new THREE.SphereGeometry(0.16, 14, 6, 0, 6.3, 0, 1.5), { c: 0xff5a14, e: 2, p: [FIRE.x, 0.0, FIRE.z], s: [1, 0.4, 1] });
+  // 丸太の腰かけ
+  for (const [x, z, r] of [[-3.5, -2.0, 1.2], [-2.3, -4.1, 0.15]]) { M.add(new THREE.CylinderGeometry(0.19, 0.2, 1.5, 16), { c: 0x5a3c26, r: 0.95, p: [x, 0.19, z], rot: [0, r, Math.PI / 2], jit: 0.12 }); for (const s of [-1, 1]) M.add(new THREE.CylinderGeometry(0.185, 0.185, 0.02, 16), { c: 0xc09060, r: 0.85, p: [x + Math.cos(r) * 0.755 * s, 0.19, z - Math.sin(r) * 0.755 * s], rot: [0, r, Math.PI / 2] }); }
+  // 天体望遠鏡
+  const tx = 2.0, tz = -2.5, wh = { c: 0xeef2fa, r: 0.28 }, bk = { c: 0x1c2030, r: 0.4, m: 0.5 }, dir = new V3(0.15, 0.72, -0.68).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), dir), o = new V3(tx, 1.28, tz), al = (d) => o.clone().addScaledVector(dir, d);
+  for (const a of [0.4, 2.5, 4.6]) { M.add(new THREE.CylinderGeometry(0.02, 0.026, 1.3, 10), { c: 0xb08050, r: 0.6, p: [tx + Math.cos(a) * 0.26, 0.6, tz + Math.sin(a) * 0.26], rot: [Math.sin(a) * -0.38, 0, Math.cos(a) * 0.38] }); }
+  M.add(new THREE.CylinderGeometry(0.055, 0.07, 0.14, 18), { ...bk, p: [tx, 1.2, tz] }); M.add(new THREE.CylinderGeometry(0.085, 0.085, 1.0, 28), { ...wh, p: al(0.15), q }); M.add(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 28), { ...bk, p: al(0.7), q }); M.add(new THREE.CylinderGeometry(0.045, 0.06, 0.14, 20), { ...bk, p: al(-0.41), q }); M.add(new THREE.CylinderGeometry(0.028, 0.028, 0.12, 16), { c: 0xd8b050, r: 0.25, m: 1, p: al(-0.53), q }); M.add(new THREE.CylinderGeometry(0.02, 0.02, 0.36, 14), { ...bk, p: al(0).add(new V3(0.1, 0.06, 0)), q }); for (const d of [-0.25, 0.4]) M.add(new THREE.TorusGeometry(0.089, 0.008, 8, 30), { c: 0xd8b050, r: 0.25, m: 1, p: al(d), q: q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), Math.PI / 2)) });
+  camp.add(M.mesh(vmat({ side: THREE.DoubleSide })));
+  // テント（中に明かり）
+  const T = new Model(), sh = new THREE.Shape(); sh.moveTo(-1.25, 0); sh.lineTo(0, 1.65); sh.lineTo(1.25, 0); sh.closePath();
+  T.add(new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }), { c: 0xc8602a, top: 0xf0a050, r: 0.85, e: 0.22, p: [0, 0, -1.2] }); for (const s of [-1, 1]) { const t2 = new THREE.Shape(); t2.moveTo(s * 0.04, 1.5); t2.lineTo(s * 0.62, 0.02); t2.lineTo(s * 0.3, 0.02); t2.closePath(); T.add(new THREE.ShapeGeometry(t2), { c: 0xffd890, e: 1.1, r: 0.9, p: [0, 0, 1.215] }); T.add(new THREE.CylinderGeometry(0.02, 0.02, 2.1, 8), { c: 0x8a8f9c, r: 0.3, m: 0.9, p: [s * 0.63, 0.87, 1.22], rot: [0, 0, s * 0.648] }); for (const z of [-1.1, 1.1]) T.add(new THREE.CylinderGeometry(0.006, 0.006, 1.5, 4), { c: 0xe8e0d0, p: [s * 1.55, 0.5, z], rot: [0, 0, s * 0.95] }); }
+  const tent = T.mesh(vmat({ side: THREE.DoubleSide })); tent.position.set(4.6, 0, -5.4); tent.rotation.y = -0.75; camp.add(tent); const tg = glowSprite(0xffb060, 3.4); tg.position.set(4.1, 0.8, -4.7); tg.material.opacity = 0.25; camp.add(tg);
+  flame = flameMesh(0.5, 0.85); flame.position.copy(FIRE).setY(0.08); camp.add(flame); K.anim(flame.material);
+  fireLight = new THREE.PointLight(0xff8a3a, 9, 13, 1.7); fireLight.position.copy(FIRE).setY(0.75); camp.add(fireLight); fireGlow = glowSprite(0xff7a2a, 2.6); fireGlow.position.copy(FIRE).setY(0.45); fireGlow.material.opacity = 0.3; camp.add(fireGlow);
 }
-const milky = new THREE.Points((() => {
-  const n = 1400, p = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const t = rand(0, Math.PI * 2), w = (Math.random() + Math.random() - 1) * 0.18;
-    const v = new V3(Math.cos(t), Math.sin(t) * 0.55 + 0.45, Math.sin(t) * 0.8 + w).normalize().multiplyScalar(88);
-    p.set([v.x, v.y, v.z], i * 3);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g;
-})(), new THREE.PointsMaterial({ color: 0x5a6aa8, size: 0.25, transparent: true, opacity: 0.6 }));
-scene.add(milky);
 
 // ===== 照準（頭の正面 2m） =====
 const reticle = new THREE.Group(); scene.add(reticle);
@@ -46,7 +57,7 @@ function numberTexture(n) {
   c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,.8)'; c.strokeText(String(n), 64, 68); c.fillStyle = '#ffffff'; c.fillText(String(n), 64, 68);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; numTex.set(n, t); return t;
 }
-const lineMat = new THREE.LineBasicMaterial({ color: COL.j, transparent: true, opacity: 0.9, fog: false });
+const lineGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 8, 1, true), lineMat = new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0.95, fog: false, toneMapped: false }), lineGlowGeo = new THREE.CylinderGeometry(0.28, 0.28, 1, 10, 1, true), lineGlow = new THREE.MeshBasicMaterial({ color: COL.j, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
 let con = null;
 const dirOf = (az, el, out = new V3()) => out.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
 function buildConstellation() {
@@ -70,7 +81,7 @@ function buildConstellation() {
   }
   const g = new THREE.Group(); g.position.copy(game.home).setY(1.6); scene.add(g);
   const stars = pts.map((p, i) => {
-    const s = glowSprite(0xffffff, 3); s.position.copy(p.dir).multiplyScalar(SKY); g.add(s);
+    const s = flareSprite(0xffffff, 5); s.position.copy(p.dir).multiplyScalar(SKY); g.add(s);
     const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: numberTexture(i + 1), transparent: true, depthWrite: false, fog: false }));
     lab.scale.setScalar(2.2); lab.position.copy(p.dir).multiplyScalar(SKY - 0.5).add(new V3(0, 2, 0)); g.add(lab);
     return { ...p, s, lab, done: false };
@@ -81,7 +92,6 @@ function buildConstellation() {
 function removeConstellation(c) {
   scene.remove(c.g);
   for (const s of c.stars) { s.s.material.dispose(); s.lab.material.dispose(); }
-  for (const l of c.lines) l.geometry.dispose();
 }
 
 // ===== 流れ星 =====
@@ -90,15 +100,12 @@ function addMeteor() {
   const az = game.facing + rand(-2.6, 2.6), el = rand(0.35, 1.1);
   const p = dirOf(az, el).multiplyScalar(SKY + 4);
   const tang = new V3().crossVectors(p, new V3(0, 1, 0)).normalize().multiplyScalar(pick([-1, 1]) * rand(7, 10)).add(new V3(0, -rand(2, 4), 0));
-  const head = glowSprite(0xffffff, 2.2); head.position.copy(p).add(game.home).setY(p.y + 1.6); scene.add(head);
-  const tp = new Float32Array(12 * 3); for (let i = 0; i < 12; i++) tp.set([head.position.x, head.position.y, head.position.z], i * 3);
-  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tp, 3));
-  const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ color: 0xbfd8ff, transparent: true, opacity: 0.8, fog: false }));
-  trail.frustumCulled = false; scene.add(trail);
-  meteors.push({ head, trail, tp, vel: tang, age: 0, life: 2.2, dwell: 0, alive: true });
+  const head = flareSprite(0xeaf6ff, 5); head.position.copy(p).add(game.home).setY(p.y + 1.6); scene.add(head);
+  const trail = K.trail(26, 0.4, 0xbfd8ff, 0.9); trail.reset(head.position);
+  meteors.push({ head, trail, vel: tang, age: 0, life: 2.2, dwell: 0, alive: true });
   K.tone(2400, 0.4, 'sine', 0.03, 0, 0.5);
 }
-function removeMeteor(m) { scene.remove(m.head); scene.remove(m.trail); m.head.material.dispose(); m.trail.geometry.dispose(); m.trail.material.dispose(); }
+function removeMeteor(m) { scene.remove(m.head); m.trail.dispose(); m.head.material.dispose(); }
 
 // ===== 得点板 =====
 const hud = K.makeHud(1.8, 0.36);
@@ -175,8 +182,7 @@ function link(c) {
   for (const h of K.hands) h.haptic(0.25, 20);
   if (c.next > 0) {
     const a = c.stars[c.next - 1].s.position, b = s.s.position;
-    const geo = new THREE.BufferGeometry().setFromPoints([a.clone(), a.clone()]);
-    const l = new THREE.Line(geo, lineMat); c.g.add(l); c.lines.push(l);
+    const l = new THREE.Mesh(lineGeo, lineMat); l.add(new THREE.Mesh(lineGlowGeo, lineGlow)); stretch(l, a, a); c.g.add(l); c.lines.push(l);
     l.userData = { a: a.clone(), b: b.clone(), t: 0 };
   }
   if (game.chain > 0 && game.chain % 6 === 0) K.sfx.up(mult());
@@ -263,7 +269,7 @@ function update(dt) {
       // 次の星は脈打つ。視界の外なら照準のそばに方向の矢印
       if (con === c && c.next < c.stars.length) {
         const nx = c.stars[c.next];
-        nx.s.scale.setScalar(3.4 + Math.sin(K.t * 8) * 0.7 + K.beat.pulse * 0.5);
+        nx.s.scale.setScalar(9 + Math.sin(K.t * 8) * 0.7 + K.beat.pulse * 0.5);
         nx.s.material.color.setHex(fv ? COL.r : COL.c);
         nx.lab.scale.setScalar(2.8);
         inv.copy(K.headQ).invert(); loc.copy(nx.dir).applyQuaternion(inv);
@@ -271,13 +277,12 @@ function update(dt) {
         pointer.visible = off;
         if (off) { const a = Math.atan2(loc.y, loc.x); pointer.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0); pointer.rotation.set(0, 0, a - Math.PI / 2); }
       }
-      for (let i = c.next + 1; i < c.stars.length; i++) { c.stars[i].s.scale.setScalar(2.6); c.stars[i].s.material.color.setHex(0xdde6ff); c.stars[i].lab.scale.setScalar(2.0); }
+      for (let i = c.next + 1; i < c.stars.length; i++) { c.stars[i].s.scale.setScalar(6.5); c.stars[i].s.material.color.setHex(0xdde6ff); c.stars[i].lab.scale.setScalar(2.0); }
     }
     for (const l of c.lines) {
       const u = l.userData; if (u.t >= 1) continue;
       u.t = Math.min(1, u.t + dt / 0.15);
-      const pos = l.geometry.attributes.position; tmp.copy(u.a).lerp(u.b, u.t); pos.setXYZ(1, tmp.x, tmp.y, tmp.z); pos.needsUpdate = true;
-      l.geometry.computeBoundingSphere();
+      tmp.copy(u.a).lerp(u.b, u.t); stretch(l, u.a, tmp);
     }
   } else pointer.visible = false;
   if (!playing) pointer.visible = false;
@@ -287,9 +292,9 @@ function update(dt) {
     if (!m.alive) continue;
     m.age += dt;
     m.head.position.addScaledVector(m.vel, dt);
-    m.tp.copyWithin(3, 0, 33); m.tp.set([m.head.position.x, m.head.position.y, m.head.position.z], 0); m.trail.geometry.attributes.position.needsUpdate = true;
+    m.trail.push(m.head.position);
     const k = clamp(Math.min(m.age / 0.2, (m.life - m.age) / 0.4), 0, 1);
-    m.head.material.opacity = k; m.trail.material.opacity = k * 0.8;
+    m.head.material.opacity = k; m.trail.opacity.value = k * 0.9;
     if (playing) {
       tmp.subVectors(m.head.position, K.head).normalize();
       if (K.headFwd.angleTo(tmp) < 0.1) {
@@ -314,6 +319,9 @@ function update(dt) {
   retRing.material.opacity = playing ? 0.7 : 0.35;
 
   if (playing) placeHud(dt);
+  camp.position.set(game.home.x, 0, game.home.z);
+  { const w = 0.85 + Math.sin(K.t * 11) * 0.07 + Math.sin(K.t * 7.3 + 1) * 0.08 + Math.sin(K.t * 23) * 0.04; fireLight.intensity = 9 * w; fireGlow.material.opacity = 0.3 * w; }
+  embersT -= dt; if (embersT <= 0) { embersT = 0.35; K.burst(tmp.copy(FIRE).add(camp.position).setY(0.6), 0xff9a3a, 2, 0.5, 1.2, 0.5); }
   K.beat.on = playing;
   K.beat.bpm = fv ? 140 : 96;
   K.beat.level = fv ? 4 : Math.min(3, Math.floor(game.chain / 6) + 1);

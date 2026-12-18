@@ -18,4 +18,4 @@
 ## ファイル
 - `index.html` タイトル画面とルール
 - `main.js` ゲーム本体（物理・当たり判定・パネル・音・HUD）
-- `vendor/` three.js r187
+- three.js r187 と描画の共通部品は `../kit/` を使う

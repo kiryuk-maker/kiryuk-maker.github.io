@@ -1,6 +1,9 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
+import { bakeSky } from './sky.js?v=20261218a';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218a';
 export { THREE };
+export * from './gfx.js?v=20261218a';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -18,7 +21,8 @@ export function canvasPlane(w, h, cw, ch) {
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  tex.anisotropy = 4;
   return { cv, ctx: cv.getContext('2d'), tex, mesh };
 }
 export function outlined(ctx, text, x, y, fill, lw = 10) {
@@ -31,13 +35,13 @@ export function glowTexture() {
   if (glowTex) return glowTex;
   const cv = document.createElement('canvas'); cv.width = cv.height = 128;
   const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  for (let i = 0; i <= 16; i++) { const t = i / 16; gr.addColorStop(t, `rgba(255,255,255,${(Math.exp(-t * t * 9) * 0.75 + (1 - t) ** 6 * 0.25) * (1 - t ** 4)})`); }
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
   glowTex = new THREE.CanvasTexture(cv); glowTex.colorSpace = THREE.SRGBColorSpace;
   return glowTex;
 }
 export function glowSprite(color, size) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false }));
   s.scale.setScalar(size); return s;
 }
 export const best = (key) => +(localStorage.getItem('vrmini.' + key) || 0);
@@ -47,27 +51,45 @@ const PENTA = [0, 2, 4, 7, 9];
 export const note = (i) => 2 ** ((PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
 
 export function createKit(opt = {}) {
-  const { bg = 0x05060c, fog = [8, 30], deskCam = [0, 1.6, 0], deskLook = [0, 1.5, -3], fov = 70 } = opt;
+  const { bg = 0x05060c, fog = [8, 30], deskCam = [0, 1.6, 0], deskLook = [0, 1.5, -3], fov = 70,
+    sky = null, skyOpt = {}, light = null, exposure = 1 } = opt;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = exposure;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  if (SLOW_HMD) renderer.xr.setFramebufferScaleFactor(0.9);
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(bg);
   if (fog) scene.fog = new THREE.Fog(bg, fog[0], fog[1]);
-  const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.03, 150);
+  const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.03, 200);
   scene.add(camera);
+  // 空と環境反射、太陽（影つき）と天空光
+  const skyObj = sky ? bakeSky(renderer, scene, sky, skyOpt) : null;
+  const LT = { hemi: [0xbfd0ff, 0x30343c, 0.6], sun: 0xffffff, int: 2.2, dir: sky?.sun || [0.3, 0.8, 0.4], box: 8, at: [0, 0, -3], map: 1024, shadow: true, ...light };
+  const hemi = new THREE.HemisphereLight(...LT.hemi), sun = new THREE.DirectionalLight(LT.sun, LT.int);
+  sun.target.position.set(...LT.at); sun.position.copy(sun.target.position).add(new V3(...LT.dir).normalize().multiplyScalar(30));
+  sun.castShadow = LT.shadow;
+  if (LT.shadow) {
+    const c = sun.shadow.camera; c.left = c.bottom = -LT.box; c.right = c.top = LT.box; c.near = 1; c.far = 70;
+    sun.shadow.mapSize.set(LT.map, LT.map); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02 * LT.box / 8; sun.shadow.radius = 2.5;
+  }
+  scene.add(hemi, sun, sun.target);
 
   const K = {
     THREE, renderer, scene, camera,
     head: new V3(0, 1.6, 0), headQ: new THREE.Quaternion(), headFwd: new V3(0, 0, -1), flatFwd: new V3(0, 0, -1),
     xr: false, desk: false, bot: BOT, t: 0, dt: 0, keys: new Set(), mouse: new THREE.Vector2(0, -0.1),
     mouseDown: false, mouseRight: false, deskDepth: 0.55, deskPos: new V3(...deskCam), deskLook: new V3(...deskLook),
-    deskDrive: null, anyTriggerDown: false, hands: [], forceDt: 0,
+    deskDrive: null, anyTriggerDown: false, hands: [], forceDt: 0, sky: skyObj, sun, hemi, quality: 2, lowHide: [],
   };
+  // 時間で動く素材（uT / uTime を持つもの）を登録する
+  const anims = [];
+  K.anim = (...mats) => { for (const m of mats) { const u = m.uniforms?.uT || m.userData?.u?.uTime; if (u) anims.push(u); } return mats[0]; };
   K.deskCamera = () => { camera.position.copy(K.deskPos); camera.lookAt(K.deskLook); };
   K.deskCamera();
   addEventListener('resize', () => {
@@ -92,7 +114,7 @@ export function createKit(opt = {}) {
     const h = {
       index: i, side: i === 0 ? 'left' : 'right',
       grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), root: new THREE.Group(),
-      pos: new V3(), prev: new V3(), q: new THREE.Quaternion(), dir: new V3(0, 0, -1), rayPos: new V3(),
+      pos: new V3(), prev: new V3(), q: new THREE.Quaternion(), dir: new V3(0, 0, -1), rayPos: new V3(), rayQ: new THREE.Quaternion(),
       vel: new V3(), speed: 0, hist: Array.from({ length: 8 }, () => ({ p: new V3(), t: -1 })), hi: 0,
       trigger: false, triggerDown: false, triggerUp: false, squeeze: false, squeezeDown: false, squeezeUp: false,
       active: false, source: null, fresh: true,
@@ -131,7 +153,7 @@ export function createKit(opt = {}) {
           h.grip.updateMatrixWorld(true); h.ray.updateMatrixWorld(true);
           h.grip.matrixWorld.decompose(h.pos, h.q, ts);
           h.ray.matrixWorld.decompose(h.rayPos, tq, ts);
-          h.dir.set(0, 0, -1).applyQuaternion(tq);
+          h.dir.set(0, 0, -1).applyQuaternion(tq); h.rayQ.copy(tq);
           const gp = h.source.gamepad;
           h.trigger = !!gp && (gp.buttons[0]?.value || 0) > 0.5;
           h.squeeze = !!gp && (gp.buttons[1]?.value || 0) > 0.5;
@@ -139,6 +161,7 @@ export function createKit(opt = {}) {
       } else if (K.desk) {
         h.active = true;
         if (!(K.deskDrive && K.deskDrive(h, dt))) deskHand(h);
+        h.rayQ.copy(h.q);
         h.squeeze = false;
       } else { h.active = false; h.trigger = h.squeeze = false; }
       h.triggerDown = h.trigger && !pt; h.triggerUp = !h.trigger && pt;
@@ -157,6 +180,23 @@ export function createKit(opt = {}) {
       h.root.position.copy(h.pos); h.root.quaternion.copy(h.q); h.root.visible = h.active;
     }
     K.anyTriggerDown = K.hands.some((h) => h.active && (h.triggerDown || h.squeezeDown));
+  }
+  // 手袋。trigger / squeeze（または h.fist = true）で握る。向きは指す向きに合わせる
+  K.addGloves = ({ c1 = 0xe9edf5, c2 = 0x39425c, accent = [COL.c, COL.a] } = {}) => {
+    for (const h of K.hands) {
+      const mat = vmat({ envMapIntensity: 1 }), g = {};
+      for (const sd of ['left', 'right']) for (const f of [0, 1]) g[sd + f] = gloveGeo(!!f, sd, c1, c2, accent[sd === 'left' ? 0 : 1]);
+      h.glove = new THREE.Mesh(g[h.side + 0], mat); h.glove.castShadow = true; h.gloveGeos = g; h.root.add(h.glove);
+    }
+  };
+  const gloveTilt = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), 0.12);
+  function updateGloves() {
+    for (const h of K.hands) {
+      if (!h.glove) continue;
+      if (h.gloveGeos) { const g = h.gloveGeos[h.side + ((h.fist ?? (h.trigger || h.squeeze)) ? 1 : 0)]; if (h.glove.geometry !== g) h.glove.geometry = g; }
+      // grip は機種で傾きが違うので、指す向き（ray）に合わせる
+      if (K.xr) h.glove.quaternion.copy(h.q).invert().multiply(h.rayQ).multiply(gloveTilt); else h.glove.rotation.set(0.25, 0, 0);
+    }
   }
   const hm = new THREE.Matrix4();
   function updateHead() {
@@ -261,52 +301,94 @@ export function createKit(opt = {}) {
   }
 
   // ===== 演出：破片・衝撃波・得点の文字・煽り文字 =====
-  const PN = 600;
-  const partGeo = new THREE.OctahedronGeometry(0.028);
-  const parts = new THREE.InstancedMesh(partGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }), PN);
+  // 紙片・かけら（光を受けて回る板）と、火花（速度の向きに伸びる光）
+  const PN = 360;
+  const partGeo = new THREE.BoxGeometry(0.05, 0.034, 0.004);
+  const parts = new THREE.InstancedMesh(partGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35, metalness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.12, fog: false }), PN);
   parts.frustumCulled = false; parts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const pP = new Float32Array(PN * 3), pV = new Float32Array(PN * 3), pL = new Float32Array(PN), pM = new Float32Array(PN), pG = new Float32Array(PN), pS = new Float32Array(PN);
   const pc = new THREE.Color(), pm = new THREE.Matrix4(), pq = new THREE.Quaternion(), pv = new V3(), psc = new V3();
   for (let i = 0; i < PN; i++) { parts.setMatrixAt(i, pm.makeScale(0, 0, 0)); parts.setColorAt(i, pc.set(0xffffff)); }
   scene.add(parts);
-  let pi = 0;
+  const SN = 420, sG = new THREE.InstancedBufferGeometry(), sAttr = (n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(SN * n), n); a.setUsage(THREE.DynamicDrawUsage); return a; };
+  sG.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); sG.setIndex([0, 1, 2, 0, 2, 3]);
+  const sP = sAttr(4), sV = sAttr(3), sC = sAttr(3), sL = new Float32Array(SN), sM = new Float32Array(SN), sGr = new Float32Array(SN), sS = new Float32Array(SN);
+  sG.setAttribute('aP', sP); sG.setAttribute('aV', sV); sG.setAttribute('aC', sC); sG.instanceCount = SN;
+  const sparks = new THREE.Mesh(sG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: 'attribute vec4 aP;attribute vec3 aV,aC;varying vec2 vQ;varying vec3 vC;void main(){vQ=position.xy;vC=aC;vec4 m=viewMatrix*vec4(aP.xyz,1.);vec3 v=(viewMatrix*vec4(aV,0.)).xyz;vec2 d=v.xy;float l=length(d);d=l>1e-3?d/l:vec2(1.,0.);vec2 n=vec2(-d.y,d.x);float st=min(l*.035,.28);m.xy+=d*position.x*(aP.w+st*step(1e-4,aP.w))+n*position.y*aP.w;gl_Position=projectionMatrix*m;}',
+    fragmentShader: 'varying vec2 vQ;varying vec3 vC;void main(){float r=length(vQ);float a=max(0.,1.-r);a=a*a;gl_FragColor=vec4(mix(vC,vec3(1.),a*a*.8),a*1.6);\n#include <colorspace_fragment>\n}' }));
+  sparks.frustumCulled = false; sparks.renderOrder = 4; scene.add(sparks);
+  let pi = 0, si = 0, liveP = 0, liveS = 0;
   function spawnPart(p, color, spd, life, grav, size) {
     const i = pi = (pi + 1) % PN;
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u), s = spd * (0.4 + Math.random() * 0.8);
     pP[i * 3] = p.x; pP[i * 3 + 1] = p.y; pP[i * 3 + 2] = p.z;
     pV[i * 3] = r * Math.cos(th) * s; pV[i * 3 + 1] = u * s + spd * 0.3; pV[i * 3 + 2] = r * Math.sin(th) * s;
     pL[i] = pM[i] = life * (0.6 + Math.random() * 0.6); pG[i] = grav; pS[i] = size;
-    parts.setColorAt(i, typeof color === 'number' ? pc.setHex(color) : color);
+    parts.setColorAt(i, typeof color === 'number' ? pc.setHex(color) : color); liveP = 1;
   }
-  K.burst = (p, color, n = 24, spd = 2.6, life = 0.8, size = 1) => { for (let k = 0; k < n; k++) spawnPart(p, color, spd, life, 3.5, size); parts.instanceColor.needsUpdate = true; };
-  K.confetti = (p, n = 80) => { for (let k = 0; k < n; k++) spawnPart(p, pc.setHSL(Math.random(), 1, 0.6), 3.2, 1.8, 1.6, 1.3); parts.instanceColor.needsUpdate = true; };
+  function spawnSpark(p, color, spd, life, size) {
+    const i = si = (si + 1) % SN, j = i * 3;
+    const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u), s = spd * (0.5 + Math.random() * 1.1);
+    sP.array[i * 4] = p.x; sP.array[i * 4 + 1] = p.y; sP.array[i * 4 + 2] = p.z;
+    sV.array[j] = r * Math.cos(th) * s; sV.array[j + 1] = u * s + spd * 0.25; sV.array[j + 2] = r * Math.sin(th) * s;
+    sL[i] = sM[i] = life * (0.45 + Math.random() * 0.7); sGr[i] = 2.6; sS[i] = size * (0.6 + Math.random() * 0.7); pc.setHex(color); sC.array[j] = pc.r; sC.array[j + 1] = pc.g; sC.array[j + 2] = pc.b; liveS = 1;
+  }
+  const fl = []; for (let i = 0; i < 6; i++) { const s = glowSprite(0xffffff, 1); s.visible = false; scene.add(s); fl.push({ s, t: 0, r: 1 }); }
+  let fli = 0;
+  K.flash = (p, color, r = 1) => { if (K.head.distanceTo(p) < 0.9) return; const f = fl[fli = (fli + 1) % fl.length]; f.s.position.copy(p); f.s.material.color.setHex(color); f.t = 0.22; f.r = r; f.s.visible = true; };
+  K.burst = (p, color, n = 24, spd = 2.6, life = 0.8, size = 1) => {
+    if (typeof color !== 'number') color = color.getHex();
+    const ns = Math.round(n * 0.7); for (let k = 0; k < ns; k++) spawnSpark(p, color, spd * 1.25, life, 0.022 * size);
+    for (let k = 0; k < n - ns; k++) spawnPart(p, color, spd, life, 3.5, size * 0.7);
+    if (n >= 18) K.flash(p, color, 0.5 + n * 0.012 * size); parts.instanceColor.needsUpdate = true; sC.needsUpdate = true;
+  };
+  K.confetti = (p, n = 80) => { for (let k = 0; k < n; k++) spawnPart(p, pc.setHSL(Math.random(), 0.9, 0.55), 3.2, 2.0, 1.4, 1.1); parts.instanceColor.needsUpdate = true; };
   function updateParts(dt) {
-    for (let i = 0; i < PN; i++) {
-      if (pL[i] <= 0) continue;
-      pL[i] -= dt;
-      if (pL[i] <= 0) { parts.setMatrixAt(i, pm.makeScale(0, 0, 0)); continue; }
-      pV[i * 3 + 1] -= pG[i] * dt;
-      const drag = 1 - dt * 1.2;
-      pV[i * 3] *= drag; pV[i * 3 + 1] *= drag; pV[i * 3 + 2] *= drag;
-      pP[i * 3] += pV[i * 3] * dt; pP[i * 3 + 1] += pV[i * 3 + 1] * dt; pP[i * 3 + 2] += pV[i * 3 + 2] * dt;
-      const k = pL[i] / pM[i];
-      pq.setFromAxisAngle(pv.set(1, 1, 0).normalize(), (1 - k) * 12 + i);
-      parts.setMatrixAt(i, pm.compose(pv.set(pP[i * 3], pP[i * 3 + 1], pP[i * 3 + 2]), pq, psc.setScalar(pS[i] * Math.min(1, k * 1.6))));
+    if (liveP) {
+      liveP = 0;
+      for (let i = 0; i < PN; i++) {
+        if (pL[i] <= 0) continue;
+        pL[i] -= dt;
+        if (pL[i] <= 0) { parts.setMatrixAt(i, pm.makeScale(0, 0, 0)); continue; }
+        liveP = 1; pV[i * 3 + 1] -= pG[i] * dt;
+        const drag = 1 - dt * 1.6;
+        pV[i * 3] *= drag; pV[i * 3 + 1] *= drag; pV[i * 3 + 2] *= drag;
+        pP[i * 3] += pV[i * 3] * dt; pP[i * 3 + 1] += pV[i * 3 + 1] * dt; pP[i * 3 + 2] += pV[i * 3 + 2] * dt;
+        const k = pL[i] / pM[i];
+        pq.setFromAxisAngle(pv.set(Math.sin(i), Math.cos(i * 1.7), Math.sin(i * 2.3)).normalize(), (1 - k) * 14 + i);
+        parts.setMatrixAt(i, pm.compose(pv.set(pP[i * 3], pP[i * 3 + 1], pP[i * 3 + 2]), pq, psc.setScalar(pS[i] * Math.min(1, k * 2.4))));
+      }
+      parts.instanceMatrix.needsUpdate = true;
     }
-    parts.instanceMatrix.needsUpdate = true;
+    if (liveS) {
+      liveS = 0;
+      for (let i = 0; i < SN; i++) {
+        if (sL[i] <= 0) continue;
+        sL[i] -= dt; const j = i * 3;
+        if (sL[i] <= 0) { sP.array[i * 4 + 3] = 0; continue; }
+        liveS = 1; const drag = 1 - dt * 2.2; sV.array[j + 1] -= sGr[i] * dt;
+        for (let a = 0; a < 3; a++) { sV.array[j + a] *= drag; sP.array[i * 4 + a] += sV.array[j + a] * dt; }
+        sP.array[i * 4 + 3] = sS[i] * Math.min(1, sL[i] / sM[i] * 1.6);
+      }
+      sP.needsUpdate = sV.needsUpdate = true;
+    }
+    for (const f of fl) if (f.s.visible) { f.t -= dt; if (f.t <= 0) { f.s.visible = false; continue; } const k = f.t / 0.22; f.s.scale.setScalar(f.r * (1.5 - k * 0.7)); f.s.material.opacity = k * 0.4; }
   }
 
   const rings = [];
-  const ringGeo = new THREE.RingGeometry(0.86, 1, 48);
+  const ringGeo = new THREE.RingGeometry(0.55, 1, 64, 1);
   for (let i = 0; i < 12; i++) {
-    const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, side: THREE.DoubleSide, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-    m.visible = false; scene.add(m); rings.push({ m, t: 0, dur: 0.45, r: 1 });
+    const m = new THREE.Mesh(ringGeo, new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { uC: { value: new THREE.Color() }, uO: { value: 1 } },
+      vertexShader: 'varying float vR;void main(){vR=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform vec3 uC;uniform float uO;varying float vR;void main(){float a=smoothstep(.55,.93,vR);a=a*a*smoothstep(1.,.96,vR);gl_FragColor=vec4(mix(uC,vec3(1.),a*a*.5),a*uO);\n#include <colorspace_fragment>\n}' }));
+    m.visible = false; m.renderOrder = 4; scene.add(m); rings.push({ m, t: 0, dur: 0.45, r: 1 });
   }
   let ri = 0;
   const rv = new V3();
   K.ring = (p, color, normal = null, r = 0.8, dur = 0.45) => {
     const R = rings[ri = (ri + 1) % rings.length];
-    R.m.position.copy(p); R.m.material.color.setHex(color); R.t = 0; R.dur = dur; R.r = r; R.m.visible = true;
+    R.m.position.copy(p); R.m.material.uniforms.uC.value.setHex(color); R.t = 0; R.dur = dur; R.r = r; R.m.visible = true;
     if (normal) R.m.lookAt(rv.copy(p).add(normal)); else R.m.lookAt(K.head);
   };
   function updateRings(dt) {
@@ -314,7 +396,7 @@ export function createKit(opt = {}) {
       if (!R.m.visible) continue;
       R.t += dt; const k = R.t / R.dur;
       if (k >= 1) { R.m.visible = false; continue; }
-      R.m.scale.setScalar(0.05 + R.r * (1 - (1 - k) ** 3)); R.m.material.opacity = (1 - k) * 0.9;
+      R.m.scale.setScalar(0.05 + R.r * (1 - (1 - k) ** 3)); R.m.material.uniforms.uO.value = (1 - k) ** 1.4;
     }
   }
 
@@ -327,7 +409,8 @@ export function createKit(opt = {}) {
   K.popText = (pos, text, color = '#ffffff', scale = 1) => {
     const p = pops[poi = (poi + 1) % pops.length], { ctx, cv } = p;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.font = `italic 900 92px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = 92; ctx.font = `italic 900 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    while (ctx.measureText(text).width > 480 && fs > 36) { fs -= 6; ctx.font = `italic 900 ${fs}px ${FONT}`; }
     outlined(ctx, text, 256, 66, color, 14);
     p.tex.needsUpdate = true; p.mesh.position.copy(pos); p.mesh.scale.setScalar(0.4 * scale); p.base = scale; p.life = 1; p.mesh.visible = true;
   };
@@ -372,11 +455,13 @@ export function createKit(opt = {}) {
   // 説明・結果の看板（頭の正面 2.4m に置く。頭には固定しない）
   const board = canvasPlane(2.2, 1.24, 1024, 576);
   board.mesh.visible = false; board.mesh.renderOrder = 10; scene.add(board.mesh);
+  K.slab = slab; board.mesh.add(slab(2.2, 1.24));
   K.showBoard = (title, lines = [], color = '#ffffff', dist = 2.4) => {
     const { ctx, cv } = board;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = 'rgba(6,8,18,.82)'; ctx.beginPath(); ctx.roundRect(8, 8, cv.width - 16, cv.height - 16, 36); ctx.fill();
-    ctx.lineWidth = 6; ctx.strokeStyle = color; ctx.stroke();
+    const bgG = ctx.createLinearGradient(0, 0, 0, cv.height); bgG.addColorStop(0, 'rgba(40,52,92,.75)'); bgG.addColorStop(0.35, 'rgba(14,18,36,.8)'); bgG.addColorStop(1, 'rgba(6,8,18,.85)');
+    ctx.fillStyle = bgG; ctx.beginPath(); ctx.roundRect(14, 14, cv.width - 28, cv.height - 28, 22); ctx.fill();
+    ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = 18; ctx.lineWidth = 4; ctx.strokeStyle = color; ctx.stroke(); ctx.restore();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let size = 104; ctx.font = `italic 900 ${size}px ${FONT}`;
     while (ctx.measureText(title).width > 940 && size > 50) { size -= 6; ctx.font = `italic 900 ${size}px ${FONT}`; }
@@ -384,7 +469,8 @@ export function createKit(opt = {}) {
     let y = 210;
     for (const l of lines) {
       const L = typeof l === 'string' ? { t: l } : l;
-      const sz = L.size || 46; ctx.font = `${L.w || 700} ${sz}px ${FONT}`;
+      let sz = L.size || 46; ctx.font = `${L.w || 700} ${sz}px ${FONT}`;
+      while (ctx.measureText(L.t).width > 950 && sz > 22) { sz -= 2; ctx.font = `${L.w || 700} ${sz}px ${FONT}`; }
       ctx.fillStyle = L.color || '#e8ecf5'; ctx.fillText(L.t, 512, y); y += sz * 1.35;
     }
     board.tex.needsUpdate = true; board.mesh.visible = true;
@@ -396,11 +482,12 @@ export function createKit(opt = {}) {
   // 得点板（看板とは別に、ゲームが置き場所を決める）
   K.makeHud = (w = 2.6, h = 0.5) => {
     const p = canvasPlane(w, h, 1024, Math.round(1024 * h / w));
-    scene.add(p.mesh);
+    scene.add(p.mesh); p.mesh.add(slab(w, h)); p.mesh.renderOrder = 2;
     p.draw = (cols, gauge = null) => {
       const { ctx, cv } = p, W = cv.width, H = cv.height;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(6,8,18,.6)'; ctx.beginPath(); ctx.roundRect(4, 4, W - 8, H - 8, 24); ctx.fill();
+      const hg = ctx.createLinearGradient(0, 0, 0, H); hg.addColorStop(0, 'rgba(58,74,124,.55)'); hg.addColorStop(0.5, 'rgba(10,13,28,.6)'); hg.addColorStop(1, 'rgba(6,8,18,.7)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.roundRect(8, 8, W - 16, H - 16, 16); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; for (let i = 1; i < cols.length; i++) ctx.fillRect(W / cols.length * i - 1, H * 0.18, 2, H * 0.5);
       const cw = W / cols.length, gh = gauge ? 26 : 0;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       cols.forEach((c, i) => {
@@ -412,14 +499,18 @@ export function createKit(opt = {}) {
       });
       if (gauge) {
         const gx = 40, gy = H - gh - 18, gw = W - 80;
-        ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(gx, gy, gw, gh);
-        ctx.fillStyle = gauge.color; ctx.fillRect(gx, gy, gw * clamp(gauge.value, 0, 1), gh);
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, gh / 2); ctx.fill();
+        const fw = gw * clamp(gauge.value, 0, 1);
+        if (fw > 4) { ctx.save(); ctx.beginPath(); ctx.roundRect(gx, gy, gw, gh, gh / 2); ctx.clip(); ctx.fillStyle = gauge.color; ctx.fillRect(gx, gy, fw, gh); const sh = ctx.createLinearGradient(0, gy, 0, gy + gh); sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(0.45, 'rgba(255,255,255,.05)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); ctx.fillStyle = sh; ctx.fillRect(gx, gy, fw, gh); ctx.restore(); }
         if (gauge.label) { ctx.font = `800 20px ${FONT}`; ctx.fillStyle = '#ffffff'; ctx.fillText(gauge.label, W / 2, gy + gh / 2 + 1); }
       }
       p.tex.needsUpdate = true;
     };
     return p;
   };
+
+  // 尾を引く光の帯（いつもこちらを向く）。push で先頭に点を足す
+  K.trail = (n, width, color, opacity) => makeTrail(scene, n, width, color, opacity);
 
   // 床のグリッドと星
   K.gridFloor = (size = 40, color = 0x1c2a52, div = 40) => {
@@ -433,14 +524,19 @@ export function createKit(opt = {}) {
       pos[i * 3] = s * Math.cos(th) * r; pos[i * 3 + 1] = u * r; pos[i * 3 + 2] = s * Math.sin(th) * r;
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size: 0.18, fog: false, sizeAttenuation: true }));
+    const ss = new Float32Array(n * 2); for (let i = 0; i < n; i++) { ss[i * 2] = 0.6 + Math.random() ** 6 * 3.2; ss[i * 2 + 1] = Math.random() * 6.28; } g.setAttribute('aS', new THREE.BufferAttribute(ss, 2));
+    const mt = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color(color) } },
+      vertexShader: 'attribute vec2 aS;uniform float uT;varying float vA,vH;void main(){vH=fract(aS.y*7.3);vA=.65+.35*sin(uT*(1.+vH*2.)+aS.y);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(aS.x*2.6,1.5,9.);}',
+      fragmentShader: 'uniform vec3 uC;varying float vA,vH;void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);float a=max(0.,1.-r);a=a*a+.35*a;vec3 c=mix(uC,vH<.3?vec3(1.,.8,.6):vec3(.7,.85,1.),.35);gl_FragColor=vec4(c,a*vA);\n#include <colorspace_fragment>\n}' });
+    const pts = new THREE.Points(g, mt); pts.frustumCulled = false; pts.renderOrder = -900; K.anim(mt);
     scene.add(pts); return pts;
   };
 
   // ===== 画面の開始ボタン =====
   K.bindOverlay = ({ vrNote, onStart, onEnd }) => {
     const overlay = document.getElementById('overlay'), vrBtn = document.getElementById('vr');
-    document.getElementById('pc').addEventListener('click', () => { K.audio(); K.desk = true; overlay.classList.add('hidden'); onStart('pc'); });
+    const pcBtn = document.getElementById('pc'); pcBtn.disabled = false; if (pcBtn.dataset.t) pcBtn.textContent = pcBtn.dataset.t;
+    pcBtn.addEventListener('click', () => { K.audio(); K.desk = true; overlay.classList.add('hidden'); onStart('pc'); });
     if (navigator.xr) {
       navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
         if (ok) { vrBtn.disabled = false; if (vrNote) document.getElementById('vrnote').textContent = vrNote; }
@@ -450,7 +546,7 @@ export function createKit(opt = {}) {
       K.audio();
       try {
         const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-        await renderer.xr.setSession(session);
+        await renderer.xr.setSession(session); tuneSession(renderer, session); if (SLOW_HMD) K.setQuality(1);
         overlay.classList.add('hidden'); K.desk = false;
         setTimeout(() => onStart('vr'), 300);
         session.addEventListener('end', () => { overlay.classList.remove('hidden'); K.deskCamera(); onEnd?.(); });
@@ -462,16 +558,36 @@ export function createKit(opt = {}) {
   // ===== ループ =====
   const clock = new THREE.Clock();
   let update = () => {};
+  // 重い時は画質を 1 段ずつ下げる（影の更新を止める → 飾りを隠す・周辺の解像度を下げる）
+  let qT = 0, qN = 0, qBad = 0, fn = 0;
+  function watchQuality(raw) {
+    if (raw > 0.25) return;
+    qT += raw; qN++;
+    if (qT < 1.5) return;
+    const avg = qT / qN; qT = 0; qN = 0;
+    qBad = avg > 1 / 56 ? qBad + 1 : 0;
+    if (qBad >= 2 && K.quality > 0) K.setQuality(K.quality - 1);
+  }
+  K.setQuality = (q) => {
+    K.quality = q; qBad = 0;
+    if (q <= 1) { sun.shadow.intensity = 0; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; }
+    if (q <= 0) { for (const o of K.lowHide) o.visible = false; try { renderer.xr.setFoveation(1); } catch (_) { /* 未対応 */ } }
+    if (!K.xr) renderer.setPixelRatio(q >= 2 ? Math.min(devicePixelRatio, 2) : 1);
+  };
   function frame() {
-    const dt = K.forceDt || Math.min(clock.getDelta(), 1 / 30);
+    const raw = K.forceDt ? 0 : clock.getDelta(), dt = K.forceDt || Math.min(raw, 1 / 30);
+    if (!K.forceDt && !DEBUG && document.visibilityState === 'visible') watchQuality(raw);
     K.dt = dt; K.t += dt; K.xr = renderer.xr.isPresenting;
     updateHead(); updateHands(dt);
-    update(dt, K.t);
+    update(dt, K.t); updateGloves();
+    for (const u of anims) u.value = K.t;
     updateBeat(); updateListener();
     updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt);
-    if (!K.forceDt) renderer.render(scene, camera);
+    // VR 中の影は 2 フレームに 1 回だけ描き直す（動かない影は最初の 1 回だけ）
+    if (K.quality >= 2 && !K.staticShadow) { if (K.xr) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (fn & 1) === 0; } else renderer.shadowMap.autoUpdate = true; }
+    fn++; if (!K.forceDt) renderer.render(scene, camera);
   }
-  K.start = (fn) => { update = fn; renderer.setAnimationLoop(frame); };
+  K.start = (fn) => { update = fn; renderer.compile(scene, camera); if (DEBUG) window.__boot = performance.now(); renderer.setAnimationLoop(frame); };
   // デバッグ：固定 1/60 秒で早送り（描画しない）
   K.run = (sec) => { K.forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) frame(); K.forceDt = 0; clock.getDelta(); renderer.render(scene, camera); };
   return K;
