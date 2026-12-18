@@ -1,8 +1,9 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261218d';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218d';
-import { makeAudio } from '../kit/audio.js?v=20261218d';
-import { glowSprite } from '../kit/vrkit.js?v=20261218d';
+import { bakeSky } from '../kit/sky.js?v=20261218e';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218e';
+import { makeAudio } from '../kit/audio.js?v=20261218e';
+import { makeDemo } from '../kit/demo.js?v=20261218e';
+import { glowSprite } from '../kit/vrkit.js?v=20261218e';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
@@ -510,7 +511,7 @@ function ballToServe() {
 }
 function startGame() {
   game.score = 0; game.shown = 0; game.lives = 3; game.wave = 1; game.rally = 0;
-  game.gauge = 0; game.feverT = 0; game.record = false;
+  game.gauge = 0; game.feverT = 0; game.record = false; game.maxRally = 0;
   buildWave(1); drawHud(); showMsg(null);
 }
 
@@ -567,6 +568,7 @@ function titleMsg() {
   ]);
 }
 
+const demo = makeDemo({ scene, anim: (m) => energyMats.push(m) }, 'prism'); // ガラスの向こうでお手本を見せる
 const dbg = { front: [] };
 // ===== 当たり =====
 const tmp = new V3(), tmp2 = new V3(), nrm = new V3(), ctr = new V3(), acc = new V3();
@@ -607,7 +609,7 @@ function onPaddleHit(p, speed) {
   if (game.state === 'title' || game.state === 'over') startGame();
   game.state = 'live';
   const before = mult();
-  game.rally++;
+  game.rally++; game.maxRally = Math.max(game.maxRally || 0, game.rally);
   setBallColor(game.feverT > 0 ? 'r' : p.color);
   ball.fromPaddle = true; ball.bank = false; game.lastPaddle = p;
   sfx.paddle(Math.min(speed, 14), game.rally);
@@ -705,9 +707,14 @@ function miss() {
     game.state = 'over'; game.lockT = 1.5;
     const isBest = game.score > game.best;
     if (isBest) { game.best = game.score; localStorage.setItem('prismRallyBest', String(game.best)); }
+    // ランク：進んだ WAVE と、つないだ最長ラリーで決まる
+    const q = Math.min(1, (game.wave - 1) / 5) * 0.65 + Math.min(1, (game.maxRally || 0) / 30) * 0.35, rk = q >= 0.85 ? ['S', '#ffd23a'] : q >= 0.62 ? ['A', '#ff4fd8'] : q >= 0.4 ? ['B', '#34dcff'] : q >= 0.2 ? ['C', '#5dff8a'] : ['D', '#9aa3b8'];
+    try { const old = localStorage.getItem('vrmini.rank.prism') || ''; if ('DCBAS'.indexOf(rk[0]) > (old ? 'DCBAS'.indexOf(old) : -1)) localStorage.setItem('vrmini.rank.prism', rk[0]); } catch (_) { /* 保存できない環境 */ }
+    snd.jingle.over(); if (isBest) setTimeout(() => snd.jingle.record(), 900);
     showMsg([
-      ['GAME OVER', 100, '#ff6b8a'],
-      [`SCORE ${game.score}`, 64, '#ffffff'],
+      [isBest ? 'NEW RECORD!' : 'GAME OVER', 84, isBest ? '#ffd23a' : '#ff6b8a'],
+      [`ランク ${rk[0]}`, 92, rk[1]],
+      [`${game.score.toLocaleString()}　WAVE ${game.wave}　最長 ${game.maxRally || 0} ラリー`, 50, '#ffffff'],
       [isBest ? 'ベスト更新！' : `BEST ${game.best}`, 46, isBest ? '#ffe066' : '#9fb0d8'],
       ['ボールを打つともう一度', 40, '#9fb0d8'],
     ]);
@@ -823,7 +830,7 @@ function loop() {
   const spd = game.state === 'live' ? ball.vel.length() : 0;
   glow.scale.setScalar(0.42 + spd * 0.022 + beatPulse * 0.07);
   updateMusic(dt); updateRoom(dt, bob); for (const m of energyMats) m.uniforms.uT.value = bob;
-  updateAnims(dt); updateParts(dt); updatePops(dt); updateHype(dt); updateWaves(dt);
+  updateAnims(dt); updateParts(dt); updatePops(dt); updateHype(dt); updateWaves(dt); demo.update(dt, game.state === 'title' && msg.mesh.visible, msg.mesh, 1.6);
 
   if (!forceDt) renderer.render(scene, camera);
   for (const q of renderer.info.programs) if (!pinned.has(q)) { pinned.add(q); q.usedTimes++; } // 作ったシェーダーは捨てさせない

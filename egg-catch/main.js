@@ -1,5 +1,5 @@
 // EGG CATCH：まわりにゆっくり落ちてくる卵を手で受け止める。卵と一緒に手を下げると SOFT（2倍）、勢いよく当てると割れる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob, cowGeo, waterMat } from '../kit/vrkit.js?v=20261218d';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob, cowGeo, waterMat } from '../kit/vrkit.js?v=20261218e';
 
 const K = createKit({ demo: 'egg', sound: { music: 'farm', amb: ['wind', 'birds'], reverb: [0.6, 0.06], seed: 21 }, bg: 0xcfe4ee, fog: [30, 130], exposure: 1.0,
   sky: { top: 0x2f78cc, hor: 0xcfe6f0, ground: 0x7f9a58, exp: 0.6, sun: [-0.5, 0.75, -0.35], sunCol: 0xfff2d0, glow: 0.35, glowP: 10, disc: 1, discSize: 0.03, cloud: 1, cloudCov: 0.5, cloudScale: 0.55, cloudLit: 0xffffff, cloudDark: 0xa8bcd4, ridge: [0.2, 0.12, 0.06], ridgeCol: [0xa4c2d0, 0x8cba8c, 0x7ab04e], trees: 0.015, seed: 6.1 },

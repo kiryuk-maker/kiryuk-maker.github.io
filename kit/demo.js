@@ -1,6 +1,6 @@
 // お手本：説明の看板の横で、頭と両手だけの人形が操作を繰り返し見せる（文字を読まなくても動きが分かるように）
 import * as THREE from './vendor/three.module.js';
-import { Model, vmat, gloveGeo, roundBox, lathe, energyMat, makeTrail, joint, stretch } from './gfx.js?v=20261218d';
+import { Model, vmat, gloveGeo, roundBox, lathe, energyMat, makeTrail, joint, stretch } from './gfx.js?v=20261218e';
 
 const V3 = THREE.Vector3, S = Math.sin, TAU = Math.PI * 2;
 const ease = (k) => k * k * (3 - 2 * k), seg = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a)))), mix = (a, b, k) => a + (b - a) * k;
@@ -35,6 +35,8 @@ export const DEMOS = {
   light: { T: 3.2, make: (g) => { const r = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.01, 8, 60), basic(0x9b6bff)); r.position.set(0, 1.35, -0.6); g.add(r); const d = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.014, 8, 60), basic(0xffd23a)); d.position.copy(r.position); g.add(d); return { r, d, n: d.geometry.index.count }; },
     run: (o, k) => { const q = Math.min(1, k / 0.85), a = q * TAU; hand(o.R, Math.cos(a) * 0.22, 1.35 + S(a) * 0.22, -0.48, 0.1, 0, 0, false); o.d.geometry.setDrawRange(0, 0); const per = o.n / 60 / 8; void per; o.d.scale.setScalar(1); o.d.visible = false; o.r.material.color.setHex(q >= 1 ? 0xffd23a : 0x9b6bff); } },
 };
+DEMOS.prism = { T: 2.4, at: [2.0, 0, 0.3], yaw: -1.15, make: (g) => { const s = new THREE.Mesh(new THREE.CircleGeometry(0.12, 32), energyMat(0xffa43a, { base: 0.45, hex: 26 })), r = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.008, 8, 36), basic(0xffa43a)), b = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 14), basic(0xffffff)), p = new THREE.Mesh(roundBox(0.34, 0.34, 0.05, 0.02, 2), basic(0xffa43a)); p.position.set(0.12, 1.42, -2.1); g.add(s, r, b, p); return { s, r, b, p }; },
+  run: (o, k) => { const w = seg(k, 0.1, 0.34), f = seg(k, 0.36, 0.48), e = seg(k, 0.6, 0.9), z = mix(mix(-0.3, 0.02, w), -0.62, f * (1 - e)); hand(o.R, 0.14, 1.36, e > 0 ? mix(-0.62, -0.3, e) : z, 0.3, 0, 0); for (const m of [o.s, o.r]) m.position.set(0.14, 1.42, o.R.position.z - 0.14); const h = 0.46, q = k < h ? 0 : Math.min(1, (k - h) / 0.2); o.b.position.set(0.14, 1.42, q < 1 ? mix(-0.8, -2.05, q) : mix(-2.05, -0.8, seg(k, 0.66, 1))); o.p.visible = k < 0.66; o.p.scale.setScalar(k < 0.1 ? k * 10 : 1); } };
 export function makeDemo(K, id) {
   const D = DEMOS[id]; if (!D) return null; const g = new THREE.Group(); g.visible = false; K.scene.add(g);
   const mat = vmat({ rim: 0x2a6a8a, rimP: 2.2 }), head = new THREE.Mesh(headGeo(), mat), geo = {}, mk = (side) => { for (const f of [0, 1]) geo[side + f] = gloveGeo(!!f, side, 0xf2f4fb, side === 'left' ? 0x1f9ec0 : 0xd07a1c, side === 'left' ? 0x34dcff : 0xffa43a); return new THREE.Mesh(geo[side + 0], mat); };

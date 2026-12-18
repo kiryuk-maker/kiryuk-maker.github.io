@@ -12,7 +12,7 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
-  { id: 'prism-rally', category: 'vr-games', url: '/prism-rally/', thumb: 'prism-rally', best: 'prismRallyBest', added: '2026-12-13',
+  { id: 'prism-rally', category: 'vr-games', url: '/prism-rally/', thumb: 'prism-rally', best: 'prismRallyBest', rank: 'vrmini.rank.prism', added: '2026-12-13',
     title: 'PRISM RALLY', color: '#ffa43a',
     desc: '両手のパドルでボールを打ち、壁のパネルを割る。同じ色は塊ごと割れ、違う色は塗り替わる。FEVER と JACKPOT あり。',
     tags: ['Quest', 'PC でも試せる', '立って遊ぶ'] },

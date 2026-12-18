@@ -1,4 +1,4 @@
-import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261218d';
+import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261218e';
 
 // <body data-cat="..."> があればカテゴリーのページ、なければホーム
 const root = document.getElementById('app');
@@ -7,10 +7,10 @@ const base = catId ? '../' : './';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const rec = (it) => { // この端末に残っている自己ベストとランク
-  try { const v = +(localStorage.getItem(it.best) || 0), r = localStorage.getItem((it.best || '').replace('vrmini.', 'vrmini.rank.')); return v > 0 ? `<div class="best">自己ベスト <b>${v.toLocaleString()}</b>${/^[SABCD]$/.test(r || '') ? `<span class="rank r${r}">${r}</span>` : ''}</div>` : ''; } catch (_) { return ''; }
+  try { const v = +(localStorage.getItem(it.best) || 0), r = localStorage.getItem(it.rank || (it.best || '').replace('vrmini.', 'vrmini.rank.')); return v > 0 ? `<div class="best">自己ベスト <b>${v.toLocaleString()}</b>${/^[SABCD]$/.test(r || '') ? `<span class="rank r${r}">${r}</span>` : ''}</div>` : ''; } catch (_) { return ''; }
 };
 function itemCard(it) {
-  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261218d" width="640" height="360" alt="" loading="lazy">` : '';
+  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261218e" width="640" height="360" alt="" loading="lazy">` : '';
   return `<a class="item${img ? ' has-thumb' : ''}" href="${esc(it.url)}" style="--c:${it.color}">${img}
     <div class="item-title">${esc(it.title)}</div>
     <p>${esc(it.desc)}</p>

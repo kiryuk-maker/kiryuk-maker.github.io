@@ -1,5 +1,5 @@
 // ECHO HUNT：暗闇のどこか（後ろや頭上も）で鳴く光の虫を、立体音響を頼りに探してライトで捕まえる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, tuftGeo, beamMesh, lumpy } from '../kit/vrkit.js?v=20261218d';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, tuftGeo, beamMesh, lumpy } from '../kit/vrkit.js?v=20261218e';
 
 const K = createKit({ demo: 'echo', sound: { music: 'dark', amb: ['owl'], reverb: [1.2, 0.05], seed: 5 }, bg: 0x0a1226, fog: [7, 34], exposure: 1.15,
   sky: { top: 0x04070f, hor: 0x142040, ground: 0x04060b, exp: 0.45, sun: [0.5, 0.62, -0.6], sunCol: 0xe8eeff, disc: 1, discSize: 0.03, glow: 0.12, glowP: 60, stars: 1, milky: 0.55, cloud: 0.5, cloudCov: 0.56, cloudLit: 0x2a3658, cloudDark: 0x0a1022, ridge: [0.22, 0.14, 0], ridgeCol: [0x0c1428, 0x070c18, 0], seed: 2.3 },
