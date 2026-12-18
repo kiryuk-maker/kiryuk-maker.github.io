@@ -1,7 +1,7 @@
 // TOSS：手でボールを握って投げ、遠近いろいろな的に当てる。腕の振りの速さと向きがそのまま球になる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob, yukataGeo } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
+const K = createKit({ sound: { music: 'fair', amb: ['fair', 'crickets'], reverb: [0.8, 0.07], seed: 37 }, bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
   sky: { top: 0x1a2a66, hor: 0xe8906a, ground: 0x4a3a4a, exp: 0.42, sun: [-0.45, 0.1, -0.88], sunCol: 0xffb070, glow: 0.7, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.47, cloudScale: 0.6, cloudLit: 0xffa884, cloudDark: 0x54487a, ridge: [0.16, 0.1, 0.05], ridgeCol: [0x6a5a88, 0x46406a, 0x2a2c44], trees: 0.02, stars: 0.35, seed: 10.4 },
   skyOpt: { envIntensity: 0.9 },
   light: { hemi: [0xb8a8e0, 0x6a6048, 1.05], sun: 0xffc090, int: 2.6, dir: [-0.6, 0.62, -0.1], box: 10, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.75, -8] });
@@ -37,8 +37,18 @@ const spin = []; let bulbsM = null;
   const str = (a, b, fl2) => { const n = 22; for (let i = 0; i <= n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, y = 5.5 - Math.sin(t * Math.PI) * 0.9; if (fl2) { const s = new THREE.Shape(); s.moveTo(-0.13, 0); s.lineTo(0.13, 0); s.lineTo(0, -0.3); s.closePath(); F.add(new THREE.ShapeGeometry(s), { c: [0xe0533a, 0xf6c83a, 0x3a9ad0, 0x5ab86a, 0xf2ead8][i % 5], r: 0.9, p: [x, y, z], rot: [0.1, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), 0] }); } else B.add(new THREE.SphereGeometry(0.055, 10, 8), { c: 0xffd890, e: 2.4, p: [x, y, z] }); if (i < n) { const t2 = (i + 1) / n, x2 = a[0] + (b[0] - a[0]) * t2, z2 = a[1] + (b[1] - a[1]) * t2, y2 = 5.5 - Math.sin(t2 * Math.PI) * 0.9, d = new V3(x2 - x, y2 - y, z2 - z), l = d.length(); F.add(new THREE.CylinderGeometry(0.008, 0.008, l, 4, 1, true), { c: 0x3a3030, p: [(x + x2) / 2, (y + y2) / 2 + 0.03, (z + z2) / 2], q: new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize()) }); } } };
   str(poles[0], poles[2], false); str(poles[1], poles[3], false); str(poles[2], poles[4], true); str(poles[3], poles[5], true); str(poles[2], poles[3], true); str(poles[4], poles[5], false);
   scene.add(F.mesh(vmat({ side: THREE.DoubleSide }), false)); bulbsM = vmat({ fog: false }); scene.add(B.mesh(bulbsM, false));
-  const tm = vmat(); for (const sd of [3, 8]) scene.add(instances(treeGeo({ seed: sd, detail: 1, leaf: 0x2f5a30, leafTop: 0xb0a050 }), tm, 34, (o) => { const a = R() * 6.28, r = 24 + R() * 36; if (Math.abs(Math.sin(a)) < 0.32 && Math.cos(a) < 0 && r < 40) return false; o.position.set(Math.sin(a) * r, -0.1, Math.cos(a) * r); o.rotation.y = R() * 6; o.scale.setScalar(1.3 + R() * 1.4); }, false));
-  const gm = vmat({ side: THREE.DoubleSide, sway: 1.4 }); K.anim(gm); const tu = instances(tuftGeo(0x46662a, 0xc8c870, 6, 0.17), gm, 1100, (o) => { const x = (R() - 0.5) * 15, z = 2 - R() * 20; if (Math.abs(x) < 2.7 && z > -1.5) return false; o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
+  { // 入口ゲートとメリーゴーラウンド、屋台を見てまわる人
+    const E = new Model(), wd = { c: 0xb83a30, top: 0xd8564a, r: 0.6 }; for (const s of [-1, 1]) { E.add(new THREE.CylinderGeometry(0.22, 0.26, 4.6, 16), { ...wd, p: [s * 2.8, 2.3, 9] }); E.add(new THREE.CylinderGeometry(0.34, 0.38, 0.3, 16), { c: 0x2a2020, r: 0.7, p: [s * 2.8, 0.15, 9] }); for (let i = 0; i < 3; i++) { E.add(new THREE.SphereGeometry(0.24, 16, 12), { c: 0xff5a38, top: 0xffa060, e: 1.1, s: [1, 1.25, 1], p: [s * (1.9 - i * 0.75), 3.35, 8.9] }); for (const y of [0.3, -0.3]) E.add(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12), { c: 0x2a1a1a, p: [s * (1.9 - i * 0.75), 3.35 + y, 8.9] }); } }
+    E.add(roundBox(7.4, 0.34, 0.5, 0.06, 2), { ...wd, p: [0, 4.75, 9] }); E.add(roundBox(6.4, 0.24, 0.3, 0.05, 1), { ...wd, p: [0, 3.95, 9] }); E.add(roundBox(7.9, 0.14, 0.66, 0.05, 1), { c: 0x2a2020, r: 0.7, p: [0, 4.98, 9] }); E.add(roundBox(1.9, 0.62, 0.16, 0.05, 1), { c: 0xf6ecd4, r: 0.7, p: [0, 4.36, 8.86] });
+    const CR = new Model(), cx = 0; CR.add(new THREE.CylinderGeometry(3.4, 3.5, 0.35, 40), { c: 0xf2e4c8, r: 0.6, p: [cx, 0.18, 0] }); CR.add(new THREE.CylinderGeometry(0.5, 0.5, 4, 20), { c: 0xf0c860, r: 0.3, m: 0.6, p: [cx, 2.2, 0] }); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832; CR.add(new THREE.CylinderGeometry(0.02, 3.8, 1.5, 3, 1, true, a, 0.3927), { c: i % 2 ? 0xe0533a : 0xfff4e0, r: 0.8, p: [cx, 4.9, 0] }); CR.add(new THREE.SphereGeometry(0.08, 8, 6), { c: 0xffe0a0, e: 2.2, p: [cx + Math.sin(a) * 3.8, 4.1, Math.cos(a) * 3.8] }); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832, x = cx + Math.sin(a) * 2.5, z = Math.cos(a) * 2.5, y = 1.35 + (i % 2) * 0.3, rot = [0, a + Math.PI / 2, 0], c = [0xffffff, 0xf0b8c8, 0xb8d8f8, 0xf8e0a0][i % 4], q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)), P = (ux, uy, uz) => new V3(ux, uy, uz).applyQuaternion(q).add(new V3(x, y, z)); CR.add(new THREE.CylinderGeometry(0.035, 0.035, 3.8, 8), { c: 0xf0c860, r: 0.25, m: 1, p: [x, 2.2, z] }); CR.add(new THREE.SphereGeometry(0.3, 16, 12), { c, r: 0.4, s: [0.7, 0.75, 1.35], p: [x, y, z], rot }); CR.add(new THREE.CapsuleGeometry(0.1, 0.34, 6, 10), { c, r: 0.4, p: P(0, 0.32, 0.4), q: q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), 0.5)) }); CR.add(roundBox(0.15, 0.18, 0.36, 0.06, 2), { c, r: 0.4, p: P(0, 0.56, 0.58), rot }); CR.add(roundBox(0.34, 0.08, 0.34, 0.03, 1), { c: 0xd8463c, r: 0.5, p: P(0, 0.22, 0), rot }); for (const u of [-0.12, 0.12]) for (const w2 of [-0.28, 0.28]) CR.add(new THREE.CylinderGeometry(0.05, 0.035, 0.46, 8), { c, r: 0.4, p: P(u, -0.35, w2), rot }); }
+    const g0 = E.mesh(vmat(), false); scene.add(g0); const car = CR.mesh(vmat({ side: THREE.DoubleSide }), false); car.position.set(-9.5, 0, 12); scene.add(car); spin.car = car; const car2 = glowSprite(0xffd090, 7); car2.position.set(-9.5, 3.6, 12); car2.material.opacity = 0.22; scene.add(car2);
+    const bd = canvasPlane(1.7, 0.5, 512, 150); bd.ctx.font = `900 92px ${FONT}`; bd.ctx.textAlign = 'center'; bd.ctx.textBaseline = 'middle'; bd.ctx.fillStyle = '#b83a30'; bd.ctx.fillText('えんにち', 256, 80); bd.tex.needsUpdate = true; bd.mesh.position.set(0, 4.36, 8.76); bd.mesh.rotation.y = Math.PI; scene.add(bd.mesh);
+    [[7.5, 8, 2.4], [-6.2, 5.2, 1.9], [11, 4, 1.7]].forEach(([x, z, r], i) => { const t = tent([0x2f7fc8, 0xe05a90, 0x3aa06a][i], 0xfff4e4); t.position.set(x, 0, z); t.rotation.y = r > 2 ? -2.2 : x < 0 ? 2.1 : -1.9; scene.add(t); });
+    const pm = vmat({ matte: true }); for (let k = 0; k < 3; k++) { const im = instances(yukataGeo(k), pm, 16, (o, i, c) => { let x, z; do { const a = R() * 6.28, r2 = 5.5 + R() * 11; x = Math.sin(a) * r2; z = Math.cos(a) * r2; } while (z < 0 && Math.abs(x) < 5.5 - z * 0.42); o.position.set(x, 0, z); o.rotation.y = R() * 6.28; o.scale.setScalar(0.72 + R() * 0.38); c.setHSL(R(), 0.5, 0.45 + R() * 0.3); }, true); scene.add(im); (spin.people ||= []).push(im); }
+  }
+  const tm = vmat({ matte: true }); for (const sd of [3, 8]) scene.add(instances(treeGeo({ seed: sd, detail: 1, leaf: 0x2f5a30, leafTop: 0xb0a050 }), tm, 34, (o) => { const a = R() * 6.28, r = 24 + R() * 36; if (Math.abs(Math.sin(a)) < 0.32 && Math.cos(a) < 0 && r < 40) return false; o.position.set(Math.sin(a) * r, -0.1, Math.cos(a) * r); o.rotation.y = R() * 6; o.scale.setScalar(1.3 + R() * 1.4); }, false));
+  const gm = vmat({ matte: true, side: THREE.DoubleSide, sway: 1.4 }); K.anim(gm); const tu = instances(tuftGeo(0x46662a, 0xc8c870, 6, 0.17), gm, 1100, (o) => { const x = (R() - 0.5) * 15, z = 2 - R() * 20; if (Math.abs(x) < 2.7 && z > -1.5) return false; o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
 }
 const lineMat = new THREE.MeshBasicMaterial({ color: 0xfff4e0, transparent: true, opacity: 0.55, depthWrite: false });
 for (const d of [3, 6, 9, 12, 15]) {
@@ -175,16 +185,8 @@ function startGame() {
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
   for (const h of K.hands) if (h.ball) { removeBall(h.ball); balls = balls.filter((b) => b !== h.ball); h.ball = null; }
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('toss', game.score); }
-  K.sfx.over();
-  const acc = game.throws ? Math.round(game.hits / game.throws * 100) : 0;
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `命中 ${game.hits} / ${game.throws}（${acc}%）　最長 ${game.longest.toFixed(1)}m　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.c },
-  ], rec ? CSS.j : CSS.c);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'toss', game, title: 'TIME UP', color: CSS.c, q: Math.min(1, (game.throws ? game.hits / game.throws : 0) * 1.25) * 0.65 + Math.min(1, game.hits / 35) * 0.35,
+    stat: [['命中', `${game.hits} / ${game.throws}`], ['命中率', `${game.throws ? Math.round(game.hits / game.throws * 100) : 0}%`], ['最長', `${game.longest.toFixed(1)}m`], ['最大コンボ', game.maxCombo]] });
 }
 
 const hitP = new V3();
@@ -202,11 +204,12 @@ function hitTarget(t, ring, b) {
   const pos = t.g.position;
   K.popText(hitP.copy(pos).setY(pos.y + t.r + 0.2), '+' + pts.toLocaleString(), fever > 1 ? CSS.r : CSS.j, 1 + dist * 0.08);
   K.burst(pos, t.color, 30 + zone * 10, 3 + zone); K.ring(pos, t.color, null, t.r * 2.5);
-  K.sfx.pop(Math.min(game.combo + 2, 16), 0.2); K.noise(0.08, 0.1, 0, 1800);
-  if (zone === 3) { K.tone(1568, 0.25, 'triangle', 0.1, 0.06); K.tone(2093, 0.3, 'triangle', 0.08, 0.12); }
+  K.sfx.pop(Math.min(game.combo, 16), 0.14); { const at = K.snd.at(pos); if (at) { at.refDistance = 4; if (t.kind === 'gold') K.fx.metal(1.2, at); else K.fx.wood(1.1, at); } }
+  if (zone === 3) { K.fx.chime(9, 0.8, null, 0.07); K.fx.chime(11, 0.8, null, 0.14); }
   for (const h of K.hands) if (h.lastThrow === b) h.haptic(0.6, 50);
   if (b.hits >= 2) K.hype(b.hits >= 3 ? 'TRIPLE!!!' : 'DOUBLE!!', CSS.r, `+${500 * b.hits}`);
-  else if (t.kind === 'gold') { game.time += 5; game.bonusTime += 5; K.hype('GOLD!', CSS.j, '+5秒'); K.sfx.coin(4); K.confetti(pos, 60); }
+  else if (t.kind === 'gold') { const s = game.bonusTime < 30 ? 5 : 0; game.time += s; game.bonusTime += s; K.hype('GOLD!', CSS.j, s ? '+5秒' : ''); // 時間の追加は合計 30 秒まで
+    K.sfx.coin(4); K.confetti(pos, 60); }
   else if (dist > 11 && zone >= 2) K.hype('LONG SHOT!', CSS.c, `${dist.toFixed(1)}m`);
   else if (zone === 3) K.popText(hitP.copy(pos).setY(pos.y - t.r - 0.15), 'BULLSEYE', CSS.w, 1 + dist * 0.06);
   if (game.combo % 5 === 0) { K.sfx.up(mult()); if (game.combo % 10 === 0) K.hype(`${game.combo} COMBO!`, pick([CSS.c, CSS.a, CSS.g])); }
@@ -300,7 +303,7 @@ function update(dt) {
       if (b.pos.y < BALL_R && b.vel.y < 0) {
         b.pos.y = BALL_R; b.vel.y *= -0.45; b.vel.x *= 0.7; b.vel.z *= 0.7;
         if (!b.landed) {
-          b.landed = true; K.tone(140, 0.08, 'sine', 0.12, 0, 0.6);
+          b.landed = true; K.fx.thud(0.4, K.snd.at(b.pos));
           if (playing && b.hits === 0 && b.vel.length() > 0.5) { if (game.combo >= 3) K.popText(hitP.copy(b.pos).setY(0.4), 'MISS', '#8a93a8', 0.8); game.combo = 0; drawHud(); }
         }
       }
@@ -310,6 +313,7 @@ function update(dt) {
   balls = balls.filter((b) => { if (!b.held && (b.age > 4.5 || b.pos.lengthSq() > 900)) { removeBall(b); return false; } return true; });
 
   spin[0].rotation.z = K.t * 0.06; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + K.t * 0.06; cabM.makeTranslation(Math.cos(a) * spin.r, Math.sin(a) * spin.r, 0); spin.cab.setMatrixAt(i, cabM); } spin.cab.instanceMatrix.needsUpdate = true;
+  spin.car.rotation.y = K.t * 0.35; spin.people.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * 1.7 + i * 1.6)) * 0.012; });
   bulbsM.userData.u.uGlow.value = 0.8 + K.beat.pulse * 0.6;
 
   K.beat.on = playing;

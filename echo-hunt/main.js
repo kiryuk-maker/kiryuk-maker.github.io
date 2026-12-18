@@ -1,7 +1,7 @@
 // ECHO HUNT：暗闇のどこか（後ろや頭上も）で鳴く光の虫を、立体音響を頼りに探してライトで捕まえる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, tuftGeo, beamMesh, lumpy } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, tuftGeo, beamMesh, lumpy } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x0a1226, fog: [7, 34], exposure: 1.15,
+const K = createKit({ sound: { music: 'dark', amb: ['owl'], reverb: [1.2, 0.05], seed: 5 }, bg: 0x0a1226, fog: [7, 34], exposure: 1.15,
   sky: { top: 0x04070f, hor: 0x142040, ground: 0x04060b, exp: 0.45, sun: [0.5, 0.62, -0.6], sunCol: 0xe8eeff, disc: 1, discSize: 0.03, glow: 0.12, glowP: 60, stars: 1, milky: 0.55, cloud: 0.5, cloudCov: 0.56, cloudLit: 0x2a3658, cloudDark: 0x0a1022, ridge: [0.22, 0.14, 0], ridgeCol: [0x0c1428, 0x070c18, 0], seed: 2.3 },
   skyOpt: { envIntensity: 0.55 },
   light: { hemi: [0x5a78b8, 0x0c1410, 0.42], sun: 0x9fb8ff, int: 1.3, box: 15, at: [0, 0, 0], map: 2048 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.6, -3] });
@@ -15,11 +15,11 @@ K.staticShadow = true; K.renderer.shadowMap.autoUpdate = false; K.renderer.shado
   const R = rnd(21), g = new THREE.CircleGeometry(40, 72, 0, 6.2832).rotateX(-Math.PI / 2);
   const floor = new THREE.Mesh(planarUV(g, 0.28), texMat('grass', { a: 0x24401f, b: 0x55753a, d: 0x3a2c1c, dirt: 1 })); floor.receiveShadow = true; scene.add(floor);
   const at = (r0, r1) => { const a = R() * 6.2832, r = Math.sqrt(R() * (r1 * r1 - r0 * r0) + r0 * r0); return [Math.sin(a) * r, Math.cos(a) * r]; };
-  const tm = vmat();
+  const tm = vmat({ matte: true });
   for (const [k, n, o] of [[0, 54, { pine: true, seed: 2, leaf: 0x1f4030, leafTop: 0x4a7a50 }], [1, 46, { pine: true, seed: 8, leaf: 0x1a3a34, leafTop: 0x3f7058 }], [2, 16, { seed: 5, detail: 1, leaf: 0x26482a, leafTop: 0x5f8a44 }]])
     scene.add(instances(treeGeo(o), tm, n, (o) => { const [x, z] = at(k === 2 ? 7.5 : 7, 27); o.position.set(x, -0.05, z); o.rotation.y = R() * 6; const s = (k === 2 ? 1 : 1.25) + R() * 0.9; o.scale.set(s, s * (0.95 + R() * 0.4), s); }));
   scene.add(instances(rockGeo(6, 0x4a5048, 0x8a9484), tm, 26, (o) => { const [x, z] = at(2.2, 16); o.position.set(x, 0.02, z); o.rotation.set(R() * 0.4, R() * 6, 0); o.scale.setScalar(0.2 + R() * 0.7); }));
-  const tu = instances(tuftGeo(0x24401c, 0x86a858, 7, 0.24), vmat({ side: THREE.DoubleSide }), 1300, (o) => { const [x, z] = at(1.25, 11); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R() * 1.1); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
+  const tu = instances(tuftGeo(0x24401c, 0x86a858, 7, 0.24), vmat({ matte: true, side: THREE.DoubleSide }), 1300, (o) => { const [x, z] = at(1.25, 11); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R() * 1.1); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
   // ほのかに光るきのこ
   const M = new Model(); for (const [x, z, s] of [[0, 0, 1], [0.09, 0.05, 0.65], [-0.07, 0.06, 0.5]]) { M.add(lathe([[0.014, 0], [0.011, 0.06], [0.013, 0.1]], 10), { c: 0xc8d8d0, r: 0.7, p: [x, 0, z], s }); M.add(lathe([[0.0, 0.085], [0.05, 0.08], [0.056, 0.09], [0.044, 0.118], [0.02, 0.136], [0, 0.14]], 18), { c: 0x2f8f9a, top: 0x8ff0e0, r: 0.4, e: 0.5, p: [x, 0, z], s }); }
   scene.add(instances(M.build(), vmat(), 42, (o) => { const [x, z] = at(2.4, 13); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.8 + R() * 1.4); }, false));
@@ -146,16 +146,8 @@ function startGame() {
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
   for (const b of bugs) removeBug(b); bugs = [];
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('echo-hunt', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `捕まえた ${game.caught}　後ろから ${game.behinds}　逃げられた ${game.escaped}`,
-    `最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: '#5dffc8' },
-  ], rec ? CSS.j : '#5dffc8');
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'echo-hunt', game, title: 'TIME UP', color: '#5dffc8', q: game.caught / Math.max(1, game.caught + game.escaped) * 0.6 + Math.min(1, game.caught / 28) * 0.4,
+    stat: [['捕まえた', game.caught], ['後ろから', game.behinds], ['逃げられた', game.escaped], ['最大コンボ', game.maxCombo]] });
 }
 
 const pp = new V3();
@@ -176,10 +168,11 @@ function capture(b, hand) {
   game.score += pts;
   K.popText(pp.copy(pos).setY(pos.y + 0.3), '+' + pts.toLocaleString(), fever > 1 ? CSS.r : b.k.css, 1.2);
   K.burst(pos, b.k.color, 40, 3); K.ring(pos, b.k.color, null, 1.1);
-  K.sfx.pop(Math.min(game.combo + 3, 16), 0.2); K.tone(b.f, 0.18, 'triangle', 0.12, 0.05);
+  K.sfx.pop(Math.min(game.combo + 3, 16), 0.2); K.fx.glass(0.45, K.snd.at(pos));
   hand?.haptic(0.7, 60);
   if (b.behind) { game.behinds++; K.popText(pp.copy(pos).setY(pos.y - 0.25), 'BEHIND!', CSS.c, 1.1); }
-  if (b.kind === 'gold') { game.time += 5; game.bonus += 5; K.hype('GOLD!', CSS.j, '+5秒'); K.sfx.coin(4); K.confetti(pos, 60); }
+  if (b.kind === 'gold') { const s = game.bonus < 30 ? 5 : 0; game.time += s; game.bonus += s; K.hype('GOLD!', CSS.j, s ? '+5秒' : ''); // 時間の追加は合計 30 秒まで
+    K.sfx.coin(4); K.confetti(pos, 60); }
   if (game.combo % 5 === 0) { K.sfx.up(mult()); K.hype(`${game.combo} COMBO!`, pick([CSS.c, CSS.a, '#5dffc8'])); }
   if (game.feverT <= 0) {
     game.gauge = Math.min(1, game.gauge + 0.15);

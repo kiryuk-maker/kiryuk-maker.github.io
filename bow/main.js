@@ -1,7 +1,7 @@
 // SKY ARCHER：片手で弓を持ち、もう片方の手で弦を引いて放つ。引いた長さで矢の速さが決まる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
+const K = createKit({ sound: { music: 'sky', amb: ['wind', 'birds'], reverb: [1.1, 0.08], seed: 11 }, bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
   sky: { top: 0x2a62b8, hor: 0xf2cfae, ground: 0xe6cfc6, exp: 0.5, sun: [-0.55, 0.3, -0.75], sunCol: 0xffd9a0, glow: 0.5, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.46, cloudScale: 0.7, cloudLit: 0xfff4e6, cloudDark: 0xa99bb8, seed: 8.3 },
   skyOpt: { envIntensity: 0.85 },
   light: { hemi: [0xcfe2ff, 0xd8b49c, 1.0], sun: 0xffe0b4, int: 3.0, dir: [-0.5, 0.62, -0.25], box: 6, at: [0, 0, -1] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.2, -10] });
@@ -15,14 +15,14 @@ const ISLE = 4.2;
   const lawn = new THREE.Mesh(planarUV(new THREE.CircleGeometry(ISLE * 0.9, 56).rotateX(-Math.PI / 2), 0.4), texMat('grass', { a: 0x4f8a34, b: 0xa4d05c, dirt: 0.2 })); lawn.position.y = -0.005; lawn.receiveShadow = true; scene.add(lawn);
   const stage = new THREE.Mesh(planarUV(new THREE.CylinderGeometry(1.15, 1.2, 0.05, 48).toNonIndexed(), 0.42), texMat('stone', { a: 0x8d8272, b: 0xcfc2ac, n: 3 })); stage.position.y = -0.005; stage.receiveShadow = true; scene.add(stage);
   const edge = new Model(); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; edge.add(roundBox(0.46, 0.12, 0.16, 0.035, 2), { c: i % 2 ? 0xb8aa92 : 0xa39680, r: 0.85, p: [Math.sin(a) * 1.22, 0.02, Math.cos(a) * 1.22], rot: [0, a, 0], jit: 0.05 }); } scene.add(edge.mesh());
-  const R = rnd(11), tm = vmat({ side: THREE.DoubleSide, sway: 1.6 }); K.anim(tm);
+  const R = rnd(11), tm = vmat({ matte: true, side: THREE.DoubleSide, sway: 1.6 }); K.anim(tm);
   const ring = (a, r0, r1) => { const r = r0 + R() * (r1 - r0); return [Math.sin(a) * r, Math.cos(a) * r]; };
   const tufts = instances(tuftGeo(0x3f7a2c, 0xb6dc6a, 7, 0.2), tm, 900, (o, i, c) => { const [x, z] = ring(R() * 6.283, 1.4, ISLE * 0.95); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R() * 0.9); c.setHSL(0.24 + R() * 0.06, 0.2, 0.75 + R() * 0.2); }, false); tufts.receiveShadow = true; scene.add(tufts); K.lowHide.push(tufts);
   const F2 = new Model(); F2.add(new THREE.CylinderGeometry(0.004, 0.005, 0.2, 5), { c: 0x3f7a2c, p: [0, 0.1, 0] }); for (let i = 0; i < 6; i++) F2.add(new THREE.SphereGeometry(0.022, 7, 5), { c: 0xffffff, r: 0.7, e: 0.15, s: [1, 0.4, 1], p: [Math.cos(i * 1.05) * 0.028, 0.2, Math.sin(i * 1.05) * 0.028] }); F2.add(new THREE.SphereGeometry(0.016, 8, 6), { c: 0xffd23a, r: 0.7, p: [0, 0.206, 0] });
   scene.add(instances(F2.build(), vmat({ sway: 1.2 }), 70, (o, i, c) => { const [x, z] = ring(R() * 6.283, 1.5, ISLE * 0.9); o.position.set(x, 0, z); o.scale.setScalar(0.7 + R() * 0.7); c.set(pick([0xffffff, 0xffa8c8, 0xffe38a, 0xb8c8ff])); }));
-  scene.add(instances(rockGeo(4, 0x7a6f62, 0xc2b49c), vmat(), 16, (o) => { const [x, z] = ring(R() * 6.283, ISLE * 0.72, ISLE * 0.95); o.position.set(x, 0.03, z); o.rotation.y = R() * 6; o.scale.setScalar(0.15 + R() * 0.4); }));
+  scene.add(instances(rockGeo(4, 0x7a6f62, 0xc2b49c), vmat({ matte: true }), 16, (o) => { const [x, z] = ring(R() * 6.283, ISLE * 0.72, ISLE * 0.95); o.position.set(x, 0.03, z); o.rotation.y = R() * 6; o.scale.setScalar(0.15 + R() * 0.4); }));
   // 後ろ側の木（射線の外）
-  scene.add(instances(treeGeo({ seed: 3, leaf: 0x3f7f30, leafTop: 0xb4d860 }), vmat(), 3, (o, i) => { const a = [2.5, 3.5, -2.1][i]; o.position.set(Math.sin(a) * 3.3, -0.05, -Math.cos(a) * 3.3); o.scale.setScalar(0.8 + i * 0.12); o.rotation.y = i * 2; }));
+  scene.add(instances(treeGeo({ seed: 3, leaf: 0x3f7f30, leafTop: 0xb4d860 }), vmat({ matte: true }), 3, (o, i) => { const a = [2.5, 3.5, -2.1][i]; o.position.set(Math.sin(a) * 3.3, -0.05, -Math.cos(a) * 3.3); o.scale.setScalar(0.8 + i * 0.12); o.rotation.y = i * 2; }));
   // 遠くの浮島：木・家・滝つき
   for (let k = 0; k < 9; k++) {
     const M = new Model(), r = 3.5 + R() * 5; M.add(islandGeo(20 + k, r, { depth: 1.0 + R() * 0.4 }), { keep: true });
@@ -31,7 +31,7 @@ const ISLE = 4.2;
     const m = M.mesh(vmat(), false), a = -1.5 + k * 0.375 + (R() - 0.5) * 0.2, d = 46 + R() * 30; m.position.set(Math.sin(a) * d, -5 + R() * 18, -Math.cos(a) * d); m.rotation.y = Math.atan2(-m.position.x, -m.position.z); m.userData.y = m.position.y; scene.add(m); isles.push(m);
   }
   // 雲海と、ただよう雲
-  const cm = vmat({ envMapIntensity: 0.6, rim: 0x3a2c28, rimP: 2 }), cg = [cloudGeo(1, 0xfffaf2, 0xc9b6c4, 2), cloudGeo(2, 0xfffaf2, 0xc9b6c4, 2)];
+  const cm = vmat({ matte: true, envMapIntensity: 0.6, rim: 0x3a2c28, rimP: 2 }), cg = [cloudGeo(1, 0xfffaf2, 0xc9b6c4, 2), cloudGeo(2, 0xfffaf2, 0xc9b6c4, 2)];
   for (let k = 0; k < 2; k++) { const im = instances(cg[k], cm, 32, (o) => { const a = R() * 6.283, d = 12 + R() ** 0.7 * 78; o.position.set(Math.sin(a) * d, -4.2 - R() * 3 - d * 0.03, Math.cos(a) * d); o.rotation.y = R() * 6; const s = 2 + R() * 3 + d * 0.06; o.scale.set(s * 1.5, s * 0.75, s); }, false); im.frustumCulled = false; scene.add(im); seas.push(im); }
   scene.add(instances(cg[0], cm, 9, (o, i) => { const a = -1.3 + i * 0.33; o.position.set(Math.sin(a) * (62 + R() * 18), 16 + R() * 18, -Math.cos(a) * 66); o.rotation.y = -a; const s = 2.5 + R() * 2.5; o.scale.set(s * 1.6, s * 0.8, s); }, false));
   // 熱気球
@@ -189,16 +189,8 @@ function startGame(stringSide) {
 }
 function endGame() {
   game.state = 'over'; game.lockT = 1.5; draw.on = false;
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('archer', game.score); }
-  K.sfx.over();
-  const acc = game.shots ? Math.round(game.hits / game.shots * 100) : 0;
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `命中 ${game.hits}（${game.shots}本中 ${acc}%）　最長 ${game.far.toFixed(1)}m　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.c },
-  ], rec ? CSS.j : CSS.c);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'archer', game, title: 'TIME UP', color: CSS.c, q: (game.shots ? Math.min(1, game.hits / game.shots) : 0) * 0.6 + Math.min(1, game.far / 30) * 0.15 + Math.min(1, game.maxCombo / 25) * 0.25,
+    stat: [['命中', game.hits], ['射った矢', `${game.shots}本`], ['最長', `${game.far.toFixed(1)}m`], ['最大コンボ', game.maxCombo]] });
 }
 
 // ===== 射る =====
@@ -212,7 +204,7 @@ function fire(dir, power) {
     a.prev.copy(a.pos); a.tr = K.trail(14, 0.03, game.fever > 0 ? COL.r : 0xfff0c8, 0.65); a.tr.reset(a.pos); arrows.push(a);
   }
   game.shots++;
-  K.sfx.whoosh(0.06 + power * 0.08); K.tone(220 + power * 200, 0.08, 'triangle', 0.12, 0, 0.5);
+  K.fx.twang(0.5 + power * 0.7);
   K.hand(bowSide).haptic(0.5, 40);
 }
 function hitTarget(t, a, p, ringK) {
@@ -221,7 +213,7 @@ function hitTarget(t, a, p, ringK) {
   a.hits++; game.hits++; game.combo++; game.maxCombo = Math.max(game.maxCombo, game.combo);
   const fv = game.fever > 0 ? 2 : 1;
   let base = 100 + Math.round(dist) * 5, label = '';
-  if (t.kind === 'gold') { base *= 5; game.time += 5; game.bonus += 5; label = 'GOLD!'; }
+  if (t.kind === 'gold') { base *= 5; t.sec = game.bonus < 30 ? 5 : 0; game.time += t.sec; game.bonus += t.sec; label = 'GOLD!'; }
   if (t.type === 'ufo') { base = 600 + Math.round(dist) * 10; label = 'UFO!'; }
   if (t.type === 'board') { const z = ringK < 0.15 ? 4 : ringK < 0.42 ? 3 : ringK < 0.75 ? 2 : 1; base = (z === 4 ? 1500 : z * 150) + Math.round(dist) * 10; if (z === 4) label = 'BULLSEYE!'; }
   let pts = base * mult() * fv;
@@ -231,10 +223,9 @@ function hitTarget(t, a, p, ringK) {
   K.popText(tmp.copy(p).setY(p.y + 0.6), '+' + pts.toLocaleString(), t.kind === 'gold' ? CSS.j : fv > 1 ? CSS.r : '#ffffff', sc);
   K.burst(p, t.color, t.type === 'balloon' ? 30 : 40, 3.5, 0.9, 1 + dist * 0.02);
   K.ring(p, t.color, null, 0.9 + dist * 0.03);
-  K.sfx.pop(Math.min(game.combo + 2, 18), 0.2); K.noise(0.07, 0.14, 0, 2500);
-  if (t.type === 'balloon') K.tone(1800, 0.04, 'square', 0.05);
+  K.sfx.pop(Math.min(game.combo, 18), 0.15); { const at = K.snd.at(p); at && (at.refDistance = 6); if (t.type === 'balloon') K.fx.pop(1.2, at); else if (t.type === 'ufo') { K.fx.boom(1, at); K.fx.metal(0.7, at); } else K.fx.wood(1.2, at); }
   const strH = K.hands.find((h) => h.side !== bowSide); strH?.haptic(0.3, 20);
-  if (label) { K.hype(label, t.kind === 'gold' ? CSS.j : t.type === 'ufo' ? CSS.g : CSS.r, t.kind === 'gold' ? '+5秒' : `${dist.toFixed(1)}m`, 1.1, 5); K.sfx.coin(3); }
+  if (label) { K.hype(label, t.kind === 'gold' ? CSS.j : t.type === 'ufo' ? CSS.g : CSS.r, t.kind === 'gold' ? (t.sec ? '+5秒' : '得点 ×5') : `${dist.toFixed(1)}m`, 1.1, 5); K.sfx.coin(3); if (t.type === 'board') K.fx.cheer(0.5, 1.4); }
   else if (a.hits === 3) K.hype('TRIPLE!!', CSS.a, '', 1, 5);
   else if (dist > 28) K.popText(tmp.copy(p).setY(p.y + 1.2), 'LONG SHOT', CSS.c, sc * 0.8);
   if (game.combo % 4 === 0) { K.sfx.up(mult()); if (game.combo % 12 === 0) K.hype(`${game.combo} COMBO!`, pick([CSS.c, CSS.a, CSS.g]), '', 1, 5); }

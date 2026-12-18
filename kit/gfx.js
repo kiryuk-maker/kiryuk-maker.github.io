@@ -23,10 +23,32 @@ function tileNoise(seed) {
   return { n: (u, v, px, py = px) => raw(u * px, v * py, px, py), fbm, h };
 }
 // f(u, v, N) → [高さ, r, g, b, 粗さ, 金属]（色は 0〜1 の sRGB）
+// 画素の格子に沿ったノイズを層ごとにまとめて作って使い回す（1 画素ずつ計算するより約 10 倍速い）
+function gridNoise(seed, size) {
+  const { h } = tileNoise(seed), L = {}, G = { i: 0, h };
+  const layer = (px, py) => {
+    const out = new Float32Array(size * size), xi = new Int32Array(size), xf = new Float32Array(size), row = new Float32Array(px + 1);
+    for (let x = 0; x < size; x++) { const a = x / size * px, b = Math.floor(a), t = a - b; xi[x] = b; xf[x] = t * t * (3 - 2 * t); }
+    for (let y = 0, i = 0; y < size; y++) {
+      const a = y / size * py, b = Math.floor(a), b1 = (b + 1) % py; let t = a - b; t = t * t * (3 - 2 * t);
+      for (let x = 0; x < px; x++) { const p = h(x, b); row[x] = p + (h(x, b1) - p) * t; } row[px] = row[0];
+      for (let x = 0; x < size; x++, i++) { const p = row[xi[x]]; out[i] = p + (row[xi[x] + 1] - p) * xf[x]; }
+    }
+    return out;
+  };
+  const get = (px, py) => (L[px * 4096 + py] ||= layer(px, py));
+  G.n = (u, v, px, py = px) => get(px, py)[G.i];
+  G.fbm = (u, v, px, py = px, oct = 5) => {
+    const k = -(px * 4096 + py) * 8 - oct; let o = L[k];
+    if (!o) { o = L[k] = new Float32Array(size * size); let a = 0.5; for (let q = 0, x = px, y = py; q < oct; q++, x *= 2, y *= 2, a *= 0.5) { const l = get(x, y); for (let i = 0; i < o.length; i++) o[i] += l[i] * a; } }
+    return o[G.i];
+  };
+  return G;
+}
 function genTex(size, f, seed, bump) {
-  const N = tileNoise(seed), n = size * size, H = new Float32Array(n), C = new Uint8ClampedArray(n * 4), R = new Uint8ClampedArray(n * 4), M = new Uint8ClampedArray(n * 4);
+  const N = gridNoise(seed, size), n = size * size, H = new Float32Array(n), C = new Uint8ClampedArray(n * 4), R = new Uint8ClampedArray(n * 4), M = new Uint8ClampedArray(n * 4);
   for (let y = 0, i = 0; y < size; y++) for (let x = 0; x < size; x++, i++) {
-    const o = f(x / size, y / size, N), j = i * 4; H[i] = o[0];
+    N.i = i; const o = f(x / size, y / size, N), j = i * 4; H[i] = o[0];
     C[j] = o[1] * 255; C[j + 1] = o[2] * 255; C[j + 2] = o[3] * 255; C[j + 3] = 255;
     R[j] = 255; R[j + 1] = o[4] * 255; R[j + 2] = (o[5] ?? 1) * 255; R[j + 3] = 255;
   }
@@ -47,7 +69,7 @@ const KINDS = {
   grass: { bump: 5, f: (o) => {
     const A = rgb(o.a ?? 0x2f5a24), B = rgb(o.b ?? 0x6f9a3c), D = rgb(o.d ?? 0x4a3d22);
     return (u, v, N) => {
-      const big = N.fbm(u, v, 4, 4, 3) + 0.04, fine = N.n(u, v, 83) * 0.34 + N.n(u + 0.37, v + 0.11, 151) * 0.36 + N.n(u + 0.71, v + 0.23, 247) * 0.3, t = sat((fine - 0.5) * 1.5 + 0.4 + (big - 0.48) * 1.1);
+      const big = N.fbm(u, v, 4, 4, 3) + 0.04, fine = N.n(u, v, 83) * 0.34 + N.n(u, v, 151) * 0.36 + N.n(u, v, 247) * 0.3, t = sat((fine - 0.5) * 1.5 + 0.4 + (big - 0.48) * 1.1);
       const c = m3(m3(A, B, t), D, ss(0.57, 0.73, N.fbm(u, v, 6, 6, 3)) * (o.dirt ?? 0.35)), k = 0.72 + fine * 0.5;
       return [fine * 0.6 + big * 0.5, c[0] * k, c[1] * k, c[2] * k, 0.95];
     };
@@ -166,6 +188,17 @@ export class Model {
     for (let i = 0; i < cnt; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, d = I ? I.getX(i + 2) : i + 2; this.idx.push(this.n + a, this.n + (flip ? d : b), this.n + (flip ? b : d)); }
     this.n += P.count; return this;
   }
+  // 葉を n 枚、球（中心 p・半径 r）の表面に散らす。法線は球の外向きなので、ふんわり陰がつく
+  leaves(p, r, n, size, c, top, R, { narrow = 1, droop = 0, sy = 1 } = {}) {
+    _c.set(c); _c2.set(top); const N = new V3(), T = new V3(), B = new V3(), q = new V3();
+    for (let i = 0; i < n; i++) {
+      const u = R() * 2 - 1, a = R() * 6.2832, k = Math.sqrt(1 - u * u); N.set(Math.cos(a) * k, u, Math.sin(a) * k); T.set(R() - 0.5, R() - 0.5, R() - 0.5).cross(N).normalize(); B.crossVectors(N, T); const tilt = (R() - 0.5) * 1.5; B.multiplyScalar(Math.cos(tilt)).addScaledVector(N, Math.sin(tilt)); if (droop) B.y -= droop; B.normalize();
+      const rr = r * (0.88 + R() * 0.24), s = size * (0.6 + R() * 0.8), cx = p[0] + N.x * rr, cy = p[1] + N.y * rr * sy, cz = p[2] + N.z * rr, t = sat(u * 0.5 + 0.5 + (R() - 0.5) * 0.5), v0 = 0.75 + R() * 0.45;
+      for (const [x, y] of [[-0.5, -0.2], [0, -1], [0.5, -0.2], [0, 1]]) { q.copy(T).multiplyScalar(x * s * narrow).addScaledVector(B, y * s * 0.62); this.pos.push(cx + q.x, cy + q.y, cz + q.z); this.nor.push(N.x, N.y, N.z); this.col.push(mix(_c.r, _c2.r, t) * v0, mix(_c.g, _c2.g, t) * v0, mix(_c.b, _c2.b, t) * v0); this.rme.push(0.9, 0, 0); this.uv.push(0, 0); }
+      const b = this.n; T.cross(B); if (T.dot(N) > 0) this.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); else this.idx.push(b, b + 2, b + 1, b, b + 3, b + 2); this.n += 4;
+    }
+    return this;
+  }
   build() {
     const g = new THREE.BufferGeometry(), f = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
     g.setAttribute('position', f(this.pos, 3)); g.setAttribute('normal', f(this.nor, 3)); g.setAttribute('color', f(this.col, 3)); g.setAttribute('aRme', f(this.rme, 3)); g.setAttribute('uv', f(this.uv, 2));
@@ -175,8 +208,9 @@ export class Model {
 }
 // 頂点の粗さ・金属感・発光を読む標準素材。rim は輪郭に乗せる光。glow は発光の強さ。sway は草木の揺れ
 export function vmat(o = {}) {
-  const { rim = 0x000000, rimP = 3, glow = 1, sway = 0, ...rest } = o;
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...rest }), U = { uRim: { value: new THREE.Color(rim) }, uRimP: { value: rimP }, uGlow: { value: glow }, uTime: { value: 0 }, uSway: { value: sway } };
+  const { rim = 0x000000, rimP = 3, glow = 1, sway = 0, matte = false, ...rest } = o; // matte: つやのない物（草木・岩・人）用の軽い素材
+  if (matte) { delete rest.envMapIntensity; rest.color = col(rest.color ?? 0xffffff).clone().multiplyScalar(1.22); }
+  const m = matte ? new THREE.MeshLambertMaterial({ vertexColors: true, ...rest }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, ...rest }), U = { uRim: { value: new THREE.Color(rim) }, uRimP: { value: rimP }, uGlow: { value: glow }, uTime: { value: 0 }, uSway: { value: sway } };
   m.userData.u = U; // onBeforeCompile は U を直接参照する（clone した素材では共有されない点に注意）
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -191,7 +225,7 @@ vRme=aRme;
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=vRme.y;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vRme.z*uGlow+uRim*pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),uRimP);');
   };
-  m.customProgramCacheKey = () => 'vmat';
+  m.customProgramCacheKey = () => (matte ? 'vmatL' : 'vmat');
   return m;
 }
 export function instances(geo, mat, n, place, shadow = true) {
@@ -292,7 +326,7 @@ export function gloveGeo(fist, side, c1, c2, accent) {
   return M.build();
 }
 // 木・岩・草・雲（InstancedMesh 用の形）
-export function treeGeo({ seed = 1, leaf = 0x2f6a34, leafTop = 0x8cc04e, trunk = 0x5a3f2a, pine = false, detail = 2 } = {}) {
+export function treeGeo({ seed = 1, leaf = 0x2f6a34, leafTop = 0x8cc04e, trunk = 0x5a3f2a, pine = false, detail = 2, lush = detail > 0 ? 1 : 0.35 } = {}) {
   const M = new Model(), R = rnd(seed * 31);
   if (pine) {
     M.add(new THREE.CylinderGeometry(0.06, 0.13, 1.4, 8), { c: trunk, r: 0.95, p: [0, 0.7, 0], ao: 0.4 });
@@ -301,11 +335,13 @@ export function treeGeo({ seed = 1, leaf = 0x2f6a34, leafTop = 0x8cc04e, trunk =
       // 枝先をぎざぎざにして垂らす
       for (let k = 0; k < P.count; k++) { const y = P.getY(k), w = Math.max(0, 0.5 - y / 1.2), j = k % 19 % 18, o = j % 2 ? 1 : 0.74, f = 1 + (o - 1 + 0.12 * Math.sin(j * 2.3 + i)) * w; P.setXYZ(k, P.getX(k) * f, y - w * w * (j % 2 ? 0.3 : 0.06), P.getZ(k) * f); }
       smoothNormals(g); M.add(g, { c: leaf, top: leafTop, r: 0.92, p: [(R() - 0.5) * 0.06, 1.05 + i * 0.58, (R() - 0.5) * 0.06], rot: [0, R() * 6, 0], jit: 0.12 });
+      // 枝先の針葉
+      const rr = mix(1.2, 0.26, t) * 0.86, cy = 1.05 + i * 0.58 - 0.5; if (lush) for (let k = 0, n = Math.round((16 + (1 - t) * 26) * lush); k < n; k++) { const a = k / n * 6.2832 + R() * 0.3; M.leaves([Math.cos(a) * rr * (0.8 + R() * 0.25), cy + R() * 0.22, Math.sin(a) * rr * (0.8 + R() * 0.25)], 0.05, 1, 0.34 * (1.25 - t * 0.6), leaf, leafTop, R, { narrow: 0.5, droop: 0.7 }); }
     }
   } else {
     M.add(new THREE.CylinderGeometry(0.1, 0.2, 1.7, 9, 3), { c: trunk, r: 0.95, p: [0, 0.8, 0], ao: 0.35 });
     for (let i = 0; i < 3; i++) M.add(new THREE.CylinderGeometry(0.035, 0.07, 0.9, 6), { c: trunk, r: 0.95, p: [Math.cos(i * 2.1) * 0.25, 1.7, Math.sin(i * 2.1) * 0.25], rot: [Math.sin(i * 2.1) * 0.6, 0, -Math.cos(i * 2.1) * 0.6] });
-    for (let i = 0; i < 7; i++) { const a = i * 2.4, rr = i === 0 ? 0.95 : 0.5 + R() * 0.3, rad = i === 0 ? 0 : 0.65 + R() * 0.2; M.add(lumpy(new THREE.IcosahedronGeometry(rr, detail + 1), 0.28, 5 / rr, seed * 7 + i), { c: leaf, top: leafTop, r: 0.95, p: [Math.cos(a) * rad, 2.45 + (i === 0 ? 0.25 : (R() - 0.5) * 0.7), Math.sin(a) * rad], jit: 0.16 }); }
+    for (let i = 0; i < 7; i++) { const a = i * 2.4, rr = i === 0 ? 0.95 : 0.5 + R() * 0.3, rad = i === 0 ? 0 : 0.65 + R() * 0.2; const p = [Math.cos(a) * rad, 2.45 + (i === 0 ? 0.25 : (R() - 0.5) * 0.7), Math.sin(a) * rad]; M.add(lumpy(new THREE.IcosahedronGeometry(rr * 0.94, detail + 1), 0.2, 5 / rr, seed * 7 + i), { c: new THREE.Color(leaf).multiplyScalar(0.8), top: new THREE.Color(leafTop).multiplyScalar(0.85), r: 0.95, p, jit: 0.16 }); M.leaves(p, rr, Math.round(150 * rr * rr * lush * (detail > 1 ? 2 : 1)), detail > 1 ? 0.2 : 0.27, leaf, leafTop, R); }
   }
   return M.build();
 }
@@ -391,3 +427,24 @@ export function makeTrail(scene, n = 30, width = 0.04, color = 0xffffff, opacity
 // 機種に合わせた VR の設定：Quest 2 は最初から軽め。対応していれば 72Hz にして 1 コマに使える時間を増やす
 export const SLOW_HMD = /Quest 2|Quest Pro|Pico/i.test(navigator.userAgent);
 export function tuneSession(renderer, session) { try { if (session.supportedFrameRates?.includes?.(72)) session.updateTargetFrameRate(72)?.catch?.(() => {}); } catch (_) { /* 未対応 */ } try { renderer.xr.setFoveation(SLOW_HMD ? 1 : 0.5); } catch (_) { /* 未対応 */ } }
+
+// 牛（体長およそ 1.9m、頭が +Z）
+export function cowGeo(seed = 1) {
+  const M = new Model(), R = rnd(seed * 17), w = { c: 0xf4efe6, r: 0.85 }, k = { c: 0x2a2422, r: 0.85 };
+  M.add(lumpy(new THREE.SphereGeometry(0.5, 26, 20), 0.08, 4, seed), { ...w, s: [0.72, 0.78, 1.45], p: [0, 1.0, 0] }); M.add(new THREE.SphereGeometry(0.28, 18, 14), { ...w, s: [0.85, 1, 1.2], p: [0, 1.24, 0.72], rot: [-0.5, 0, 0] }); M.add(roundBox(0.3, 0.34, 0.46, 0.12, 3), { ...w, p: [0, 1.42, 1.02], rot: [0.35, 0, 0] }); M.add(roundBox(0.24, 0.19, 0.16, 0.07, 3), { c: 0xe8a8a0, r: 0.6, p: [0, 1.3, 1.27], rot: [0.35, 0, 0] });
+  for (const s of [-1, 1]) { for (const z of [-0.5, 0.48]) { M.add(new THREE.CylinderGeometry(0.09, 0.065, 0.72, 10), { ...w, p: [s * 0.22, 0.4, z] }); M.add(new THREE.CylinderGeometry(0.07, 0.08, 0.1, 10), { ...k, p: [s * 0.22, 0.05, z] }); } M.add(new THREE.SphereGeometry(0.1, 10, 8), { ...k, s: [1.5, 0.5, 0.8], p: [s * 0.25, 1.5, 0.9], rot: [0, 0, -s * 0.35] }); M.add(new THREE.ConeGeometry(0.035, 0.15, 8), { c: 0xe8dcc0, r: 0.5, p: [s * 0.11, 1.65, 0.92], rot: [0, 0, -s * 0.5] }); M.add(new THREE.SphereGeometry(0.028, 10, 8), { c: 0x0a0a0c, r: 0.1, p: [s * 0.145, 1.48, 1.1] }); M.add(new THREE.SphereGeometry(0.022, 8, 6), { c: 0x5a3030, p: [s * 0.06, 1.32, 1.35] }); }
+  for (let i = 0; i < 6; i++) { const a = R() * 6.28, z = (R() - 0.5) * 1.0; M.add(lumpy(new THREE.SphereGeometry(0.5, 16, 12), 0.08, 4, seed), { ...k, s: [0.16 + R() * 0.08, 0.2 + R() * 0.12, 0.26 + R() * 0.16], p: [Math.cos(a) * 0.3, 1.0 + Math.sin(a) * 0.3, z] }); }
+  M.add(new THREE.SphereGeometry(0.16, 12, 10), { c: 0xe8a8a0, r: 0.7, s: [1, 0.6, 1], p: [0, 0.64, -0.28] }); M.add(new THREE.CylinderGeometry(0.02, 0.015, 0.6, 6), { ...w, p: [0, 0.92, -0.76], rot: [0.18, 0, 0] }); M.add(new THREE.SphereGeometry(0.05, 8, 6), { ...k, s: [1, 1.8, 1], p: [0, 0.6, -0.82] }); return M.build();
+}
+
+// 浴衣で立っている人（色は InstancedMesh の色で変える。手に持つ物: 0 なし / 1 うちわ / 2 わたあめ）
+export function yukataGeo(hold = 0) {
+  const M = new Model(), w = { c: 0xffffff, r: 0.85 }, sk = { c: 0xe0b090, r: 0.65 };
+  M.add(lathe([[0.17, 0.06], [0.185, 0.1], [0.165, 0.5], [0.15, 0.86], [0.145, 0.95]], 14), w); M.add(lathe([[0.15, 0.82], [0.163, 0.84], [0.163, 0.98], [0.15, 1.0]], 14), { c: 0xd8463c, r: 0.7 }); M.add(roundBox(0.2, 0.15, 0.08, 0.03, 2), { c: 0xd8463c, r: 0.7, p: [0, 0.94, -0.17] });
+  M.add(lathe([[0.145, 0.96], [0.168, 1.12], [0.172, 1.24], [0.13, 1.32], [0.05, 1.36], [0, 1.36]], 14), { ...w, s: [1.08, 1, 0.82] }); M.add(new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8), { ...sk, p: [0, 1.38, 0] }); M.add(new THREE.SphereGeometry(0.115, 16, 12), { ...sk, s: [0.92, 1.1, 1], p: [0, 1.52, 0.01] });
+  M.add(new THREE.SphereGeometry(0.128, 16, 10, 0, 6.2832, 0, 1.75), { c: 0x2a201c, r: 0.6, s: [0.96, 1.08, 1.04], p: [0, 1.535, -0.015], rot: [-0.35, 0, 0] }); M.add(new THREE.SphereGeometry(0.055, 10, 8), { c: 0x2a201c, r: 0.6, p: [0, 1.66, -0.07] }); for (const s of [-1, 1]) M.add(new THREE.SphereGeometry(0.0125, 8, 6), { c: 0x14100e, r: 0.2, p: [s * 0.04, 1.53, 0.118] });
+  const up2 = hold ? 1 : 0; for (const s of [-1, 1]) { const r = up2 && s > 0; M.add(new THREE.CylinderGeometry(0.055, 0.085, 0.36, 8), { ...w, p: r ? [0.2, 1.12, 0.12] : [s * 0.215, 1.08, 0.02], rot: r ? [-1.0, 0, 0.25] : [0.05, 0, s * 0.16] }); M.add(new THREE.SphereGeometry(0.042, 8, 6), { ...sk, p: r ? [0.22, 1.2, 0.3] : [s * 0.25, 0.87, 0.03] }); M.add(roundBox(0.085, 0.045, 0.22, 0.015, 1), { c: 0x5a3a24, r: 0.8, p: [s * 0.075, 0.025, 0.03] }); M.add(new THREE.CylinderGeometry(0.045, 0.04, 0.08, 8), { ...sk, p: [s * 0.075, 0.07, 0] }); }
+  if (hold === 1) { M.add(new THREE.CylinderGeometry(0.13, 0.13, 0.008, 20), { c: 0x4ab0e0, r: 0.7, p: [0.22, 1.42, 0.31], rot: [Math.PI / 2, 0, 0] }); M.add(new THREE.CylinderGeometry(0.008, 0.008, 0.2, 5), { c: 0xd8b878, p: [0.22, 1.24, 0.31] }); }
+  if (hold === 2) { M.add(lumpy(new THREE.SphereGeometry(0.13, 12, 10), 0.2, 12, 4), { c: 0xffb8d8, r: 0.95, e: 0.1, p: [0.22, 1.46, 0.31] }); M.add(new THREE.CylinderGeometry(0.007, 0.007, 0.24, 5), { c: 0xf0e8d8, p: [0.22, 1.26, 0.31] }); }
+  return M.build();
+}

@@ -1,9 +1,10 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261218b';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218b';
+import { bakeSky } from './sky.js?v=20261218c';
+import { makeAudio } from './audio.js?v=20261218c';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218c';
 export { THREE };
-export * from './gfx.js?v=20261218b';
+export * from './gfx.js?v=20261218c';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -51,6 +52,7 @@ const PENTA = [0, 2, 4, 7, 9];
 export const note = (i) => 2 ** ((PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
 
 export function createKit(opt = {}) {
+  const mark = (n) => { if (DEBUG) (window.__marks ||= []).push([n, Math.round(performance.now())]); }; mark('kit');
   const { bg = 0x05060c, fog = [8, 30], deskCam = [0, 1.6, 0], deskLook = [0, 1.5, -3], fov = 70,
     sky = null, skyOpt = {}, light = null, exposure = 1 } = opt;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -69,8 +71,8 @@ export function createKit(opt = {}) {
   const camera = new THREE.PerspectiveCamera(fov, innerWidth / innerHeight, 0.03, 200);
   scene.add(camera);
   // 空と環境反射、太陽（影つき）と天空光
-  const skyObj = sky ? bakeSky(renderer, scene, sky, skyOpt) : null;
-  const LT = { hemi: [0xbfd0ff, 0x30343c, 0.6], sun: 0xffffff, int: 2.2, dir: sky?.sun || [0.3, 0.8, 0.4], box: 8, at: [0, 0, -3], map: 1024, shadow: true, ...light };
+  mark('gl'); const skyObj = sky ? bakeSky(renderer, scene, sky, skyOpt) : null;
+  mark('sky'); const LT = { hemi: [0xbfd0ff, 0x30343c, 0.6], sun: 0xffffff, int: 2.2, dir: sky?.sun || [0.3, 0.8, 0.4], box: 8, at: [0, 0, -3], map: 1024, shadow: true, ...light };
   const hemi = new THREE.HemisphereLight(...LT.hemi), sun = new THREE.DirectionalLight(LT.sun, LT.int);
   sun.target.position.set(...LT.at); sun.position.copy(sun.target.position).add(new V3(...LT.dir).normalize().multiplyScalar(30));
   sun.castShadow = LT.shadow;
@@ -131,7 +133,9 @@ export function createKit(opt = {}) {
   function deskHand(h) {
     const mouseSide = K.keys.has('ShiftLeft') || K.keys.has('ShiftRight') ? 'left' : 'right';
     camera.updateMatrixWorld();
-    if (h.side === mouseSide) {
+    if (h.side === mouseSide && board.mesh.visible) { // 看板が出ている間は、手で文字を隠さない
+      h.pos.set(h.side === 'left' ? -0.3 : 0.3, -0.3, -0.5); camera.localToWorld(h.pos); h.dir.set(0, 0, -1).applyQuaternion(camera.quaternion); h.rayPos.copy(h.pos); h.trigger = K.mouseDown;
+    } else if (h.side === mouseSide) {
       const r = K.mouseRay();
       h.pos.copy(r.origin).addScaledVector(r.direction, K.deskDepth);
       h.dir.copy(r.direction); h.rayPos.copy(h.pos);
@@ -156,7 +160,7 @@ export function createKit(opt = {}) {
           h.dir.set(0, 0, -1).applyQuaternion(tq); h.rayQ.copy(tq);
           const gp = h.source.gamepad;
           h.trigger = !!gp && (gp.buttons[0]?.value || 0) > 0.5;
-          h.squeeze = !!gp && (gp.buttons[1]?.value || 0) > 0.5;
+          h.squeeze = !!gp && (gp.buttons[1]?.value || 0) > 0.5; h.menu = !!gp && !!gp.buttons[5]?.pressed;
         } else { h.trigger = h.squeeze = false; }
       } else if (K.desk) {
         h.active = true;
@@ -185,7 +189,8 @@ export function createKit(opt = {}) {
   K.addGloves = ({ c1 = 0xe9edf5, c2 = 0x39425c, accent = [COL.c, COL.a] } = {}) => {
     for (const h of K.hands) {
       const mat = vmat({ envMapIntensity: 1 }), g = {};
-      for (const sd of ['left', 'right']) for (const f of [0, 1]) g[sd + f] = gloveGeo(!!f, sd, c1, c2, accent[sd === 'left' ? 0 : 1]);
+      // 反対の手の形は、左右が入れ替わってつながった時だけ作る
+      for (const sd of ['left', 'right']) for (const f of [0, 1]) { let geo = null; Object.defineProperty(g, sd + f, { get: () => (geo ||= gloveGeo(!!f, sd, c1, c2, accent[sd === 'left' ? 0 : 1])) }); if (sd === h.side) void g[sd + f]; }
       h.glove = new THREE.Mesh(g[h.side + 0], mat); h.glove.castShadow = true; h.gloveGeos = g; h.root.add(h.glove);
     }
   };
@@ -210,49 +215,13 @@ export function createKit(opt = {}) {
   K.frontOf = (dist, dy = 0, out = new V3()) => out.copy(K.head).addScaledVector(K.flatFwd, dist).setY(K.head.y + dy);
 
   // ===== 音 =====
-  let ac = null, master = null, noiseBuf = null;
-  K.audio = () => {
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      const comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = 0.9;
-      master.connect(comp).connect(ac.destination);
-    }
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  };
-  K.ac = () => ac;
-  K.tone = (f, dur = 0.12, type = 'sine', vol = 0.18, when = 0, slide = 0, dest = null) => {
-    if (!ac) return;
-    const t0 = ac.currentTime + Math.max(0, when);
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t0);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    o.connect(g).connect(dest || master); o.start(t0); o.stop(t0 + dur + 0.03);
-  };
-  K.noise = (dur = 0.04, vol = 0.06, when = 0, hp = 6000, dest = null) => {
-    if (!ac) return;
-    if (!noiseBuf) {
-      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    const t0 = ac.currentTime + Math.max(0, when);
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp;
-    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    src.connect(f).connect(g).connect(dest || master); src.start(t0); src.stop(t0 + dur + 0.03);
-  };
-  // 立体音響：HRTF で頭の向きに合わせて左右・前後・上下が聞き分けられる
-  K.panner = () => {
-    if (!ac) return null;
-    const p = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1.2, rolloffFactor: 0.9 });
-    p.connect(master); return p;
-  };
+  const A = K.snd = makeAudio(opt.sound || {}); A.keep = () => K.xr;
+  K.audio = A.open; K.ac = () => A.ac; K.tone = A.tone; K.noise = A.noise; K.panner = A.panner; K.fx = A.fx;
   K.setPannerPos = (p, v) => { if (!p) return; p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; };
   const up = new V3();
-  function updateListener() {
-    if (!ac) return;
+  function updateListener(dt) {
+    const ac = A.ac; if (!ac) return;
+    if (!K.forceDt) A.tick(dt, K.head);
     const L = ac.listener;
     up.set(0, 1, 0).applyQuaternion(K.headQ);
     if (L.positionX) {
@@ -265,21 +234,19 @@ export function createKit(opt = {}) {
     }
   }
   K.sfx = {
-    pop: (i = 0, vol = 0.16) => { K.tone(523.25 * note(i), 0.16, 'triangle', vol); K.tone(1046.5 * note(i), 0.06, 'square', vol * 0.25); },
-    coin: (n = 1) => { for (let i = 0; i < n; i++) { K.tone(1976, 0.06, 'square', 0.06, i * 0.07); K.tone(2637, 0.2, 'square', 0.06, i * 0.07 + 0.06); } },
-    bad: () => { K.tone(220, 0.35, 'sawtooth', 0.14, 0, 0.4); K.noise(0.2, 0.12, 0, 400); },
+    pop: (i = 0, vol = 0.16) => { A.fx.chime(i, vol * 6); A.tone(1046.5 * note(i), 0.05, 'square', vol * 0.14); },
+    coin: (n = 1) => { for (let i = 0; i < n; i++) { K.tone(1976, 0.06, 'square', 0.05, i * 0.07); K.tone(2637, 0.22, 'square', 0.05, i * 0.07 + 0.06); K.tone(5274, 0.2, 'sine', 0.03, i * 0.07 + 0.06); } },
+    bad: () => { K.tone(220, 0.35, 'sawtooth', 0.12, 0, 0.4); A.fx.thud(0.8); A.duck(0.5, 0.25); },
     soft: () => K.tone(180, 0.08, 'sine', 0.12, 0, 0.7),
-    whoosh: (vol = 0.08) => K.noise(0.25, vol, 0, 900),
-    up: (m) => { K.tone(392 * note(m), 0.12, 'sawtooth', 0.08); K.tone(392 * note(m + 2), 0.2, 'sawtooth', 0.08, 0.08); },
-    fever: () => { for (let i = 0; i < 10; i++) K.tone(330 * note(i), 0.14, 'sawtooth', 0.09, i * 0.05); K.noise(0.6, 0.1, 0.5, 1500); },
-    fanfare: () => { [0, 4, 7, 12].forEach((s, i) => K.tone(392 * 2 ** (s / 12), 0.6, 'triangle', 0.14, i * 0.09)); },
-    tick: () => K.tone(1200, 0.03, 'square', 0.04),
-    over: () => { [12, 7, 4, 0].forEach((s, i) => K.tone(330 * 2 ** (s / 12), 0.5, 'triangle', 0.12, i * 0.14)); },
+    whoosh: (vol = 0.08) => A.fx.swish(vol * 8),
+    up: (m) => { for (let i = 0; i < 3; i++) A.fx.chime(m + i * 2, 0.8, null, i * 0.07); K.tone(392 * note(m + 2), 0.2, 'sawtooth', 0.05, 0.08); },
+    fever: A.jingle.fever, fanfare: A.jingle.start, record: A.jingle.record,
+    tick: () => { K.tone(1200, 0.03, 'square', 0.05); K.tone(600, 0.05, 'sine', 0.08); },
+    over: A.jingle.over,
   };
 
   // ===== BGM（ゲーム時間で拍を刻み、少し先に音を予約する） =====
   const B = K.beat = { on: false, bpm: 120, level: 0, n: 0, next: 0, origin: 0, pulse: 0, fns: [] };
-  const BASS = [0, 0, 7, 5, 0, 0, 10, 7];
   K.onBeat = (fn) => B.fns.push(fn);
   function updateBeat() {
     const quarter = 60 / B.bpm;
@@ -287,12 +254,7 @@ export function createKit(opt = {}) {
     const step = quarter / 2;
     while (B.next < K.t + 0.1) {
       const when = B.next - K.t, i = B.n++, lv = B.level;
-      if (ac && !K.forceDt) {
-        if (i % 2 === 0) K.tone(110, 0.16, 'sine', 0.22, when, 0.35);
-        if (lv >= 1) K.noise(0.03, i % 2 ? 0.045 : 0.02, when);
-        if (lv >= 2) K.tone(55 * 2 ** (BASS[i % 8] / 12) * (lv >= 4 ? 2 : 1), step * 0.9, 'sawtooth', 0.045, when);
-        if (lv >= 3 && i % 2 === 1) K.tone(440 * note((i * 3) % 9), 0.08, 'square', 0.025, when);
-      }
+      if (!K.forceDt) A.beat(i, when, step, lv);
       for (const f of B.fns) f(i, B.next, step);
       B.next += step;
     }
@@ -457,6 +419,7 @@ export function createKit(opt = {}) {
   board.mesh.visible = false; board.mesh.renderOrder = 10; scene.add(board.mesh);
   K.slab = slab; board.mesh.add(slab(2.2, 1.24));
   K.showBoard = (title, lines = [], color = '#ffffff', dist = 2.4) => {
+    res = null;
     const { ctx, cv } = board;
     ctx.clearRect(0, 0, cv.width, cv.height);
     const bgG = ctx.createLinearGradient(0, 0, 0, cv.height); bgG.addColorStop(0, 'rgba(40,52,92,.75)'); bgG.addColorStop(0.35, 'rgba(14,18,36,.8)'); bgG.addColorStop(1, 'rgba(6,8,18,.85)');
@@ -476,7 +439,61 @@ export function createKit(opt = {}) {
     board.tex.needsUpdate = true; board.mesh.visible = true;
     K.frontOf(dist, -0.05, board.mesh.position); board.mesh.lookAt(K.head.x, board.mesh.position.y, K.head.z);
   };
-  K.hideBoard = () => { board.mesh.visible = false; };
+  K.hideBoard = () => { board.mesh.visible = false; res = null; };
+  // 結果画面：得点が回って増え、最後にランクの判が押される。q は出来ばえ 0〜1
+  const RANKS = [['S', 0.9, '#ffd23a'], ['A', 0.75, '#ff4fd8'], ['B', 0.55, '#34dcff'], ['C', 0.35, '#5dff8a'], ['D', -1, '#9aa3b8']];
+  let res = null;
+  K.finish = ({ key, game, q = 0, title = 'TIME UP', stat = [], color = '#ffffff' }) => {
+    const score = game.score, prev = best(key), rec = score > prev; if (rec) { game.best = score; setBest(key, score); }
+    let hist = []; try { hist = JSON.parse(localStorage.getItem('vrmini.hist.' + key) || '[]'); } catch (_) { /* 壊れた記録は捨てる */ }
+    if (!Array.isArray(hist)) hist = []; if (!hist.length && prev > 0) hist.push(prev);
+    hist.push(score); hist.sort((a, b) => b - a); hist = hist.slice(0, 5); localStorage.setItem('vrmini.hist.' + key, JSON.stringify(hist));
+    const R = RANKS.find((r) => q >= r[1]), order = 'DCBAS', old = localStorage.getItem('vrmini.rank.' + key) || ''; if (order.indexOf(R[0]) > (old ? order.indexOf(old) : -1)) localStorage.setItem('vrmini.rank.' + key, R[0]);
+    game.lockT = Math.max(game.lockT, 2); K.showBoard(title, [], color);
+    res = { t: 0, last: -1, score, rec, prev, R, title: rec ? 'NEW RECORD!' : title, stat, color: rec ? '#ffd23a' : color, hist, at: hist.indexOf(score), stamped: false, beep: 0 };
+    A.jingle.over(); drawResult();
+  };
+  function drawResult() {
+    const { ctx, cv } = board, r = res, k = clamp((r.t - 0.35) / 0.9, 0, 1), W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(40,52,92,.8)'); g.addColorStop(0.35, 'rgba(14,18,36,.85)'); g.addColorStop(1, 'rgba(6,8,18,.9)'); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(14, 14, W - 28, H - 28, 22); ctx.fill();
+    ctx.save(); ctx.shadowColor = r.color; ctx.shadowBlur = 18; ctx.lineWidth = 4; ctx.strokeStyle = r.color; ctx.stroke(); ctx.restore();
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `italic 900 70px ${FONT}`; outlined(ctx, r.title, 56, 84, r.color, 10);
+    let sz = 128; const tx = Math.round(r.score * (1 - (1 - k) ** 3)).toLocaleString(); ctx.font = `900 ${sz}px ${FONT}`; while (ctx.measureText(r.score.toLocaleString()).width > 600 && sz > 50) { sz -= 6; ctx.font = `900 ${sz}px ${FONT}`; }
+    const sg = ctx.createLinearGradient(0, 150, 0, 270); sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#ffd23a'); outlined(ctx, tx, 56, 208, sg, 10);
+    ctx.font = `700 28px ${FONT}`; ctx.fillStyle = '#b4bdd2'; if (k >= 1) ctx.fillText(r.rec ? (r.prev > 0 ? `これまでの記録 ${r.prev.toLocaleString()} を更新` : '初めての記録') : `自己ベスト ${r.prev.toLocaleString()} まで あと ${(r.prev - r.score).toLocaleString()}`, 58, 290);
+    // 成績の枠
+    const n = r.stat.length, cw = (W - 96) / Math.max(1, n); ctx.textAlign = 'center';
+    r.stat.forEach(([lab, val], i) => { const x = 48 + cw * i; ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.roundRect(x + 6, 326, cw - 12, 106, 14); ctx.fill(); ctx.font = `700 25px ${FONT}`; ctx.fillStyle = '#9fb0d8'; ctx.fillText(lab, x + cw / 2, 352); let s = 46; ctx.font = `900 ${s}px ${FONT}`; while (ctx.measureText(String(val)).width > cw - 30 && s > 20) { s -= 3; ctx.font = `900 ${s}px ${FONT}`; } ctx.fillStyle = '#ffffff'; ctx.fillText(String(val), x + cw / 2, 400); });
+    ctx.font = `700 26px ${FONT}`; ctx.textAlign = 'left'; let x = 56; ctx.fillStyle = '#7d89a8'; ctx.fillText('記録', x, 466); x += 70; r.hist.slice(0, 4).forEach((v, i) => { const t = `${i + 1}. ${v.toLocaleString()}`; ctx.fillStyle = i === r.at ? '#ffd23a' : '#b4bdd2'; ctx.fillText(t, x, 466); x += ctx.measureText(t).width + 30; });
+    ctx.textAlign = 'center'; ctx.font = `800 38px ${FONT}`; ctx.fillStyle = r.t > 1.9 && Math.sin(r.t * 5) > -0.6 ? '#ffffff' : 'rgba(255,255,255,.35)'; ctx.fillText(K.xr ? 'トリガーでもう一度　　B / Y 長押しで一覧へ' : 'クリックでもう一度　　Esc で一覧へ', W / 2, 524);
+    // ランクの判
+    const a = r.t - 1.35; ctx.save(); ctx.translate(826, 178);
+    if (a > 0) { const s = a < 0.14 ? 2.6 - a / 0.14 * 1.7 : 1 - 0.1 * Math.max(0, 1 - (a - 0.14) * 8); ctx.rotate(-0.14); ctx.scale(s, s); ctx.globalAlpha = Math.min(1, a / 0.1); ctx.shadowColor = r.R[2]; ctx.shadowBlur = 30; ctx.lineWidth = 12; ctx.strokeStyle = r.R[2]; ctx.beginPath(); ctx.arc(0, 0, 112, 0, 7); ctx.stroke(); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 96, 0, 7); ctx.stroke(); ctx.font = `italic 900 168px ${FONT}`; ctx.textAlign = 'center'; outlined(ctx, r.R[0], -6, 10, r.R[2], 12); }
+    else { ctx.setLineDash([10, 12]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.arc(0, 0, 108, 0, 7); ctx.stroke(); }
+    ctx.restore(); board.tex.needsUpdate = true;
+  }
+  // 看板が出ている間に B / Y を長押しすると、VR を終えて一覧へ戻る（PC は Esc）
+  const backP = canvasPlane(0.9, 0.2, 512, 114); backP.mesh.visible = false; backP.mesh.renderOrder = 11; scene.add(backP.mesh); let backT = 0, backDraw = -1;
+  const goList = () => { const go = () => { location.href = opt.list || '../vr-mini/'; }, s = renderer.xr.getSession?.(); if (s) { s.addEventListener('end', go); s.end().catch(go); setTimeout(go, 1200); } else go(); };
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && K.desk && board.mesh.visible) goList(); });
+  function updateBack(dt) {
+    const on = K.xr && board.mesh.visible && K.hands.some((h) => h.active && h.menu); backT = on ? backT + dt : 0; backP.mesh.visible = on; if (!on) { backDraw = -1; return; }
+    const st = Math.floor(backT * 20); if (st !== backDraw) { backDraw = st; const { ctx: x } = backP, w = clamp(backT / 0.8, 0, 1); x.clearRect(0, 0, 512, 114); x.fillStyle = 'rgba(8,11,24,.9)'; x.beginPath(); x.roundRect(4, 4, 504, 106, 24); x.fill(); x.save(); x.clip(); x.fillStyle = '#34dcff'; x.fillRect(0, 88, 512 * w, 26); x.restore(); x.font = `800 44px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffffff'; x.fillText('一覧へ戻る', 256, 48); backP.tex.needsUpdate = true; }
+    backP.mesh.position.set(0, -0.76, 0.06).applyQuaternion(board.mesh.quaternion).add(board.mesh.position); backP.mesh.quaternion.copy(board.mesh.quaternion);
+    if (backT > 0.8) { backT = -99; A.fx.chime(4); goList(); }
+  }
+  const rp = new V3();
+  function updateResult(dt) {
+    if (!res) return; const r = res; r.t += dt; if (r.t > 12 && r.stamped) return;
+    if (r.t > 0.35 && r.t < 1.25 && r.t - r.beep > 0.06) { r.beep = r.t; A.tone(500 + (r.t - 0.35) * 900, 0.03, 'square', 0.03); }
+    if (!r.stamped && r.t > 1.48) {
+      r.stamped = true; A.fx.thud(1.3); A.fx.metal(0.35); for (const h of K.hands) h.haptic(0.8, 60); const hi = r.R[0] === 'S' || r.R[0] === 'A';
+      rp.set(0.67, 0.24, 0.08).applyQuaternion(board.mesh.quaternion).add(board.mesh.position); K.ring(rp, new THREE.Color(r.R[2]).getHex(), null, 0.7, 0.5); K.burst(rp, new THREE.Color(r.R[2]).getHex(), hi ? 34 : 14, 1.8, 0.8, 0.8);
+      if (r.rec) { A.jingle.record(); K.confetti(K.frontOf(2.4, 0.5), 130); } else if (hi) { A.fx.cheer(0.8, 2); K.confetti(K.frontOf(2.4, 0.5), 60); }
+    }
+    if (r.t - r.last > (r.t < 2.2 ? 0.033 : 0.2)) { r.last = r.t; drawResult(); }
+  }
   K.board = board;
 
   // 得点板（看板とは別に、ゲームが置き場所を決める）
@@ -578,16 +595,18 @@ export function createKit(opt = {}) {
     const raw = K.forceDt ? 0 : clock.getDelta(), dt = K.forceDt || Math.min(raw, 1 / 30);
     if (!K.forceDt && !DEBUG && document.visibilityState === 'visible') watchQuality(raw);
     K.dt = dt; K.t += dt; K.xr = renderer.xr.isPresenting;
+    // 開始前の画面では、背景のカメラをゆっくり動かして奥行きを見せる
+    if (!K.xr && !K.desk && !K.forceDt) { camera.position.copy(K.deskPos); camera.position.x += Math.sin(K.t * 0.25) * 0.35; camera.position.y += Math.sin(K.t * 0.18) * 0.1; camera.lookAt(K.deskLook); K.idle = true; } else if (K.idle) { K.idle = false; if (!K.xr) K.deskCamera(); }
     updateHead(); updateHands(dt);
     update(dt, K.t); updateGloves();
     for (const u of anims) u.value = K.t;
-    updateBeat(); updateListener();
-    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt);
+    updateBeat(); updateListener(dt);
+    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt); updateResult(dt); updateBack(dt);
     // VR 中の影は 2 フレームに 1 回だけ描き直す（動かない影は最初の 1 回だけ）
     if (K.quality >= 2 && !K.staticShadow) { if (K.xr) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (fn & 1) === 0; } else renderer.shadowMap.autoUpdate = true; }
     fn++; if (!K.forceDt) renderer.render(scene, camera);
   }
-  K.start = (fn) => { update = fn; renderer.compile(scene, camera); if (DEBUG) window.__boot = performance.now(); renderer.setAnimationLoop(frame); };
+  K.start = (fn) => { update = fn; mark('scene'); renderer.compile(scene, camera); mark('compile'); if (DEBUG) window.__boot = performance.now(); renderer.setAnimationLoop(frame); };
   // デバッグ：固定 1/60 秒で早送り（描画しない）
   K.run = (sec) => { K.forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) frame(); K.forceDt = 0; clock.getDelta(); renderer.render(scene, camera); };
   return K;

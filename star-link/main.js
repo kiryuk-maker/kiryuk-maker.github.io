@@ -1,7 +1,7 @@
 // STAR LINK：見上げた夜空の星を、視線で番号順につないで星座を完成させる。流れ星は目で追って捕まえる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, treeGeo, rockGeo, tuftGeo, stretch, flareSprite, flameMesh } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, treeGeo, rockGeo, tuftGeo, stretch, flareSprite, flameMesh } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x101a34, fog: [24, 90], exposure: 1.1,
+const K = createKit({ sound: { music: 'night', amb: ['crickets', 'owl', 'wind'], reverb: [3.2, 0.34], seed: 31 }, bg: 0x101a34, fog: [24, 90], exposure: 1.1,
   sky: { top: 0x03060f, hor: 0x1a2a4c, ground: 0x04070d, exp: 0.42, stars: 0.75, milky: 0.85, neb: 0.35, nebA: 0x3a1f6a, nebB: 0x123a5a, ridge: [0.2, 0.12, 0.05], ridgeCol: [0x1c2c4a, 0x0f1a30, 0x070d18], snow: 0.6, trees: 0.02, seed: 12.4 },
   skyOpt: { envIntensity: 0.8, size: 1536 },
   light: { hemi: [0x6a86c8, 0x181a1c, 0.5], sun: 0xa8c0ff, int: 0.8, dir: [0.4, 0.8, -0.3], box: 9, at: [0, 0, 0] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.6, -3], fov: 75 });
@@ -14,10 +14,10 @@ let flame = null, fireLight = null, fireGlow = null, embersT = 0; const camp = n
   const R = rnd(27); K.stars(420, 90, 0x9fb2e8);
   const g = new THREE.CircleGeometry(60, 90).rotateX(-Math.PI / 2), up = g.attributes.position; void up;
   const ground = new THREE.Mesh(planarUV(g, 0.24), texMat('grass', { a: 0x2a3c24, b: 0x5c7440, d: 0x3a3020, dirt: 0.8 })); ground.receiveShadow = true; camp.add(ground);
-  const at = (r0, r1) => { const a = R() * 6.2832, r = Math.sqrt(R() * (r1 * r1 - r0 * r0) + r0 * r0); return [Math.sin(a) * r, Math.cos(a) * r]; }, tm = vmat();
+  const at = (r0, r1) => { const a = R() * 6.2832, r = Math.sqrt(R() * (r1 * r1 - r0 * r0) + r0 * r0); return [Math.sin(a) * r, Math.cos(a) * r]; }, tm = vmat({ matte: true });
   for (const sd of [2, 9]) camp.add(instances(treeGeo({ pine: true, seed: sd, leaf: 0x16281f, leafTop: 0x3c5e46 }), tm, 46, (o) => { const [x, z] = at(13, 42); o.position.set(x, -0.05, z); o.rotation.y = R() * 6; o.scale.setScalar(1 + R() * 0.9); }, false));
   camp.add(instances(rockGeo(4, 0x3a4048, 0x7c8794), tm, 34, (o) => { const [x, z] = at(3.4, 24); o.position.set(x, 0, z); o.rotation.set(R() * 0.5, R() * 6, 0); o.scale.setScalar(0.25 + R() ** 2 * 1.5); }));
-  const tu = instances(tuftGeo(0x2a3c20, 0x86a060, 7, 0.2), vmat({ side: THREE.DoubleSide }), 900, (o) => { const [x, z] = at(1.0, 10); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; camp.add(tu); K.lowHide.push(tu);
+  const tu = instances(tuftGeo(0x2a3c20, 0x86a060, 7, 0.2), vmat({ matte: true, side: THREE.DoubleSide }), 900, (o) => { const [x, z] = at(1.0, 10); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; camp.add(tu); K.lowHide.push(tu);
   // たき火
   const M = new Model(); for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832; M.add(lumpy(new THREE.IcosahedronGeometry(0.1, 2), 0.25, 14, i + 1), { c: 0x3a3c42, top: 0x7a7e88, r: 0.95, p: [FIRE.x + Math.cos(a) * 0.4, 0.05, FIRE.z + Math.sin(a) * 0.4], s: [1.2, 0.85, 1] }); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; M.add(new THREE.CylinderGeometry(0.035, 0.045, 0.55, 9), { c: 0x2a1a12, top: 0x7a4a28, r: 0.9, p: [FIRE.x + Math.cos(a) * 0.13, 0.17, FIRE.z + Math.sin(a) * 0.13], rot: [Math.sin(a) * -0.75, 0, Math.cos(a) * 0.75] }); } M.add(new THREE.SphereGeometry(0.16, 14, 6, 0, 6.3, 0, 1.5), { c: 0xff5a14, e: 2, p: [FIRE.x, 0.0, FIRE.z], s: [1, 0.4, 1] });
@@ -103,7 +103,7 @@ function addMeteor() {
   const head = flareSprite(0xeaf6ff, 5); head.position.copy(p).add(game.home).setY(p.y + 1.6); scene.add(head);
   const trail = K.trail(26, 0.4, 0xbfd8ff, 0.9); trail.reset(head.position);
   meteors.push({ head, trail, vel: tang, age: 0, life: 2.2, dwell: 0, alive: true });
-  K.tone(2400, 0.4, 'sine', 0.03, 0, 0.5);
+  K.snd.hiss({ dur: 0.9, vol: 0.05, f: 5200, to: 1500, q: 3, a: 0.25, dest: K.snd.at(head.position) });
 }
 function removeMeteor(m) { scene.remove(m.head); m.trail.dispose(); m.head.material.dispose(); }
 
@@ -142,7 +142,7 @@ function startGame() {
   clearAll();
   game.home.set(K.head.x, 0, K.head.z);
   game.facing = Math.atan2(K.flatFwd.x, -K.flatFwd.z);
-  Object.assign(game, { state: 'play', score: 0, shown: 0, chain: 0, maxChain: 0, time: TIME, done: 0, links: 0, meteors: 0, perfects: 0, gauge: 0, fever: 0, lastLink: -9, meteorT: 6 });
+  Object.assign(game, { state: 'play', score: 0, shown: 0, chain: 0, maxChain: 0, time: TIME, bonus: 0, done: 0, links: 0, meteors: 0, perfects: 0, gauge: 0, fever: 0, lastLink: -9, meteorT: 6 });
   buildConstellation();
   K.hideBoard(); K.sfx.fanfare(); K.hype('LOOK UP!', CSS.c, '', 1.2, 4, near(K.headFwd, 4, 0.4));
   placeHud(0, true); drawHud();
@@ -150,15 +150,8 @@ function startGame() {
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
   clearAll();
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('starlink', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `星座 ${game.done}（PERFECT ${game.perfects}）　つないだ星 ${game.links}　流れ星 ${game.meteors}　最大チェイン ${game.maxChain}`,
-    { t: 'トリガーでもう一度', color: CSS.c },
-  ], rec ? CSS.j : CSS.c);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'starlink', game, title: 'TIME UP', color: CSS.c, q: Math.min(1, game.done / 18) * 0.6 + game.perfects / Math.max(1, game.done) * 0.4,
+    stat: [['星座', game.done], ['PERFECT', game.perfects], ['つないだ星', game.links], ['流れ星', game.meteors], ['最大チェイン', game.maxChain]] });
 }
 function gaugeUp(v) {
   if (game.fever > 0) return;
@@ -178,7 +171,7 @@ function link(c) {
   game.score += pts;
   K.popText(near(s.dir, 6, 0.5), '+' + pts, fv > 1 ? CSS.r : CSS.j, 2.2);
   K.burst(near(s.dir, 8), COL.j, 12, 2.5, 0.5, 2.2);
-  K.tone(523.25 * note(c.next + 2), 0.35, 'triangle', 0.16); K.tone(1046.5 * note(c.next + 2), 0.15, 'sine', 0.05);
+  K.fx.chime(c.next + 2, 1.1);
   for (const h of K.hands) h.haptic(0.25, 20);
   if (c.next > 0) {
     const a = c.stars[c.next - 1].s.position, b = s.s.position;
@@ -198,9 +191,9 @@ function complete(c) {
   const fv = game.fever > 0 ? 2 : 1;
   const pts = (500 * n / 4 + Math.max(0, Math.round((c.par - used) * 100))) * mult() * fv;
   game.score += pts; if (perfect) game.perfects++;
-  if (perfect) game.time = Math.min(game.time + 2, TIME);
+  const sec = perfect && game.bonus < 30 ? 2 : 0; game.bonus += sec; game.time = Math.min(game.time + sec, TIME); // 時間の追加は合計 30 秒まで
   const center = new V3(); for (const s of c.stars) center.add(s.dir); center.normalize();
-  K.hype(`${c.name} 完成!`, perfect ? CSS.j : CSS.c, perfect ? `PERFECT  +${pts.toLocaleString()}  +2秒` : `+${pts.toLocaleString()}`, 1.6, 4, near(K.headFwd, 4, 0.5));
+  K.hype(`${c.name} 完成!`, perfect ? CSS.j : CSS.c, perfect ? `PERFECT  +${pts.toLocaleString()}${sec ? '  +2秒' : ''}` : `+${pts.toLocaleString()}`, 1.6, 4, near(K.headFwd, 4, 0.5));
   K.sfx.fanfare(); if (perfect) K.sfx.coin(3);
   for (const col of [COL.j, COL.c, COL.r, COL.g]) K.burst(near(center, 10), col, 22, 7, 1.4, 4);
   K.ring(near(center, 10), COL.j, null, 3, 0.7);
@@ -321,6 +314,7 @@ function update(dt) {
   if (playing) placeHud(dt);
   camp.position.set(game.home.x, 0, game.home.z);
   { const w = 0.85 + Math.sin(K.t * 11) * 0.07 + Math.sin(K.t * 7.3 + 1) * 0.08 + Math.sin(K.t * 23) * 0.04; fireLight.intensity = 9 * w; fireGlow.material.opacity = 0.3 * w; }
+  if (!game.fireSnd) { game.fireSnd = true; K.snd.cue(0.04, 0.28, () => ({ x: FIRE.x + camp.position.x, y: 0.3, z: FIRE.z + camp.position.z }), (d) => K.snd.hiss({ dur: rand(0.008, 0.03), vol: rand(0.04, 0.22), f: rand(900, 3800), q: 1.1, dest: d })); }
   embersT -= dt; if (embersT <= 0) { embersT = 0.35; K.burst(tmp.copy(FIRE).add(camp.position).setY(0.6), 0xff9a3a, 2, 0.5, 1.2, 0.5); }
   K.beat.on = playing;
   K.beat.bpm = fv ? 140 : 96;

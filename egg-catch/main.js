@@ -1,7 +1,7 @@
 // EGG CATCH：まわりにゆっくり落ちてくる卵を手で受け止める。卵と一緒に手を下げると SOFT（2倍）、勢いよく当てると割れる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob, cowGeo, waterMat } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0xcfe4ee, fog: [30, 130], exposure: 1.0,
+const K = createKit({ sound: { music: 'farm', amb: ['wind', 'birds'], reverb: [0.6, 0.06], seed: 21 }, bg: 0xcfe4ee, fog: [30, 130], exposure: 1.0,
   sky: { top: 0x2f78cc, hor: 0xcfe6f0, ground: 0x7f9a58, exp: 0.6, sun: [-0.5, 0.75, -0.35], sunCol: 0xfff2d0, glow: 0.35, glowP: 10, disc: 1, discSize: 0.03, cloud: 1, cloudCov: 0.5, cloudScale: 0.55, cloudLit: 0xffffff, cloudDark: 0xa8bcd4, ridge: [0.2, 0.12, 0.06], ridgeCol: [0xa4c2d0, 0x8cba8c, 0x7ab04e], trees: 0.015, seed: 6.1 },
   skyOpt: { envIntensity: 0.9 },
   light: { hemi: [0xe0f0ff, 0xc8c090, 1.35], sun: 0xfff0d0, int: 2.9, dir: [-0.5, 0.85, 0.3], box: 8, at: [0, 0, -1.5], map: 1536 }, deskCam: [0, 1.6, 0.35], deskLook: [0, 0.9, -1.2] });
@@ -10,7 +10,7 @@ const TIME = 60, FEVER_T = 8, CATCH_R = 0.15, SOFT_V = 2.0, CRACK_V = 4.6;
 
 // ===== 景色 =====
 const loft = new THREE.Group(); scene.add(loft); // 頭上の止まり木（開始時に立ち位置へ合わせる）
-const hens = []; let mill = null;
+const hens = [], cows = [], ducks = []; let mill = null;
 const henGeo = (body, top) => {
   const M = new Model(), B = { c: body, top, r: 0.9 };
   M.add(lumpy(new THREE.SphereGeometry(0.2, 24, 18), 0.08, 9, 3), { ...B, s: [0.82, 0.85, 1.15], p: [0, 0.18, 0] }); M.add(lathe([[0.11, 0], [0.085, 0.1], [0.07, 0.18], [0.062, 0.24], [0.035, 0.29], [0, 0.3]], 20), { ...B, p: [0, 0.24, 0.13], rot: [0.25, 0, 0] });
@@ -45,10 +45,20 @@ const henGeo = (body, top) => {
   const V = new Model(); V.add(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 14), { c: 0x6a4224, r: 0.8, rot: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, q = [0, 0, a]; V.add(new THREE.BoxGeometry(0.1, 3.6, 0.08), { c: 0x7a4e2c, r: 0.85, p: [-Math.sin(a) * 1.8, Math.cos(a) * 1.8, 0], rot: q }); V.add(new THREE.BoxGeometry(0.75, 2.7, 0.03), { c: 0xfdf6e4, r: 0.9, p: [-Math.sin(a) * 2.1 + Math.cos(a) * 0.4, Math.cos(a) * 2.1 + Math.sin(a) * 0.4, 0], rot: q }); } mill = V.mesh(); mill.position.set(0, 6.6, 1.35); tw.add(mill);
   const H = new Model(); const hay = (x, y, z, r) => { H.add(new THREE.CylinderGeometry(0.62, 0.62, 1.05, 28), { c: 0xd2aa4c, r: 0.95, p: [x, y, z], rot: [0, r, Math.PI / 2], jit: 0.16 }); for (const s of [-0.28, 0.28]) H.add(new THREE.TorusGeometry(0.625, 0.012, 5, 30), { c: 0x8a6a30, r: 0.9, p: [x + Math.cos(r) * s, y, z - Math.sin(r) * s], rot: [0, r + Math.PI / 2, 0] }); }; hay(-4.6, 0.62, -5.6, 0.3); hay(-5.9, 0.62, -5.0, 0.3); hay(-5.2, 1.68, -5.3, 0.35); hay(5.4, 0.62, -5.2, -0.5); hay(6.2, 0.62, 3.8, 1); scene.add(H.mesh());
   const at = (r0, r1) => { const a = R() * 6.2832, r = r0 + R() * (r1 - r0); return [Math.sin(a) * r, Math.cos(a) * r]; };
-  for (const sd of [2, 6]) scene.add(instances(treeGeo({ seed: sd, detail: 1, leaf: 0x3c7a30, leafTop: 0xa6d25c }), vmat(), 22, (o) => { const [x, z] = at(17, 46); if (Math.hypot(x + 11, z + 21) < 8 || Math.hypot(x - 13, z + 24) < 4) return false; o.position.set(x, -0.1, z); o.rotation.y = R() * 6; o.scale.setScalar(1.3 + R() * 1.3); }, false));
-  const tm = vmat({ side: THREE.DoubleSide, sway: 1.5 }); K.anim(tm); const tu = instances(tuftGeo(0x4a8030, 0xbfe070, 7, 0.2), tm, 1000, (o) => { const [x, z] = at(2.4, 11); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
+  { // 後ろの牧場：牛・トラクター・池とあひる
+    const cm = vmat({ matte: true }); for (const [x, z, r, s, sd] of [[5, 13, 2.2, 1, 1], [8.5, 15.5, -0.8, 1.05, 2], [1.5, 17, 1.2, 0.95, 3], [13, 9, 3.6, 1, 4]]) { const c = new THREE.Mesh(cowGeo(sd), cm); c.position.set(x, 0, z); c.rotation.y = r; c.scale.setScalar(s); scene.add(c); const b = blob(0.95, 0.4); b.position.set(x, 0.03, z); scene.add(b); cows.push(c); }
+    const wm = waterMat(K.sky.cube, { deep: 0x2a5a6a, amp: 0.07, rep: 0.6, fogRange: [60, 140], fogColor: 0xcfe4ee }); K.anim(wm); const pond = new THREE.Mesh(new THREE.CircleGeometry(4.2, 48).rotateX(-Math.PI / 2).scale(1.3, 1, 0.85), wm); pond.position.set(-13, 0.04, 11); scene.add(pond);
+    const Pn = new Model(); for (let i = 0; i < 34; i++) { const a = i / 34 * 6.2832; Pn.add(lumpy(new THREE.IcosahedronGeometry(0.28, 1), 0.3, 6, i % 5 + 1), { c: 0x7a7468, top: 0xb8b0a0, r: 0.95, s: [1 + R() * 0.8, 0.6, 1], p: [-13 + Math.cos(a) * 5.5, 0.04, 11 + Math.sin(a) * 3.6] }); }
+    for (let i = 0; i < 26; i++) { const a = R() * 6.28, x = -13 + Math.cos(a) * 5.2, z = 11 + Math.sin(a) * 3.4; Pn.add(new THREE.CylinderGeometry(0.015, 0.02, 1.2, 5), { c: 0x5a8a3a, p: [x, 0.6, z], rot: [(R() - 0.5) * 0.2, 0, (R() - 0.5) * 0.2] }); Pn.add(new THREE.CapsuleGeometry(0.04, 0.16, 4, 8), { c: 0x6a4224, r: 0.9, p: [x, 1.2, z] }); }
+    const tr = { c: 0xd8402c, r: 0.35 }, bk = { c: 0x1c1c20, r: 0.85 }, X = 9, Z = -9.8; // トラクター
+    Pn.add(roundBox(0.8, 0.6, 1.5, 0.12, 3), { ...tr, p: [X, 1.0, Z + 0.7] }); Pn.add(roundBox(1.1, 0.5, 0.9, 0.1, 2), { ...tr, p: [X, 0.95, Z - 0.5] }); Pn.add(roundBox(0.5, 0.1, 0.5, 0.04, 2), { ...bk, p: [X, 1.35, Z - 0.5] }); Pn.add(roundBox(0.5, 0.5, 0.08, 0.04, 2), { ...bk, p: [X, 1.6, Z - 0.76] }); Pn.add(new THREE.CylinderGeometry(0.04, 0.05, 0.7, 10), { c: 0x5a5a62, r: 0.4, m: 0.8, p: [X + 0.22, 1.6, Z + 0.9] }); Pn.add(new THREE.TorusGeometry(0.17, 0.022, 8, 22), { ...bk, p: [X, 1.58, Z - 0.08], rot: [-0.9, 0, 0] }); for (const s of [-1, 1]) { Pn.add(new THREE.TorusGeometry(0.5, 0.2, 12, 28), { ...bk, p: [X + s * 0.72, 0.68, Z - 0.5], rot: [0, Math.PI / 2, 0] }); Pn.add(new THREE.CylinderGeometry(0.36, 0.36, 0.2, 20), { c: 0xf6d040, r: 0.4, p: [X + s * 0.74, 0.68, Z - 0.5], rot: [0, 0, Math.PI / 2] }); Pn.add(new THREE.TorusGeometry(0.26, 0.11, 10, 22), { ...bk, p: [X + s * 0.55, 0.36, Z + 1.15], rot: [0, Math.PI / 2, 0] }); Pn.add(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 16), { c: 0xf6d040, r: 0.4, p: [X + s * 0.56, 0.36, Z + 1.15], rot: [0, 0, Math.PI / 2] }); Pn.add(new THREE.SphereGeometry(0.08, 12, 8), { c: 0xfff4d0, e: 0.8, p: [X + s * 0.24, 1.1, Z + 1.46] }); } scene.add(Pn.mesh());
+    const D = new Model(); D.add(new THREE.SphereGeometry(0.2, 18, 12), { c: 0xffffff, r: 0.8, s: [0.8, 0.65, 1.25], p: [0, 0.08, 0] }); D.add(new THREE.SphereGeometry(0.1, 14, 10), { c: 0xffffff, r: 0.8, p: [0, 0.32, 0.19] }); D.add(new THREE.CapsuleGeometry(0.055, 0.14, 4, 8), { c: 0xffffff, r: 0.8, p: [0, 0.2, 0.17] }); D.add(roundBox(0.08, 0.03, 0.12, 0.014, 1), { c: 0xf2a02c, r: 0.5, p: [0, 0.3, 0.31] }); D.add(new THREE.ConeGeometry(0.07, 0.16, 8), { c: 0xffffff, r: 0.8, p: [0, 0.16, -0.26], rot: [-1.1, 0, 0] }); for (const s of [-1, 1]) D.add(new THREE.SphereGeometry(0.014, 8, 6), { c: 0x08080a, r: 0.1, p: [s * 0.07, 0.35, 0.25] });
+    const dg = D.build(); for (let i = 0; i < 4; i++) { const d = new THREE.Mesh(dg, cm); scene.add(d); ducks.push(d); }
+  }
+  for (const sd of [2, 6]) scene.add(instances(treeGeo({ seed: sd, detail: 1, leaf: 0x3c7a30, leafTop: 0xa6d25c }), vmat({ matte: true }), 22, (o) => { const [x, z] = at(17, 46); if (Math.hypot(x + 11, z + 21) < 8 || Math.hypot(x - 13, z + 24) < 4) return false; o.position.set(x, -0.1, z); o.rotation.y = R() * 6; o.scale.setScalar(1.3 + R() * 1.3); }, false));
+  const tm = vmat({ matte: true, side: THREE.DoubleSide, sway: 1.5 }); K.anim(tm); const tu = instances(tuftGeo(0x4a8030, 0xbfe070, 7, 0.2), tm, 1000, (o) => { const [x, z] = at(2.4, 11); o.position.set(x, 0, z); o.rotation.y = R() * 6; o.scale.setScalar(0.6 + R()); }, false); tu.receiveShadow = true; scene.add(tu); K.lowHide.push(tu);
   const S = new Model(); S.add(new THREE.CylinderGeometry(0.02, 0.028, 1.5, 7), { c: 0x4a8a34, r: 0.8, p: [0, 0.75, 0] }); for (let i = 0; i < 3; i++) S.add(new THREE.SphereGeometry(0.16, 8, 6), { c: 0x4f9438, r: 0.85, s: [1, 0.15, 0.55], p: [Math.cos(i * 2.2) * 0.15, 0.5 + i * 0.28, Math.sin(i * 2.2) * 0.15], rot: [0, -i * 2.2, 0.4] }); S.add(new THREE.CylinderGeometry(0.13, 0.11, 0.05, 18), { c: 0x4a2c14, r: 0.95, p: [0, 1.52, 0.05], rot: [1.25, 0, 0] }); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832; S.add(new THREE.SphereGeometry(0.06, 7, 5), { c: 0xffc21e, r: 0.7, s: [1.5, 0.2, 0.55], p: [Math.cos(a) * 0.19, 1.52 + Math.sin(a) * 0.19 * 0.95, 0.05 - Math.sin(a) * 0.06], rot: [0, 0, a] }); }
-  const sm = vmat({ sway: 0.05 }); K.anim(sm); scene.add(instances(S.build(), sm, 70, (o) => { const a = 0.35 + R() * 0.95, r = 10 + R() * 5; o.position.set(Math.sin(a) * r, 0, -Math.cos(a) * r); o.rotation.y = -a + (R() - 0.5) * 0.5; o.scale.setScalar(0.9 + R() * 0.5); }));
+  const sm = vmat({ matte: true, sway: 0.05 }); K.anim(sm); scene.add(instances(S.build(), sm, 70, (o) => { const a = 0.35 + R() * 0.95, r = 10 + R() * 5; o.position.set(Math.sin(a) * r, 0, -Math.cos(a) * r); o.rotation.y = -a + (R() - 0.5) * 0.5; o.scale.setScalar(0.9 + R() * 0.5); }));
 }
 const pad = new THREE.Mesh(new THREE.RingGeometry(0.9, 0.94, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: COL.j, transparent: true, opacity: 0.7, depthWrite: false }));
 pad.position.y = 0.03; scene.add(pad);
@@ -94,7 +104,7 @@ function spawnEgg() {
   }
   const k = KIND[kind];
   const m = new THREE.Mesh(kind === 'bomb' ? spikeGeo : eggGeo, kind === 'bomb' ? spikeMat.clone() : new THREE.MeshStandardMaterial({ color: k.color, map: kind === 'gold' ? null : eggTex, roughness: kind === 'gold' ? 0.14 : 0.38, metalness: kind === 'gold' ? 1 : 0, emissive: k.color, emissiveIntensity: 0.1, envMapIntensity: kind === 'gold' ? 1.6 : 1 })); m.castShadow = true;
-  let hen = hens[0], hd = 9; for (const q of hens) { const d = Math.hypot(q.position.x + loft.position.x - x, q.position.z + loft.position.z - z); if (d < hd) { hd = d; hen = q; } } hen.userData.t = 0.5;
+  let hen = hens[0], hd = 9; for (const q of hens) { const d = Math.hypot(q.position.x + loft.position.x - x, q.position.z + loft.position.z - z); if (d < hd) { hd = d; hen = q; } } hen.userData.t = 0.5; if (!K.forceDt && Math.random() < 0.6) { const at = K.snd.at(tv.copy(hen.position).add(loft.position)), fq = rand(430, 560); if (at) { at.refDistance = 3; for (let i = 0; i < 3; i++) K.tone(fq * (i === 2 ? 1.4 : 1), i === 2 ? 0.2 : 0.07, 'sawtooth', 0.05, i * 0.14, i === 2 ? 0.75 : 1.1, at); } }
   const glow = glowSprite(k.glow, kind === 'gold' ? 0.6 : 0.3); glow.material.opacity = kind === 'gold' ? 0.6 : 0.25; m.add(glow);
   m.position.set(x, 5.5, z); scene.add(m);
   const col = new THREE.Mesh(colGeo, new THREE.MeshBasicMaterial({ color: k.glow, transparent: true, opacity: 0.25, depthWrite: false }));
@@ -140,15 +150,8 @@ function startGame() {
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
   for (const e of eggs) removeEgg(e); eggs = [];
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('eggcatch', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `受け止めた ${game.caught}（SOFT ${game.soft}）　割れた ${game.cracked}　落とした ${game.dropped}　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.j },
-  ], rec ? CSS.j : CSS.c);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'eggcatch', game, title: 'TIME UP', color: CSS.j, q: game.caught / Math.max(1, game.caught + game.cracked + game.dropped) * 0.6 + game.soft / Math.max(1, game.caught) * 0.4,
+    stat: [['受け止めた', game.caught], ['SOFT', game.soft], ['割れた', game.cracked], ['落とした', game.dropped], ['最大コンボ', game.maxCombo]] });
 }
 // 文字は手元ではなく 1.2m 先に出す
 const far = (p, dy = 0.25) => new V3().subVectors(p, K.head).setY(0).normalize().multiplyScalar(1.3).add(p).setY(p.y + dy);
@@ -163,7 +166,7 @@ function catchEgg(e, h) {
   const rel = Math.abs(e.vy - h.vel.y) + 0.5 * Math.hypot(h.vel.x, h.vel.z);
   if (rel > CRACK_V) {
     game.cracked++; breakCombo();
-    K.burst(e.pos, 0xffe27a, 26, 2, 0.6, 0.8); K.noise(0.12, 0.2, 0, 1500); K.tone(160, 0.12, 'square', 0.1, 0, 0.5);
+    K.burst(e.pos, 0xffe27a, 26, 2, 0.6, 0.8); K.fx.egg(1.2); K.sfx.soft();
     K.popText(far(e.pos), 'CRACK!', '#ffe27a', 1); h.haptic(0.9, 60); return;
   }
   const soft = rel < SOFT_V;
@@ -175,7 +178,7 @@ function catchEgg(e, h) {
   K.popText(far(e.pos), `${soft ? 'SOFT ' : ''}+${pts}`, e.kind === 'gold' ? CSS.j : soft ? CSS.g : fv > 1 ? CSS.r : '#ffffff', soft ? 1.1 : 0.9);
   K.burst(e.pos, KIND[e.kind].glow, soft ? 14 : 8, 1.2, 0.5, 0.5);
   K.ring(e.pos, soft ? COL.g : KIND[e.kind].glow, new V3(0, 1, 0), 0.25, 0.35);
-  K.sfx.pop(Math.min(game.combo + 2, 18), 0.18);
+  K.sfx.pop(Math.min(game.combo, 18), 0.15); K.fx.pop(0.35);
   if (soft) K.tone(1318, 0.15, 'triangle', 0.08, 0.04);
   h.haptic(soft ? 0.25 : 0.5, soft ? 30 : 40);
   if (e.kind === 'gold') { K.sfx.coin(3); K.hype('GOLDEN EGG!', CSS.j, '', 1, 3); }
@@ -240,7 +243,7 @@ function update(dt) {
       e.alive = false;
       if (playing) {
         if (e.kind === 'bomb') { game.dodged++; K.popText(far(tv.copy(e.pos).setY(0.5)), 'SAFE', CSS.g, 0.8); K.tone(880, 0.06, 'sine', 0.05); }
-        else { game.dropped++; breakCombo(); splat(e.pos); K.burst(tv.copy(e.pos).setY(0.05), 0xffe27a, 16, 1.5, 0.5, 0.7); K.tone(120, 0.15, 'sine', 0.14, 0, 0.5); }
+        else { game.dropped++; breakCombo(); splat(e.pos); K.burst(tv.copy(e.pos).setY(0.05), 0xffe27a, 16, 1.5, 0.5, 0.7); K.fx.egg(0.9, K.snd.at(e.pos)); }
       }
     }
   }
@@ -248,6 +251,7 @@ function update(dt) {
   pad.material.color.setHex(fv ? COL.r : COL.j);
 
   hens.forEach((h, i) => { const u = h.userData; u.t = Math.max(0, u.t - dt); const j = u.t > 0 ? Math.sin(u.t * 25) * 0.04 * (u.t * 2) : 0; h.position.y = u.y + Math.abs(j) + Math.abs(Math.sin(K.t * 1.4 + i * 2)) * 0.012; h.rotation.x = Math.sin(K.t * 0.9 + i * 1.3) * 0.06 + j * 2; h.rotation.z = Math.sin(K.t * 0.7 + i) * 0.05; });
+  cows.forEach((c, i) => { c.rotation.x = Math.sin(K.t * 0.5 + i * 2) * 0.012; }); ducks.forEach((d, i) => { const a = K.t * 0.12 + i * 1.5, r = 0.55 + (i % 2) * 0.25; d.position.set(-13 + Math.cos(a) * 5.0 * r, 0.04 + Math.sin(K.t * 1.6 + i) * 0.015, 11 + Math.sin(a) * 3.2 * r); d.rotation.y = Math.atan2(-Math.sin(a) * 5, Math.cos(a) * 3.2); });
   if (mill) mill.rotation.z += dt * 0.5; for (const s of splats) if (s.m.visible) { s.t -= dt; s.m.scale.setScalar(clamp(s.t * 2, 0.01, 1)); if (s.t <= 0) s.m.visible = false; }
 
   K.beat.on = playing;

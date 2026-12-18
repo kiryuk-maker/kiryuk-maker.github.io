@@ -29,10 +29,10 @@ void main(){
   if(uEnv<.5)c+=uMilky*w*(star(d,170.,.80,.28)*.5+star(d,120.,.86,.2)*.6);}
  if(uStars>0.&&uEnv<.5){float tw=star(d,75.,.965,.16)*1.1+star(d,130.,.94,.2)*.55;
   vec3 tint=mix(vec3(.75,.85,1.),vec3(1.,.88,.72),h1(floor(d*75.)));c+=uStars*tint*tw*smoothstep(-.02,.2,y);}
- if(uAurora>0.&&y>0.){float az=atan(d.x,-d.z);
-  for(int i=0;i<3;i++){float f=float(i);float base=.16+.13*f+.16*(fbm(vec3(az*(1.6+f*.5),f*5.,2.))-.5)*2.;
-   float v=(y-base);float ray=.55+.45*n3(vec3(az*38.+f*9.,y*2.,f));float s=smoothstep(0.,.03,v)*exp(-max(v,0.)*(6.5-f))*ray;
-   c+=uAurora*s*smoothstep(.35,.65,fbm(vec3(az*1.3+f*3.,f,7.)))*mix(vec3(.10,.95,.55),vec3(.45,.25,.95),clamp(v*3.6,0.,1.))*.5;}}
+ if(uAurora>0.&&y>0.){vec2 w=d.xz/max(length(d.xz),1e-3);
+  for(int i=0;i<3;i++){float f=float(i);float base=.16+.13*f+.16*(fbm(vec3(w*(1.5+f*.5),f*5.+2.))-.5)*2.;
+   float v=(y-base);float ray=.55+.45*n3(vec3(w*34.,f*9.+y*1.5));float s=smoothstep(0.,.03,v)*exp(-max(v,0.)*(6.5-f))*ray;
+   c+=uAurora*s*smoothstep(.35,.65,fbm(vec3(w*1.25,f*3.+7.)))*smoothstep(.97,.62,y)*mix(vec3(.10,.95,.55),vec3(.45,.25,.95),clamp(v*3.6,0.,1.))*.5;}}
  c+=uSunCol*uDisc*smoothstep(uDiscCos-.00025,uDiscCos+.00015,sd)*(uEnv>.5?6.:1.);
  if(uCloud>0.&&y>0.005){vec2 u=d.xz/(y+.16)*uCloudScale;vec3 q=vec3(u,uSeed);float n=fbm(q+fbm(q*1.7)*.35);
   float de=smoothstep(uCloudCov,uCloudCov+.28,n);vec2 sl=normalize(uSun.xz+1e-4)*.16;float n2=fbm(q+vec3(sl,0.)+fbm((q+vec3(sl,0.))*1.7)*.35);

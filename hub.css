@@ -28,3 +28,7 @@ h2 { margin: 34px 0 14px; font-size: 15px; letter-spacing: .12em; color: #7d869b
 .tags span { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: #1b2238; color: #9fb0d8; }
 .play { display: inline-block; padding: 12px 22px; border-radius: 12px; background: var(--c); color: #070912; font-weight: 800; font-size: 18px; }
 footer { margin-top: 40px; color: #6b7385; font-size: 14px; }
+.best { margin: 0 0 14px; color: #b4bdd2; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.best b { color: #ffffff; font-size: 19px; }
+.rank { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid currentColor; font-weight: 900; font-style: italic; }
+.rS { color: #ffd23a; } .rA { color: #ff4fd8; } .rB { color: #34dcff; } .rC { color: #5dff8a; } .rD { color: #9aa3b8; }

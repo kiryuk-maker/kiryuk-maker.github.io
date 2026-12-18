@@ -1,7 +1,7 @@
 // GATE RUSH：迫ってくる壁の穴に頭を通す。体を傾ける・しゃがむ・手を伸ばすのが操作
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x150a30, fog: [14, 46], exposure: 1.1,
+const K = createKit({ sound: { music: 'synth', amb: ['hum', 'space'], reverb: [1.6, 0.16], seed: 3 }, bg: 0x150a30, fog: [14, 46], exposure: 1.1,
   sky: { top: 0x05030f, hor: 0x1c1040, ground: 0x070412, exp: 0.6, sun: [0.75, 0.3, -0.6], sunCol: 0x9fc8ff, glow: 0.35, glowP: 18, disc: 1, discSize: 0.07, neb: 1.5, nebA: 0x5a2aa8, nebB: 0x1460a0, stars: 1.3, milky: 0.4, seed: 9.1, space: 1 },
   skyOpt: { envIntensity: 2.4, panels: [{ p: [0, 5, -4], w: 1.2, h: 9, c: 0xdfe6ff, i: 9 }, { p: [-5, 2, -4], w: 0.6, h: 4, c: 0x8a5aff, i: 8 }, { p: [5, 2, -4], w: 0.6, h: 4, c: 0x34dcff, i: 8 }] },
   light: { hemi: [0xa8a8ff, 0x3a2a60, 0.8], sun: 0xdce6ff, int: 2.0, dir: [0.35, 1, 0.25], box: 7, at: [0, 0, -4], map: 1024 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.5, -6] });
@@ -33,13 +33,21 @@ const movers = [];
     if (z < -4) { M.add(roundBox(0.7, 0.08, 1.8, 0.03, 1), { ...dk, p: [0, TOP + 0.14, z - 2.5] }); M.add(new THREE.BoxGeometry(0.34, 0.02, 1.5), { c: 0xe8f0ff, e: 2.2, p: [0, TOP + 0.095, z - 2.5] }); } // 1 つ目は得点板に重なるので置かない
   }
   for (const s of [-1, 1]) { N.add(new THREE.BoxGeometry(0.05, 0.02, L), { p: [s * (HALF - 0.02), 0.012, Z0 - L / 2] }); }
+  { // 後ろの隔壁（丸い扉）
+    const Z = Z0 + 0.1; M.add(new THREE.BoxGeometry(HALF * 2 + 0.8, TOP + 0.6, 0.3), { c: 0x4a5274, top: 0x6a7498, r: 0.4, m: 0.6, p: [0, TOP / 2 + 0.05, Z + 0.1] }); M.add(new THREE.TorusGeometry(1.12, 0.13, 12, 48), { c: 0xb4bedc, r: 0.25, m: 1, p: [0, 1.4, Z - 0.06] }); M.add(new THREE.CylinderGeometry(1.06, 1.06, 0.1, 48), { c: 0x39415e, r: 0.35, m: 0.8, p: [0, 1.4, Z - 0.08], rot: [Math.PI / 2, 0, 0] });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; M.add(roundBox(0.14, 0.92, 0.07, 0.02, 1), { c: 0x8a94b8, r: 0.3, m: 0.9, p: [Math.cos(a) * 0.5, 1.4 + Math.sin(a) * 0.5, Z - 0.15], rot: [0, 0, a + Math.PI / 2] }); M.add(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 6), { c: 0xe8c060, r: 0.2, m: 1, p: [Math.cos(a) * 1.12, 1.4 + Math.sin(a) * 1.12, Z - 0.2], rot: [Math.PI / 2, 0, 0] }); }
+    M.add(new THREE.TorusGeometry(0.24, 0.035, 10, 30), { c: 0xd8463c, r: 0.35, m: 0.4, p: [0, 1.4, Z - 0.26] }); for (const s of [-1, 1]) { M.add(roundBox(0.28, 0.5, 0.06, 0.02, 1), { c: 0x10182c, r: 0.3, p: [s * 1.42, 1.5, Z - 0.08] }); for (let i = 0; i < 4; i++) M.add(new THREE.BoxGeometry(0.18, 0.05, 0.02), { c: [0x5dff8a, 0x34dcff, 0xffd23a, 0xff5a5a][i], e: 2, p: [s * 1.42, 1.34 + i * 0.1, Z - 0.12] }); M.add(new THREE.BoxGeometry(0.5, 0.08, 0.03), { c: 0xff4a3a, e: 2.2, p: [s * 1.2, 2.66, Z - 0.07] }); }
+  }
   const mm = M.mesh(vmat(), true); mm.castShadow = false; scene.add(mm);
   const nm = new THREE.Mesh(N.build(), frameMat); scene.add(nm);
   // 外：惑星・輪・小惑星・すれ違う光
   const R = rnd(41), P = new THREE.Mesh(new THREE.SphereGeometry(16, 56, 40), texMat('dirt', { a: 0x3a4f9a, b: 0xb8c8f0, size: 512, bump: 0.5 }, [2, 1], { fog: false, emissive: 0x10183a })); P.position.set(-46, 9, -62); P.rotation.z = 0.4; scene.add(P); movers.push(P);
+  // ときどき横切る貨物船
+  const SH = new Model(), hl = { c: 0xb8c2dc, r: 0.35, m: 0.7 }; SH.add(roundBox(1.6, 1.1, 7, 0.3, 2), hl); SH.add(roundBox(2.6, 0.5, 3, 0.2, 2), { ...hl, c: 0x6a7498, p: [0, 0.1, 1.2] }); SH.add(roundBox(1.1, 0.7, 1.4, 0.25, 2), { c: 0x2a3a5a, r: 0.1, m: 0.6, p: [0, 0.65, -2.4] }); for (let i = 0; i < 3; i++) SH.add(roundBox(1.9, 1.5, 1.0, 0.1, 1), { c: [0xd8863a, 0x3a8ad8, 0x9a4ac8][i], r: 0.6, m: 0.2, p: [0, 0.1, -0.9 + i * 1.15] }); for (const s of [-1, 1]) { SH.add(new THREE.CylinderGeometry(0.42, 0.55, 1.6, 18), { c: 0x4a5270, r: 0.3, m: 0.9, p: [s * 1.05, 0, 3.6], rot: [Math.PI / 2, 0, 0] }); SH.add(new THREE.CircleGeometry(0.46, 18), { c: 0x7ad8ff, e: 4, p: [s * 1.05, 0, 4.42] }); } for (let i = 0; i < 9; i++) SH.add(new THREE.BoxGeometry(1.64, 0.1, 0.16), { c: 0xffe8b0, e: 1.8, p: [0, -0.2, -3 + i * 0.4] });
+  const ship = SH.mesh(vmat({ fog: false }), false); scene.add(ship); movers.ship = ship; for (const s of [-1, 1]) { const gs = glowSprite(0x6ad0ff, 3.4); gs.position.set(s * 1.05, 0, 4.7); ship.add(gs); }
   const at = new THREE.Mesh(new THREE.SphereGeometry(16.9, 48, 32), energyMat(0x6aa8ff, { base: 0, power: 2.6, opacity: 0.8, side: THREE.BackSide })); at.material.uniforms.uP.value = 1.2; at.material.uniforms.uO.value = 0.4; at.position.copy(P.position); scene.add(at);
   const rg = new THREE.Mesh(new THREE.RingGeometry(21, 32, 96, 1), new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false, vertexShader: 'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float r;void main(){float k=(r-21.)/11.;float a=smoothstep(0.,.08,k)*smoothstep(1.,.85,k)*(.35+.35*sin(k*58.)*sin(k*23.+1.)+.25*sin(k*131.));gl_FragColor=vec4(.75,.68,.95,clamp(a,0.,1.)*.6);\n#include <colorspace_fragment>\n}' })); rg.position.copy(P.position); rg.rotation.set(1.25, 0.35, 0); scene.add(rg);
-  const rk = instances(rockGeo(5, 0x4a4660, 0x9a92b0), vmat(), 90, (o) => { const s = R() < 0.5 ? -1 : 1; o.position.set(s * (6 + R() * 26), -6 + R() * 18, 10 - R() * 80); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.setScalar(0.3 + R() ** 3 * 3); }, false); scene.add(rk);
+  const rk = instances(rockGeo(5, 0x4a4660, 0x9a92b0), vmat({ matte: true }), 90, (o) => { const s = R() < 0.5 ? -1 : 1; o.position.set(s * (6 + R() * 26), -6 + R() * 18, 10 - R() * 80); o.rotation.set(R() * 6, R() * 6, R() * 6); o.scale.setScalar(0.3 + R() ** 3 * 3); }, false); scene.add(rk);
 }
 
 // ===== 手 =====
@@ -149,15 +157,8 @@ function startGame() {
 }
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('gate-rush', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'GAME OVER', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `くぐった壁 ${game.n}　PERFECT ${game.perfects}　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.g },
-  ], rec ? CSS.j : CSS.g);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'gate-rush', game, title: 'GAME OVER', color: CSS.g, q: Math.min(1, game.n / 45) * 0.65 + game.perfects / Math.max(1, game.n) * 0.35,
+    stat: [['くぐった壁', game.n], ['PERFECT', game.perfects], ['金の玉', game.orbs], ['最大コンボ', game.maxCombo]] });
 }
 function addScore(v, pos) {
   game.score += v;
@@ -195,7 +196,7 @@ function passWall(w) {
     w.mat.color.setHex(COL.bad); w.fmat.color.setHex(COL.bad);
     K.burst(hv.set(hx, hy, K.head.z - 0.6), COL.bad, 40, 3);
     K.ring(hv, COL.bad, null, 1.2);
-    K.sfx.bad(); for (const x of K.hands) x.haptic(1, 250);
+    K.sfx.bad(); K.fx.energy(1.6); for (const x of K.hands) x.haptic(1, 250);
     K.popText(tp.set(hx, hy + 0.2, K.head.z - 1.2), 'OUCH!', CSS.bad, 1.3);
     if (game.lives <= 0) endGame();
     drawHud(); return;
@@ -207,7 +208,7 @@ function passWall(w) {
   tp.set(h.tx, h.ty + 0.35, K.head.z - 1.4);
   addScore(pts, tp);
   K.ring(hv.set(h.tx, h.ty, K.head.z - 0.3), h.col, null, 1.6, 0.5);
-  K.sfx.whoosh(0.1); K.sfx.pop(Math.min(game.combo, 14));
+  K.sfx.whoosh(0.13); K.sfx.pop(Math.min(game.combo, 14), 0.14);
   if (perfect) {
     game.perfects++; game.gauge = Math.min(1, game.gauge + 0.06);
     K.popText(tp.set(h.tx, h.ty - 0.25, K.head.z - 1.4), 'PERFECT', CSS.g, 1.1);
@@ -314,6 +315,7 @@ function update(dt) {
   walls = walls.filter((w) => { if (w.g.position.z > K.head.z + 2.5) { removeWall(w); return false; } return true; });
 
   wallT.value = K.t; movers[0].rotation.y += dt * 0.01;
+  { const s = (K.t * 0.045) % 1, a = -1.1; movers.ship.position.set(30 - s * 62, 8 - s * 5, -70 + s * 88); movers.ship.rotation.set(0.06, Math.atan2(62, -88), a * 0.1); }
   // 拍に合わせて部屋の線が光る。FEVER 中は虹色
   frameHot.setHSL((K.t * 0.4) % 1, 0.9, 0.6);
   frameMat.color.copy(frameBase).lerp(fever ? frameHot : frameHot.setHex(0x9b6bff), K.beat.pulse * (fever ? 1 : 0.5));

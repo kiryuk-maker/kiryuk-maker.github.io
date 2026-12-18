@@ -1,7 +1,7 @@
 // POSE MIRROR：正面の鏡にお手本のポーズが出る。拍に合わせて、頭と両手を同じ形に合わせる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x140c26, fog: [12, 40], exposure: 1.1,
+const K = createKit({ sound: { music: 'disco', amb: ['crowd'], reverb: [1.2, 0.12], seed: 23 }, bg: 0x140c26, fog: [12, 40], exposure: 1.1,
   sky: { top: 0x0a0618, hor: 0x2a1848, ground: 0x0a0614, exp: 0.5, neb: 0.4, stars: 0.4, seed: 1.9 },
   skyOpt: { envIntensity: 1, panels: [{ p: [0, 7, 0], w: 6, h: 6, c: 0xffe8d0, i: 4 }, { p: [-7, 3, -2], w: 1.4, h: 5, c: 0x34dcff, i: 7 }, { p: [7, 3, -2], w: 1.4, h: 5, c: 0xff4fd8, i: 7 }, { p: [0, 3, 7], w: 8, h: 2, c: 0xffd0a0, i: 4 }] },
   light: { hemi: [0xd8c8ff, 0x5a3a30, 0.85], sun: 0xfff0e0, int: 2.3, dir: [0.3, 1, 0.55], box: 4.5, at: [0, 0, -1.4] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -3] });
@@ -22,6 +22,21 @@ const set = new THREE.Group(); scene.add(set); const bulbs = [], beams = [];
   set.add(M.mesh(vmat({ side: THREE.DoubleSide }), false));
   const T = new Model(), st = { c: 0x5a6280, r: 0.35, m: 0.9 }; for (const y of [5.5, 5.85]) T.add(new THREE.CylinderGeometry(0.035, 0.035, 11, 8), { ...st, p: [0, y, -1.2], rot: [0, 0, Math.PI / 2] }); for (let i = 0; i < 24; i++) T.add(new THREE.CylinderGeometry(0.013, 0.013, 0.55, 5), { ...st, p: [-5.3 + i * 0.46, 5.67, -1.2], rot: [0, 0, i % 2 ? 0.85 : -0.85] });
   for (let i = 0; i < 6; i++) { const x = -4 + i * 1.6; T.add(lathe([[0, 0.2], [0.1, 0.2], [0.13, 0.1], [0.14, -0.16], [0.16, -0.2], [0.13, -0.2]], 18), { c: 0x22263a, r: 0.4, m: 0.6, p: [x, 5.25, -1.2] }); T.add(new THREE.CircleGeometry(0.125, 18), { c: 0xffffff, e: 5, p: [x, 5.07, -1.2], rot: [Math.PI / 2, 0, 0] }); const c = [COL.c, COL.r, 0xffe8c0, 0xffe8c0, COL.v, COL.a][i], b = beamMesh(c, 5.6, 0.12, 0.85, 0.2); b.position.set(x, 5.05, -1.2); set.add(b); beams.push(b); } set.add(T.mesh(vmat({ side: THREE.DoubleSide }), false));
+}
+const audience = [];
+{ // 客席：段々の椅子・観客・二階席・出口の明かり（振り向くと見える）
+  const R0 = rnd(51), S = new Model(), wall = { c: 0x3a1428, top: 0x5a2038, r: 0.85 }, gd = { c: 0xe0b050, r: 0.25, m: 1 };
+  S.add(new THREE.BoxGeometry(17, 0.9, 0.2), { c: 0x6a3a20, top: 0x8a5030, r: 0.6, p: [0, -0.46, 6.0] }); for (let i = 0; i < 17; i++) S.add(new THREE.SphereGeometry(0.07, 10, 8, 0, 6.3, 0, 1.6), { c: 0xffe2a8, e: 2.4, p: [-7.2 + i * 0.9, 0.0, 5.85] });
+  for (let i = 0; i < 9; i++) S.add(new THREE.BoxGeometry(17, 0.4, 1.2), { c: 0x24101c, r: 0.95, p: [0, -1.05 + i * 0.34, 7.6 + i * 1.2] });
+  for (const s of [-1, 1]) { S.add(new THREE.BoxGeometry(0.4, 9, 15), { ...wall, p: [s * 8.6, 3, 12] }); for (let i = 0; i < 4; i++) { const z = 7.5 + i * 3; S.add(roundBox(0.2, 4.6, 0.5, 0.06, 1), { ...gd, p: [s * 8.36, 2.6, z] }); S.add(lathe([[0, 0], [0.1, 0.02], [0.17, 0.14], [0.14, 0.2], [0, 0.22]], 16), { c: 0xffd9a0, e: 1.8, p: [s * 8.15, 2.9, z + 1.5] }); } }
+  S.add(new THREE.BoxGeometry(17.4, 9, 0.4), { ...wall, p: [0, 3.5, 19] }); S.add(roundBox(17, 0.9, 0.35, 0.1, 2), { c: 0x7a1c30, top: 0xb03048, r: 0.7, p: [0, 4.0, 14.2] }); S.add(roundBox(17, 0.12, 0.45, 0.05, 1), { ...gd, p: [0, 4.5, 14.2] }); S.add(new THREE.BoxGeometry(17, 0.25, 5), { c: 0x24101c, r: 0.9, p: [0, 3.5, 16.6] }); for (let i = 0; i < 12; i++) S.add(new THREE.SphereGeometry(0.16, 12, 10), { ...gd, s: [1.6, 1, 0.5], p: [-7.2 + i * 1.31, 4.0, 14.0] });
+  for (const x of [-5, 5]) { S.add(new THREE.BoxGeometry(1.5, 2.3, 0.1), { c: 0x1a0a12, p: [x, 2.7, 18.75] }); S.add(new THREE.BoxGeometry(0.9, 0.28, 0.1), { c: 0x40ff9a, e: 1.6, p: [x, 4.1, 18.74] }); }
+  for (let i = 0; i < 5; i++) { S.add(new THREE.TorusGeometry(0.5 + i * 0.28, 0.03, 8, 40), { ...gd, rot: [Math.PI / 2, 0, 0], p: [0, 7.2 - i * 0.3, 11] }); for (let k = 0; k < 8 + i * 3; k++) { const a = k / (8 + i * 3) * 6.2832, r = 0.5 + i * 0.28; S.add(new THREE.SphereGeometry(0.05, 8, 6), { c: 0xffe8c0, e: 2.4, p: [Math.cos(a) * r, 7.26 - i * 0.3, 11 + Math.sin(a) * r] }); } } S.add(new THREE.CylinderGeometry(0.02, 0.02, 2, 6), { ...gd, p: [0, 8.2, 11] });
+  set.add(S.mesh(vmat({ side: THREE.DoubleSide }), false)); const cg = glowSprite(0xffd090, 5); cg.position.set(0, 6.6, 11); cg.material.opacity = 0.3; set.add(cg);
+  const seat = new Model(); seat.add(roundBox(0.56, 0.12, 0.5, 0.05, 2), { c: 0xa01c34, r: 0.85, p: [0, 0.42, 0] }); seat.add(roundBox(0.56, 0.66, 0.12, 0.05, 2), { c: 0x8a1830, top: 0xc02c48, r: 0.85, p: [0, 0.76, 0.26], rot: [0.12, 0, 0] }); for (const s of [-1, 1]) seat.add(roundBox(0.06, 0.28, 0.46, 0.02, 1), { c: 0x3a2018, r: 0.6, p: [s * 0.31, 0.46, 0] });
+  const pos = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 22; c++) { const x = -7.1 + c * 0.64 + (c > 10 ? 0.7 : 0); if (x < 7.6) pos.push([x, -0.85 + r * 0.34, 7.6 + r * 1.2]); }
+  set.add(instances(seat.build(), vmat(), pos.length, (o, i) => { o.position.set(...pos[i]); }, false));
+  for (let g2 = 0; g2 < 3; g2++) { const im = instances(personGeo([COL.c, COL.r, 0][g2]), vmat({ matte: true }), 58, (o, i, c) => { const p = pos[Math.floor(R0() * pos.length)]; o.position.set(p[0], p[1] + 0.12, p[2]); o.rotation.y = Math.PI + (R0() - 0.5) * 0.4; c.setHSL(R0(), 0.4, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; set.add(im); audience.push(im); }
 }
 const frame = (() => { // 鏡の枠：金の額と電球
   const M = new Model(), gd = { c: 0xe0b050, r: 0.25, m: 1 }, w = 1.42, h = 1.27;
@@ -150,15 +165,8 @@ function startGame() {
 }
 function endGame() {
   game.state = 'over'; game.lockT = 1.5; game.cur = null;
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('pose', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `ポーズ ${game.poses}（PERFECT ${game.perfects}・MISS ${game.misses}）　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.c },
-  ], rec ? CSS.j : CSS.c);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'pose', game, title: 'TIME UP', color: CSS.c, q: game.poses / Math.max(1, game.poses + game.misses) * 0.55 + game.perfects / Math.max(1, game.poses) * 0.45,
+    stat: [['ポーズ', game.poses], ['PERFECT', game.perfects], ['MISS', game.misses], ['最大コンボ', game.maxCombo]] });
 }
 // 判定の瞬間を BGM の拍（4分音符）にそろえる
 let lastQ = 0;
@@ -199,7 +207,7 @@ function judge() {
   K.burst(toWorld(0, H - 0.2, IMG - 0.3), perfect ? COL.j : COL.c, perfect ? 50 : 24, 3.5, 0.9, 1.3);
   K.ring(toWorld(0, H - 0.35, IMG - 0.2), perfect ? COL.j : COL.c, F, 1.6, 0.5);
   K.sfx.pop(Math.min(game.combo + 3, 18), 0.2);
-  if (perfect) { K.tone(1568, 0.2, 'triangle', 0.12, 0.05); K.tone(2093, 0.3, 'triangle', 0.1, 0.12); }
+  if (perfect) { K.fx.chime(9, 0.8, null, 0.06); K.fx.cheer(0.45, 1.1); }
   for (const h of K.hands) h.haptic(perfect ? 0.8 : 0.4, perfect ? 70 : 35);
   if (game.combo % 4 === 0) { K.sfx.up(mult()); if (game.combo % 8 === 0) K.hype(`${game.combo} COMBO!`, pick([CSS.c, CSS.a, CSS.g]), '', 1, 3.2); }
   if (game.fever <= 0) {
@@ -285,6 +293,7 @@ function update(dt) {
     for (const m of handMarks) { m.lookAt(K.head); m.material.opacity = 0.25 + k * 0.4; }
   }
 
+  audience.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * K.beat.bpm / 60 * Math.PI * 0.5 + i)) * (playing ? fv ? 0.24 : 0.1 : 0.02); });
   bulbs[0].userData.u.uGlow.value = 0.55 + K.beat.pulse * 0.7; beams.forEach((b, i) => { b.rotation.set(Math.sin(K.t * 0.8 + i) * 0.22, 0, Math.sin(K.t * 0.6 + i * 1.9) * 0.3); b.material.uniforms.uO.value = 0.1 + K.beat.pulse * 0.12 + (fv ? 0.1 : 0); });
 
   K.beat.on = playing;

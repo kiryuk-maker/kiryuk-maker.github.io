@@ -1,7 +1,8 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261218b';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218b';
-import { glowSprite } from '../kit/vrkit.js?v=20261218b';
+import { bakeSky } from '../kit/sky.js?v=20261218c';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218c';
+import { makeAudio } from '../kit/audio.js?v=20261218c';
+import { glowSprite } from '../kit/vrkit.js?v=20261218c';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
@@ -74,7 +75,17 @@ function buildRoom() {
   for (let z = FRONT_Z; z <= BACK_Z; z += 2) { for (const s of [-1, 1]) { S.add(roundBox(0.1, ROOM_H + 0.2, 0.12, 0.025, 1), { ...st, p: [s * (HALF_W + 0.07), ROOM_H / 2, z] }); S.add(roundBox(0.34, 0.1, 0.1, 0.02, 1), { ...st, p: [s * (HALF_W - 0.05), ROOM_H + 0.05, z], rot: [0, 0, -s * 0.7] }); } S.add(roundBox(ROOM_W + 0.24, 0.12, 0.12, 0.025, 1), { ...st, p: [0, ROOM_H + 0.08, z] }); }
   for (const s of [-1, 1]) { S.add(new THREE.BoxGeometry(0.16, 0.12, len), { ...dk, c: 0x2a3150, p: [s * (HALF_W + 0.08), -0.02, midZ] }); S.add(new THREE.BoxGeometry(0.12, 0.12, len), { ...st, p: [s * (HALF_W + 0.07), ROOM_H + 0.07, midZ] }); }
   // 外のビル群（足場になる塔の屋上）
-  const R = rnd(5); S.add(roundBox(9, 0.5, 14, 0.12, 2), { c: 0x1c2138, r: 0.7, p: [0, -0.42, midZ] }); S.add(roundBox(9.3, 0.16, 14.3, 0.05, 1), { c: 0x34dcff, e: 0.9, p: [0, -0.3, midZ] }); for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1, h = 0.4 + R() * 0.9; S.add(roundBox(0.7 + R() * 0.6, h, 0.7 + R(), 0.05, 1), { c: 0x2e3656, r: 0.6, m: 0.4, p: [s * (2.6 + R() * 1.3), h / 2 - 0.2, FRONT_Z + 0.5 + R() * 8] }); }
+  const R = rnd(5); S.add(roundBox(9.2, 0.5, 14, 0.12, 2), { c: 0x1c2138, r: 0.7, p: [0, -0.42, midZ] }); S.add(roundBox(9.3, 0.16, 14.3, 0.05, 1), { c: 0x34dcff, e: 0.9, p: [0, -0.3, midZ] }); const mt = { c: 0x7a86aa, r: 0.4, m: 0.7 }, du = { c: 0x39425f, top: 0x525d82, r: 0.7, m: 0.2 };
+  const ac1 = (x, z, r) => { S.add(roundBox(1.1, 0.9, 1.1, 0.05, 2), { ...du, c: 0x8a94ae, top: 0xb0b8ce, p: [x, 0.28, z], rot: [0, r, 0] }); S.add(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 24), { c: 0x1a1e2e, r: 0.6, p: [x, 0.76, z] }); for (let k = 0; k < 4; k++) S.add(new THREE.TorusGeometry(0.1 + k * 0.1, 0.012, 5, 24), { ...mt, p: [x, 0.8, z], rot: [Math.PI / 2, 0, 0] }); for (let k = 0; k < 5; k++) S.add(new THREE.BoxGeometry(0.9, 0.04, 1.13), { c: 0x39425f, r: 0.6, p: [x, 0.02 + k * 0.13, z], rot: [0, r, 0] }); };
+  ac1(-2.9, -4.6, 0.1); ac1(-3.0, -3.1, -0.05); ac1(3.0, -4.9, 0); ac1(2.9, 0.6, 0.2);
+  for (const [x, z] of [[-3.3, 1.2], [3.2, -2.2]]) { S.add(new THREE.CylinderGeometry(0.62, 0.62, 1.4, 24), { c: 0x8a5a3c, top: 0xb07a52, r: 0.85, p: [x, 1.35, z] }); S.add(new THREE.ConeGeometry(0.72, 0.45, 24), { c: 0x4a5270, r: 0.5, m: 0.5, p: [x, 2.27, z] }); for (let k = 0; k < 3; k++) S.add(new THREE.TorusGeometry(0.63, 0.02, 6, 28), { ...mt, p: [x, 0.85 + k * 0.5, z], rot: [Math.PI / 2, 0, 0] }); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.78; S.add(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 6), { ...mt, p: [x + Math.cos(a) * 0.45, 0.25, z + Math.sin(a) * 0.45] }); } }
+  S.add(roundBox(1.5, 1.6, 1.8, 0.06, 1), { ...du, p: [-3.3, 0.6, -0.9] }); S.add(new THREE.BoxGeometry(0.06, 1.2, 0.7), { c: 0x2a3150, r: 0.5, m: 0.4, p: [-2.54, 0.45, -0.9] }); S.add(new THREE.BoxGeometry(0.08, 0.14, 0.3), { c: 0xffd9a0, e: 2.2, p: [-2.52, 1.2, -0.9] }); // 階段室
+  for (const s of [-1, 1]) { S.add(new THREE.CylinderGeometry(0.03, 0.05, 3.6, 8), { ...mt, p: [s * 4.1, 1.6, -7.6] }); for (let k = 0; k < 3; k++) S.add(new THREE.CylinderGeometry(0.015, 0.015, 0.8 - k * 0.2, 5), { ...mt, p: [s * 4.1, 2.4 + k * 0.35, -7.6], rot: [0, 0, Math.PI / 2] }); S.add(new THREE.SphereGeometry(0.07, 10, 8), { c: 0xff3030, e: 4, p: [s * 4.1, 3.45, -7.6] });
+    for (let k = 0; k < 11; k++) S.add(new THREE.CylinderGeometry(0.022, 0.022, 1.0, 6), { ...mt, p: [s * 4.45, 0.3, -8.8 + k * 1.36] }); for (const y of [0.4, 0.8]) S.add(new THREE.CylinderGeometry(0.022, 0.022, 13.7, 6), { ...mt, p: [s * 4.45, y, midZ], rot: [Math.PI / 2, 0, 0] }); } for (let k = 0; k < 8; k++) S.add(new THREE.CylinderGeometry(0.022, 0.022, 1.0, 6), { ...mt, p: [-4.4 + k * 1.257, 0.3, 4.85] }); for (const y of [0.4, 0.8]) S.add(new THREE.CylinderGeometry(0.022, 0.022, 8.9, 6), { ...mt, p: [0, y, 4.85], rot: [0, 0, Math.PI / 2] });
+  { // 後ろの看板
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 384; const x = cv.getContext('2d'); x.fillStyle = '#0a0c1c'; x.fillRect(0, 0, 1024, 384); const gr = x.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, '#34dcff'); gr.addColorStop(0.5, '#ff4fd8'); gr.addColorStop(1, '#ffa43a'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = '#ff4fd8'; x.shadowBlur = 44; x.fillStyle = gr; x.font = 'italic 900 190px system-ui'; x.fillText('PRISM', 512, 125); x.font = 'italic 900 150px system-ui'; x.fillText('RALLY', 512, 280); x.shadowBlur = 0; x.fillStyle = 'rgba(0,0,0,.3)'; for (let i = 0; i < 384; i += 5) x.fillRect(0, i, 1024, 2);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.4), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, fog: false })); m.position.set(0, 3.2, 8.6); m.rotation.y = Math.PI; scene.add(m); S.add(roundBox(6.8, 2.8, 0.25, 0.08, 1), { ...du, p: [0, 3.2, 8.78] }); for (const s of [-1, 1]) S.add(new THREE.CylinderGeometry(0.09, 0.09, 6, 10), { ...mt, p: [s * 2.4, -0.6, 8.8] }); S.add(roundBox(9, 4, 4, 0.2, 1), { c: 0x1c2138, r: 0.7, p: [0, -3.2, 9.5] }); }
+
   const sm = S.mesh(); sm.castShadow = false; scene.add(sm);
   const win = document.createElement('canvas'); win.width = win.height = 256; const wx = win.getContext('2d'); wx.fillStyle = '#000'; wx.fillRect(0, 0, 256, 256); for (let a = 0; a < 16; a++) for (let b = 0; b < 32; b++) if (R() < 0.42) { wx.fillStyle = R() < 0.65 ? `rgba(255,${190 + R() * 40},${110 + R() * 60},${0.3 + R() * 0.7})` : `rgba(150,210,255,${0.3 + R() * 0.7})`; wx.fillRect(a * 16 + 4, b * 8 + 2, 8, 4); }
   const wt = new THREE.CanvasTexture(win); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(1, 2);
@@ -344,70 +355,40 @@ function updatePops(dt) {
 }
 
 // ===== 音 =====
-let ac = null;
-function audio() {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === 'suspended') ac.resume();
-  return ac;
-}
-function tone(f, dur = 0.12, type = 'sine', vol = 0.18, when = 0, slide = 0) {
-  if (!ac) return;
-  const t0 = ac.currentTime + when;
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t0);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + dur);
-  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
-}
-let noiseBuf = null;
-function noise(dur = 0.04, vol = 0.06, when = 0, hp = 6000) {
-  if (!ac) return;
-  if (!noiseBuf) {
-    noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
-    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const t0 = ac.currentTime + when;
-  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  src.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp;
-  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  src.connect(f).connect(g).connect(ac.destination); src.start(t0); src.stop(t0 + dur + 0.02);
-}
+const snd = makeAudio({ music: 'synth', amb: ['city', 'wind'], reverb: [1.5, 0.16], seed: 41 }); snd.keep = () => renderer.xr.isPresenting;
+const audio = snd.open, tone = snd.tone, noise = snd.noise, fx = snd.fx;
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
 const note = (i) => 2 ** ((PENTA[i % PENTA.length] + 12 * Math.floor(i / PENTA.length)) / 12);
 const sfx = {
   // ラリーが続くほど打球音の音程が上がっていく
-  paddle: (s, rally) => { const f = 262 * note(Math.min(rally, 20)); tone(f, 0.09, 'triangle', 0.26); tone(f * 2, 0.05, 'square', 0.04); noise(0.03, 0.08 + s * 0.006, 0, 2500); },
+  paddle: (s, rally) => { const f = 262 * note(Math.min(rally, 20)); tone(f, 0.14, 'triangle', 0.2); tone(f * 2, 0.08, 'sine', 0.08); fx.punch(0.25 + s * 0.035); fx.energy(0.15 + s * 0.03); },
   coin: (n = 1) => { for (let i = 0; i < n; i++) { tone(1976, 0.06, 'square', 0.07, i * 0.07); tone(2637, 0.22, 'square', 0.07, i * 0.07 + 0.06); } },
   multUp: (m) => { tone(523 * note(m), 0.12, 'sawtooth', 0.09); tone(523 * note(m + 2), 0.2, 'sawtooth', 0.09, 0.08); },
-  fever: () => { for (let i = 0; i < 10; i++) tone(330 * note(i), 0.14, 'sawtooth', 0.1, i * 0.05); noise(0.6, 0.12, 0.5, 1500); },
-  jackpot: () => { for (let i = 0; i < 14; i++) tone(784 * note(i % 7), 0.1, 'square', 0.08, i * 0.06); sfx.coin(6); },
-  wall: () => tone(140, 0.08, 'sine', 0.2, 0, 0.6),
-  side: () => tone(260, 0.05, 'sine', 0.08),
+  fever: () => snd.jingle.fever(),
+  jackpot: () => { for (let i = 0; i < 14; i++) tone(784 * note(i % 7), 0.1, 'square', 0.08, i * 0.06); sfx.coin(6); fx.boom(0.8); },
+  wall: () => fx.thud(0.45),
+  side: () => { tone(520, 0.06, 'sine', 0.07); tone(1570, 0.1, 'sine', 0.03); },
   flip: () => tone(660, 0.07, 'square', 0.06, 0, 1.5),
-  pop: (n) => { for (let i = 0; i < Math.min(n, 12); i++) tone(523.25 * 2 ** (PENTA[i] / 12), 0.18, 'triangle', 0.16, i * 0.045); },
+  pop: (n) => { for (let i = 0; i < Math.min(n, 12); i++) tone(523.25 * 2 ** (PENTA[i] / 12), 0.18, 'triangle', 0.12, i * 0.045); fx.glass(Math.min(1.2, 0.4 + n * 0.12)); if (n >= 5) fx.boom(0.5); },
   prism: () => { for (let i = 0; i < 6; i++) tone(880 * 2 ** (i * 4 / 12), 0.25, 'sine', 0.1, i * 0.03); },
-  miss: () => tone(300, 0.5, 'sawtooth', 0.12, 0, 0.3),
-  clear: () => { [0, 4, 7, 12].forEach((s, i) => tone(392 * 2 ** (s / 12), 0.6, 'triangle', 0.14, i * 0.09)); },
+  miss: () => { tone(300, 0.5, 'sawtooth', 0.1, 0, 0.3); snd.duck(0.3, 0.6); },
+  clear: () => { [0, 4, 7, 12].forEach((s, i) => tone(392 * 2 ** (s / 12), 0.6, 'triangle', 0.12, i * 0.09)); fx.cheer(0.5, 1.6); },
 };
 
 // BGM：キック・ハイハット・ベース。倍率と FEVER でテンポと音数が増える
 let nextBeat = 0, beatN = 0, beatPulse = 0;
-const BASS = [0, 0, 7, 5, 0, 0, 10, 7];
 function updateMusic(dt) {
   beatPulse = Math.max(0, beatPulse - dt * 4);
-  const playing = ac && (game.state === 'live' || game.state === 'serve' || game.state === 'clear');
+  const ac = snd.ac, playing = ac && !forceDt && (game.state === 'live' || game.state === 'serve' || game.state === 'clear');
   if (!playing) { nextBeat = 0; return; }
   const fever = game.feverT > 0, m = mult();
   const bpm = fever ? 156 : 112 + m * 3;
   const step = 60 / bpm / 2;                       // 8分音符
   if (nextBeat < ac.currentTime) nextBeat = ac.currentTime + 0.05;
   while (nextBeat < ac.currentTime + 0.12) {
-    const when = nextBeat - ac.currentTime, i = beatN++ % 8;
-    if (i % 2 === 0) { tone(110, 0.16, 'sine', 0.22, when, 0.35); setTimeout(() => { beatPulse = 1; }, when * 1000); }
-    if (m >= 2 || fever) noise(0.03, i % 2 ? 0.05 : 0.025, when);
-    if (m >= 3 || fever) tone(55 * 2 ** (BASS[i] / 12) * (fever ? 2 : 1), step * 0.9, 'sawtooth', 0.05, when);
-    if ((m >= 6 || fever) && i % 2 === 1) tone(440 * note((beatN * 3) % 9), 0.08, 'square', 0.03, when);
+    const when = nextBeat - ac.currentTime, i = beatN++;
+    snd.beat(i, when, step, fever ? 4 : m >= 6 ? 3 : m >= 3 ? 2 : m >= 2 ? 1 : 0);
+    if (i % 2 === 0) { setTimeout(() => { beatPulse = 1; }, when * 1000); }
     nextBeat += step;
   }
 }
@@ -872,5 +853,5 @@ vrBtn.addEventListener('click', async () => {
   } catch (e) { alert('VR を開始できませんでした: ' + e.message); }
 });
 
-if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, startGame, buildWave, remaining };
+if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, camera, startGame, buildWave, remaining };
 if (BOT) { deskMode = true; overlay.classList.add('hidden'); }

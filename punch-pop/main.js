@@ -1,7 +1,7 @@
 // PUNCH POP：拍に合わせて飛んでくる玉を、色の合う手で殴って割る。こぶしの速さが判定に入る
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, tex, roundBox, lathe, planarUV, instances, rnd, lumpy, beamMesh, personGeo, blob } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, tex, roundBox, lathe, planarUV, instances, rnd, lumpy, beamMesh, personGeo, blob } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x1a0c34, fog: [14, 46], exposure: 1.1,
+const K = createKit({ sound: { music: 'funk', amb: ['crowd'], reverb: [1.3, 0.12], seed: 29 }, bg: 0x1a0c34, fog: [14, 46], exposure: 1.1,
   sky: { top: 0x07031a, hor: 0x35155c, ground: 0x0a0616, exp: 0.4, sun: [0, 0.5, -1], neb: 0.9, nebA: 0x5a1a90, nebB: 0x1a3a8a, stars: 0.9, city: 1.2, seed: 4.4 },
   skyOpt: { envIntensity: 1, panels: [{ p: [0, 6, -3], w: 7, h: 1.2, c: 0xffffff, i: 8 }, { p: [-6, 2, -3], w: 1, h: 5, c: 0x34dcff, i: 7 }, { p: [6, 2, -3], w: 1, h: 5, c: 0xff8a3a, i: 7 }, { p: [0, 3, 6], w: 6, h: 1, c: 0xff4fd8, i: 5 }] },
   light: { hemi: [0xb8a8ff, 0x3a1a4a, 0.8], sun: 0xfff4ea, int: 2.4, dir: [0.25, 1, 0.35], box: 5, at: [0, 0, -1.5] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -4] });
@@ -40,8 +40,16 @@ const tunnelMats = [], crowd = [], beams = [];
   arena.add(M.mesh());
   const fl = new THREE.Mesh(planarUV(up(new THREE.CircleGeometry(44, 48)), 0.35), texMat('panel', { a: 0x191430, b: 0x2c2450, n: 2, rough: 0.14 }, 1, { metal: 0.75 })); fl.position.y = -0.9; arena.add(fl);
   // 観客
-  const pm = vmat(), S = new Model(); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(1.1, 0.5, 26), { c: 0x1c1538, top: 0x30245c, r: 0.8, p: [s * (6.2 + i * 1.1), -0.65 + i * 0.5, -9] }); arena.add(S.mesh(vmat(), false));
+  const pm = vmat({ matte: true }), S = new Model(); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) S.add(new THREE.BoxGeometry(1.1, 0.5, 26), { c: 0x1c1538, top: 0x30245c, r: 0.8, p: [s * (6.2 + i * 1.1), -0.65 + i * 0.5, -9] }); arena.add(S.mesh(vmat(), false));
   for (let g = 0; g < 4; g++) { const im = instances(personGeo([COL.c, COL.r, COL.j, COL.g][g]), pm, 96, (o, i, c) => { const s = i % 2 ? 1 : -1, row = Math.floor(R0() * 6); o.position.set(s * (6.1 + row * 1.1), -0.4 + row * 0.5, 3.5 - R0() * 25); o.rotation.y = -s * (1.1 + R0() * 0.5); c.setHSL(R0(), 0.35, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; arena.add(im); crowd.push(im); }
+  { // 後ろ：客席と入場ゲート
+    const B = new Model(); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) B.add(new THREE.BoxGeometry(6, 0.5, 1.1), { c: 0x1c1538, top: 0x30245c, r: 0.8, p: [s * 5.2, -0.65 + i * 0.5, 6.4 + i * 1.1] });
+    B.add(new THREE.BoxGeometry(2.6, 0.12, 8), { c: 0x3a1c70, r: 0.4, p: [0, -0.8, 8] }); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) B.add(new THREE.BoxGeometry(0.1, 0.06, 0.4), { c: i % 2 ? COL.c : COL.r, e: 2, p: [s * 1.3, -0.72, 4.6 + i * 0.85] });
+    for (const s of [-1, 1]) { B.add(roundBox(0.7, 5, 0.7, 0.1, 2), { c: 0x2a2450, r: 0.4, m: 0.5, p: [s * 1.95, 1.6, 12.4] }); B.add(new THREE.BoxGeometry(0.12, 4.6, 0.06), { c: s < 0 ? COL.c : COL.a, e: 2.2, p: [s * 1.95, 1.6, 12.02] }); } B.add(roundBox(4.8, 0.9, 0.7, 0.12, 2), { c: 0x2a2450, r: 0.4, m: 0.5, p: [0, 4.4, 12.4] }); B.add(new THREE.BoxGeometry(2.9, 4, 0.1), { c: 0x120a24, r: 0.9, p: [0, 1.4, 12.7] }); arena.add(B.mesh(vmat(), false));
+    const sg = document.createElement('canvas'); sg.width = 1024; sg.height = 512; const y = sg.getContext('2d'); y.fillStyle = '#0a0618'; y.fillRect(0, 0, 1024, 512); const gr = y.createLinearGradient(0, 0, 1024, 512); gr.addColorStop(0, '#34dcff'); gr.addColorStop(0.5, '#ff4fd8'); gr.addColorStop(1, '#ffa43a'); y.textAlign = 'center'; y.textBaseline = 'middle'; y.font = 'italic 900 210px system-ui'; y.shadowColor = '#ff4fd8'; y.shadowBlur = 50; y.fillStyle = gr; y.fillText('PUNCH', 512, 165); y.fillText('POP', 512, 365); y.shadowBlur = 0; y.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 512; i += 6) y.fillRect(0, i, 1024, 2);
+    const st2 = new THREE.CanvasTexture(sg); st2.colorSpace = THREE.SRGBColorSpace; const scr = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: st2, toneMapped: false, fog: false })); scr.position.set(0, 6.9, 12.3); scr.rotation.y = Math.PI; arena.add(scr); const back = new THREE.Mesh(roundBox(6.8, 3.6, 0.3, 0.1, 2), new THREE.MeshStandardMaterial({ color: 0x2a2450, roughness: 0.4, metalness: 0.5 })); back.position.set(0, 6.9, 12.5); arena.add(back);
+    for (let g = 0; g < 2; g++) { const im = instances(personGeo([COL.r, COL.c][g]), pm, 70, (o, i, c) => { const row = Math.floor(R0() * 6), s = R0() < 0.5 ? -1 : 1; o.position.set(s * (2.6 + R0() * 5.2), -0.4 + row * 0.5, 6.3 + row * 1.1); o.rotation.y = Math.PI + (R0() - 0.5) * 0.4; c.setHSL(R0(), 0.35, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; arena.add(im); crowd.push(im); }
+  }
   // 天井の鉄骨と動くライト
   const T = new Model(); for (const z of [-2, -9]) { for (const y of [5.2, 5.6]) for (const d of [-0.2, 0.2]) T.add(new THREE.CylinderGeometry(0.035, 0.035, 15, 8), { ...st, p: [0, y, z + d], rot: [0, 0, Math.PI / 2] }); for (let i = 0; i < 30; i++) T.add(new THREE.CylinderGeometry(0.014, 0.014, 0.62, 5), { ...st, p: [-7.2 + i * 0.5, 5.4, z + (i % 2 ? 0.2 : -0.2)], rot: [0, 0, i % 2 ? 0.8 : -0.8] }); }
   arena.add(T.mesh(vmat(), false));
@@ -152,16 +160,8 @@ function startGame() {
 function endGame() {
   game.state = 'over'; game.lockT = 1.5;
   for (const b of bubbles) removeBubble(b); bubbles = [];
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('punch-pop', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `割った ${game.pops}　POWER ${game.powers}　JUST ${game.justs}　ミス ${game.misses}`,
-    `最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.a },
-  ], rec ? CSS.j : CSS.a);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'punch-pop', game, title: 'TIME UP', color: CSS.a, q: game.pops / Math.max(1, game.pops + game.misses) * 0.65 + (game.powers + game.justs) / Math.max(1, game.pops * 1.6) * 0.35,
+    stat: [['割った', game.pops], ['POWER', game.powers], ['JUST', game.justs], ['ミス', game.misses], ['最大コンボ', game.maxCombo]] });
 }
 
 // ===== 拍に合わせて玉を出す（4 拍かけて飛んできて、拍ちょうどに届く） =====
@@ -221,7 +221,7 @@ function punch(b, h) {
     b.hp--;
     b.body.scale.setScalar(b.r * (0.7 + b.hp * 0.1));
     K.burst(pos, KIND.heavy.color, 20, 2, 0.6, 0.7); K.ring(pos, KIND.heavy.color, F, 0.35, 0.3);
-    K.tone(160 + (3 - b.hp) * 60, 0.15, 'square', 0.15); K.noise(0.08, 0.15, 0, 800);
+    K.fx.punch(0.9); K.tone(160 + (3 - b.hp) * 60, 0.12, 'square', 0.07);
     let pts = 150 * mult() * fever * (power ? 2 : 1);
     if (b.hp <= 0) { b.alive = false; pts += 1000 * fever; K.hype('K.O.!', CSS.v, `+${(pts).toLocaleString()}`); K.confetti(far(pos, 0), 70); }
     game.score += pts; K.popText(far(pos, 0.4), '+' + pts.toLocaleString(), CSS.v, 1.1);
@@ -236,8 +236,7 @@ function punch(b, h) {
   const k = KIND[b.kind];
   K.burst(pos, k.color, power ? 40 : 22, power ? 2.6 : 1.8, 0.6, power ? 0.8 : 0.6);
   K.ring(pos, k.color, F, power ? 0.4 : 0.25, 0.3);
-  K.sfx.pop(Math.min(game.combo, 18), 0.2); K.noise(0.06, power ? 0.22 : 0.12, 0, power ? 900 : 2500);
-  if (power) K.tone(90, 0.18, 'sine', 0.3, 0, 0.5);
+  K.sfx.pop(Math.min(game.combo, 18), 0.13); K.fx.punch(power ? 1.2 : 0.6); K.fx.pop(0.7);
   K.popText(far(pos, 0.3), '+' + pts.toLocaleString(), fever > 1 ? CSS.r : k.css, power ? 1.2 : 0.9);
   if (power) K.popText(far(pos, -0.05), 'POWER!', CSS.r, 0.9);
   else if (just) K.popText(far(pos, -0.05), 'JUST', CSS.g, 0.8);

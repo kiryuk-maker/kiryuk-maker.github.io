@@ -1,7 +1,7 @@
 // LIGHT TRACE：目の前の空中に浮かぶ光の線を、手でなぞる。奥行きのある形や、両手で同時になぞる形もある
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x10203a, fog: [20, 90], exposure: 1.1,
+const K = createKit({ sound: { music: 'night', amb: ['water', 'wind', 'crickets'], reverb: [2.6, 0.3], seed: 17 }, bg: 0x10203a, fog: [20, 90], exposure: 1.1,
   sky: { top: 0x050a1c, hor: 0x1b3350, ground: 0x050b14, exp: 0.5, sun: [0.6, 0.35, -0.7], sunCol: 0xeaf0ff, stars: 1, milky: 0.35, aurora: 1.5, ridge: [0.3, 0.17, 0.07], ridgeCol: [0x28405e, 0x152a40, 0x08131e], snow: 0.85, trees: 0.03, seed: 3.1 },
   skyOpt: { envIntensity: 1 },
   light: { hemi: [0x8ac8d8, 0x1a2430, 0.7], sun: 0xb8d4ff, int: 1.1, dir: [0.5, 0.8, -0.2], box: 5, at: [0, 0, -1] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.3, -2] });
@@ -25,7 +25,7 @@ const lamps = []; let boats = null;
   scene.add(M.mesh());
   const pl = new THREE.PointLight(0xffb060, 1.6, 6, 1.8); pl.position.set(0, 1.0, -1.7); scene.add(pl);
   // 岸の木と岩、近くの小島
-  const tm = vmat(); for (const sd of [3, 7]) scene.add(instances(treeGeo({ pine: true, seed: sd, leaf: 0x16302e, leafTop: 0x3a6a5c }), tm, 60, (o) => { const a = (R0() - 0.5) * 5.4, r = 34 + R0() * 22 - Math.abs(a) * 4; o.position.set(Math.sin(a) * r, -0.6, -Math.cos(a) * r); o.rotation.y = R0() * 6; o.scale.setScalar(1.5 + R0() * 1.8); }, false));
+  const tm = vmat({ matte: true }); for (const sd of [3, 7]) scene.add(instances(treeGeo({ pine: true, seed: sd, leaf: 0x16302e, leafTop: 0x3a6a5c }), tm, 60, (o) => { const a = (R0() - 0.5) * 5.4, r = 34 + R0() * 22 - Math.abs(a) * 4; o.position.set(Math.sin(a) * r, -0.6, -Math.cos(a) * r); o.rotation.y = R0() * 6; o.scale.setScalar(1.5 + R0() * 1.8); }, false));
   scene.add(instances(rockGeo(8, 0x2a3440, 0x66788a), tm, 70, (o) => { const a = (R0() - 0.5) * 6, r = 30 + R0() * 8 - Math.abs(a) * 3; o.position.set(Math.sin(a) * r, -0.5, -Math.cos(a) * r); o.rotation.set(R0(), R0() * 6, 0); o.scale.setScalar(0.8 + R0() * 2.4); }, false));
   for (const [x, z, sc] of [[-9, -15, 1], [11, -19, 1.3]]) { scene.add(instances(rockGeo(3, 0x2a3440, 0x66788a), tm, 6, (o, i) => { o.position.set(x + Math.cos(i) * 0.9 * sc, -0.45, z + Math.sin(i) * 0.9 * sc); o.rotation.y = i * 2; o.scale.setScalar((1.2 + (i % 3) * 0.4) * sc); }, false)); scene.add(instances(treeGeo({ pine: true, seed: 4, leaf: 0x16302e, leafTop: 0x3a6a5c }), tm, 3, (o, i) => { o.position.set(x + (i - 1) * 0.6 * sc, 0, z + (i % 2) * 0.4); o.scale.setScalar((0.6 + i * 0.22) * sc); o.rotation.y = i * 2; }, false)); }
   // 水に浮かぶ灯ろう
@@ -142,15 +142,8 @@ function startGame() {
 }
 function endGame() {
   game.state = 'over'; game.lockT = 1.5; removeShape();
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('lighttrace', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'TIME UP', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `なぞった形 ${game.done}（PERFECT ${game.perfects}）　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.v },
-  ], rec ? CSS.j : CSS.v);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'lighttrace', game, title: 'TIME UP', color: CSS.v, q: Math.min(1, game.done / 15) * 0.6 + game.perfects / Math.max(1, game.done) * 0.4,
+    stat: [['なぞった形', game.done], ['PERFECT', game.perfects], ['最大コンボ', game.maxCombo]] });
 }
 function finish() {
   const used = K.t - shape.t0;
@@ -197,7 +190,7 @@ function tracePath(p, h, dt) {
   else p.outNow = false;
   if (adv) {
     const step = Math.floor(p.idx / (N / 10));
-    if (step > p.lastNote) { p.lastNote = step; K.tone(523.25 * note(step), 0.12, 'triangle', 0.08); h.haptic(0.15, 10); }
+    if (step > p.lastNote) { p.lastNote = step; K.fx.chime(step, 0.6); h.haptic(0.15, 10); }
     paint(p);
     if (p.idx > N) { p.done = true; p.next.visible = false; }
   }

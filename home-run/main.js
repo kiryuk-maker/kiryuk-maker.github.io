@@ -1,7 +1,7 @@
 // HOME RUN：手に持ったバットで投球を打ち返す。振る速さと当たった位置で打球が変わり、柵越えでホームラン
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
+const K = createKit({ sound: { music: 'organ', amb: ['crowd'], reverb: [1.9, 0.14], seed: 9 }, bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
   sky: { top: 0x050a1e, hor: 0x2a3a66, ground: 0x0a0f1c, exp: 0.5, sun: [0.35, 0.8, 0.45], stars: 0.8, cloud: 0.55, cloudCov: 0.5, cloudLit: 0x46557f, cloudDark: 0x141c38, city: 1.1, seed: 5.2 },
   skyOpt: { envIntensity: 0.9, panels: [[-6, 6, -5], [6, 6, -5], [-6, 6, 5], [6, 6, 5]].map((p) => ({ p, w: 4, h: 2, c: 0xeaf2ff, i: 9 })) },
   light: { hemi: [0xaec4ff, 0x2a4a30, 0.75], sun: 0xf2f6ff, int: 2.6, box: 11, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0.9], deskLook: [0, 1.3, -6] });
@@ -59,8 +59,19 @@ const CROWD = 1500, crowd = [];
   for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
   const P = new Model(), limb = (r, l) => new THREE.CylinderGeometry(r, r * 0.9, l, 4, 1, true); P.add(new THREE.CapsuleGeometry(0.2, 0.36, 1, 6), { c: 0xffffff, r: 0.85, p: [0, 0.62, 0], s: [1.1, 1, 0.8] }); P.add(new THREE.SphereGeometry(0.14, 6, 4), { c: 0xd9a883, r: 0.7, p: [0, 1.13, 0] });
   P.add(new THREE.SphereGeometry(0.152, 6, 2, 0, Math.PI * 2, 0, 1.45), { c: 0x2a2430, r: 0.8, p: [0, 1.15, -0.01] }); for (const s of [-1, 1]) P.add(limb(0.06, 0.46), { c: 0xffffff, r: 0.85, p: [s * 0.25, 0.86, 0], rot: [0, 0, -s * 0.5] });
-  const pg = P.build(), pm = vmat(), n = Math.min(CROWD, seats.length) >> 2, pal = [0xe8eef8, 0x2f6fd0, 0xd8463c, 0xffc83a, 0x2aa86a, 0x8a94b0, 0xf08a3a, 0x7a52c8];
+  const pg = P.build(), pm = vmat({ matte: true }), n = Math.min(CROWD, seats.length) >> 2, pal = [0xe8eef8, 0x2f6fd0, 0xd8463c, 0xffc83a, 0x2aa86a, 0x8a94b0, 0xf08a3a, 0x7a52c8];
   for (let g = 0; g < 4; g++) { const im = instances(pg, pm, n, (o, i, c) => { const s = seats[g * n + i]; o.position.set(s[0], s[1], s[2]); o.rotation.y = s[3] + rand(-0.3, 0.3); o.scale.setScalar(rand(0.88, 1.08)); c.set(pick(pal)).multiplyScalar(rand(0.6, 1)); }, false); im.frustumCulled = false; park.add(im); crowd.push(im); }
+}
+{
+  const D = new Model(), wl = { c: 0x17386c, top: 0x2a5ca8, r: 0.6 }, st = { c: 0x8a94b0, r: 0.4, m: 0.8 };
+  for (let i = 0; i < 15; i++) { const a = Math.PI - 1.05 + i * 0.15, x = Math.sin(a) * 11.5, z = -Math.cos(a) * 11.5; D.add(roundBox(1.78, 1.2, 0.3, 0.06, 1), { ...wl, p: [x, 0.6, z], rot: [0, -a, 0] }); D.add(new THREE.CylinderGeometry(0.06, 0.06, 6.5, 8), { ...st, p: [Math.sin(a + 0.075) * 11.55, 3.2, -Math.cos(a + 0.075) * 11.55] }); }
+  for (const s of [-1, 1]) { const B = (g, o) => { const q = o.p; const r = s * 0.95, c = Math.cos(r), n = Math.sin(r); D.add(g, { ...o, p: [s * 12.6 + q[0] * c + q[2] * n, q[1], 1.2 - q[0] * n + q[2] * c], rot: [0, r, 0] }); }; // ベンチ
+    B(new THREE.BoxGeometry(8, 0.2, 2.4), { c: 0x1c4f97, r: 0.5, p: [0, 2.45, 0] }); B(new THREE.BoxGeometry(8, 2.3, 0.2), { c: 0x33406a, r: 0.8, p: [0, 1.2, 1.1 * 1] }); B(roundBox(7, 0.1, 0.5, 0.03, 1), { c: 0xa8744a, r: 0.6, p: [0, 0.5, 0.6] }); for (const x of [-3.8, 0, 3.8]) B(new THREE.CylinderGeometry(0.07, 0.07, 2.4, 8), { ...st, p: [x, 1.2, -1.1] }); for (let i = 0; i < 5; i++) { B(new THREE.CapsuleGeometry(0.2, 0.4, 4, 10), { c: i % 2 ? 0xf2f4f8 : 0xe8ecf6, r: 0.85, p: [-2.8 + i * 1.4, 0.95, 0.55] }); B(new THREE.SphereGeometry(0.13, 12, 10), { c: 0xd9a883, r: 0.7, p: [-2.8 + i * 1.4, 1.45, 0.55] }); B(new THREE.SphereGeometry(0.14, 12, 6, 0, 6.3, 0, 1.5), { c: 0x1c4f97, r: 0.6, p: [-2.8 + i * 1.4, 1.48, 0.55] }); }
+    D.add(new THREE.CircleGeometry(0.9, 32).rotateX(-Math.PI / 2), { c: 0xb5774a, r: 0.95, p: [s * 5.6, 0.014, 3.2] }); D.add(new THREE.RingGeometry(0.86, 0.92, 32).rotateX(-Math.PI / 2), { c: 0xf2f4f8, r: 0.9, p: [s * 5.6, 0.018, 3.2] }); }
+  park.add(D.mesh(vmat({ side: THREE.DoubleSide }), false));
+  // バックネット（細い網目のテクスチャ）
+  const nc = document.createElement('canvas'); nc.width = nc.height = 64; const x = nc.getContext('2d'); x.strokeStyle = 'rgba(190,205,235,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.moveTo(64, 0); x.lineTo(0, 64); x.stroke(); const nt = new THREE.CanvasTexture(nc); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.repeat.set(150, 34); nt.anisotropy = 4;
+  const net = new THREE.Mesh(new THREE.CylinderGeometry(11.55, 11.55, 5.3, 48, 1, true, -1.12, 2.24), new THREE.MeshBasicMaterial({ map: nt, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false })); net.position.y = 3.85; park.add(net);
 }
 let crowdHype = 0;
 for (const a of [-0.95, -0.36, 0.36, 0.95, 2.3, -2.3]) { // 照明塔
@@ -210,15 +221,8 @@ function startGame(side) {
 }
 function endGame() {
   game.state = 'over'; game.lockT = 1.5; game.phase = 'idle';
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('homerun', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : 'GAME SET', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `ホームラン ${game.hr}本　安打 ${game.hits}　最長 ${game.far.toFixed(1)}m　最速 ${Math.round(game.fastest)}km/h`,
-    { t: 'トリガーでもう一度', color: CSS.g },
-  ], rec ? CSS.j : CSS.g);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'homerun', game, title: 'GAME SET', color: CSS.g, q: game.hits / Math.max(1, game.n) * 0.5 + Math.min(1, game.hr / 5) * 0.5,
+    stat: [['ホームラン', `${game.hr}本`], ['ヒット', `${game.hits} / ${game.n}`], ['最長', `${game.far.toFixed(1)}m`], ['最速', `${Math.round(game.fastest)}km/h`]] });
 }
 
 // ===== 投球 =====
@@ -253,7 +257,7 @@ function pitch() {
   ball.state = 'pitch'; ball.hit = ball.hr = ball.landed = false; ball.peak = 0; ball.fenceHit = false;
   ball.m.visible = true; ball.m.material.color.setHex(game.fever > 0 ? 0xffffff : P.hex === COL.w ? 0xffffff : P.hex);
   ball.glow.material.color.setHex(P.hex); trail.color.setHex(P.hex); ball.m.material.emissive.setHex(P.hex);
-  resetTrail(); K.noise(0.12, 0.12, 0, 700); K.tone(180, 0.15, 'sine', 0.15, 0, 0.5);
+  resetTrail(); { const at = K.snd.at(ball.pos); if (at) { at.refDistance = 7; K.fx.thud(0.8, at); K.fx.swish(0.8, at); } }
   drawPitchLabel('', '');
 }
 
@@ -275,16 +279,17 @@ function contact(u, k, dt) {
   const sweetHit = u > 0.55 && u < 0.84;
   const e = sweetHit ? 0.62 : 0.45;
   ball.vel.addScaledVector(nrm, -(1 + e) * vn);
-  // 打ち上げの補助：水平な振りでも少し角度がつくようにする
+  // 打球の補助：少し打ち上げ、振り遅れ・早すぎで横へそれた打球を中へ寄せる（横の角度を約半分にする）
   const hor = Math.hypot(ball.vel.x, ball.vel.z), spd = ball.vel.length() * (game.fever > 0 ? 1.12 : 1);
-  const ang = clamp(Math.atan2(ball.vel.y, hor) + 0.3, -0.25, 1.15);
-  if (hor > 1e-3) { const hx = ball.vel.x / hor, hz = ball.vel.z / hor; ball.vel.set(hx * Math.cos(ang) * spd, Math.sin(ang) * spd, hz * Math.cos(ang) * spd); }
+  const ang = clamp(Math.atan2(ball.vel.y, hor) * 0.8 + 0.32, -0.1, 1.05);
+  let az = Math.atan2(ball.vel.x, -ball.vel.z); if (Math.abs(az) < 1.9) az *= 0.52;
+  ball.vel.set(Math.sin(az) * Math.cos(ang) * spd, Math.sin(ang) * spd, -Math.cos(az) * Math.cos(ang) * spd);
   ball.pos.copy(cP).addScaledVector(nrm, BALL_R + batRadius() + 0.005);
   ball.state = 'hit'; ball.hit = true; ball.sweet = sweetHit;
   if (DEBUG) ball.exit = { v: ball.vel.clone(), n: nrm.clone(), batV: batV.clone(), u, by: ball.pos.y, ay: cP.y, sy: swing.y, A: batA.clone(), B: batB.clone() };
   const kmh = spd * 3.6; game.fastest = Math.max(game.fastest, kmh); ball.kmh = kmh;
   const H = K.hand(batSide); H.haptic(sweetHit ? 1 : 0.6, sweetHit ? 90 : 50);
-  K.tone(sweetHit ? 1300 : 900, 0.05, 'square', 0.18); K.noise(0.12, sweetHit ? 0.3 : 0.18, 0, 1200); K.tone(140, 0.18, 'sine', 0.3, 0, 0.5);
+  K.fx.wood(sweetHit ? 1.5 : 0.9); if (sweetHit) K.snd.duck(0.35, 0.5);
   K.burst(ball.pos, sweetHit ? COL.j : COL.w, sweetHit ? 26 : 12, 2.2, 0.5, 0.8);
   K.popText(tmp.copy(game.zone).addScaledVector(F, 1.6).setY(game.zone.y + 0.9), `${Math.round(kmh)}km/h`, sweetHit ? CSS.j : CSS.w, 1.1);
   if (spd > 24) { game.slowT = 0.4; K.ring(ball.pos, COL.j, null, 0.7, 0.4); }
@@ -329,7 +334,7 @@ function judge() {
   K.ring(tmp.copy(ball.pos).setY(0.05), ball.hr ? COL.j : COL.c, new V3(0, 1, 0), 1.5 + dist * 0.06, 0.7);
   K.burst(ball.pos, ball.hr ? COL.j : COL.c, 30, 4, 1, 1 + dist * 0.04);
   if (!ball.hr) {
-    K.sfx.pop(Math.min(game.combo + 3, 14), 0.2);
+    K.sfx.pop(Math.min(game.combo, 14), 0.16); if (dist > 12) K.fx.cheer(dist > 25 ? 0.9 : 0.5, 1.6);
     const kind = dist > 25 ? 'ロングヒット!' : dist > 12 ? 'ヒット!' : '';
     if (kind) K.hype(kind, CSS.c, `${dist.toFixed(1)}m`, 1, 5);
   }
@@ -345,7 +350,7 @@ function judge() {
 function homeRun() {
   ball.hr = true;
   const H = K.hand(batSide); H.haptic(1, 200);
-  K.sfx.fanfare(); K.noise(1.6, 0.18, 0, 500); K.noise(1.2, 0.1, 0.4, 2500);
+  K.sfx.fanfare(); K.fx.cheer(1.6, 4);
   const row = game.hrRow + 1;
   K.hype(row >= 2 ? `${row}連発!!` : 'HOME RUN!!', CSS.j, row >= 2 ? `+${1000 * (row - 1)}  1球追加` : '1球追加', 1.8, 5);
   crowdHype = 3; drawBig(row >= 2 ? `${row}連発!!` : 'HOME RUN!!', `${Math.round(ball.kmh)}km/h`);
@@ -440,7 +445,7 @@ function update(rdt) {
       const fairDir = dz < 0 && Math.abs(Math.atan2(dx, -dz)) < Math.PI / 4 + 0.01;
       if (!ball.hr && !ball.fenceHit && fairDir && r >= FENCE) {
         if (ball.pos.y > FENCE_H) homeRun();
-        else { ball.fenceHit = true; const k = -1.6 * (ball.vel.x * dx + ball.vel.z * dz) / (r * r); ball.vel.x += k * dx; ball.vel.z += k * dz; K.tone(90, 0.2, 'sine', 0.3); }
+        else { ball.fenceHit = true; const k = -1.6 * (ball.vel.x * dx + ball.vel.z * dz) / (r * r); ball.vel.x += k * dx; ball.vel.z += k * dz; K.fx.thud(1.2, K.snd.at(ball.pos)); }
       }
       if (game.state === 'play' && game.phase === 'hit') drawHud(`${r.toFixed(1)}m`);
       if (ball.pos.y <= BALL_R && ball.vel.y < 0) {

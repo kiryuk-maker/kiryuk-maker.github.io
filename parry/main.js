@@ -1,7 +1,7 @@
 // PARRY 360：まわり 360° の砲台が撃ってくる光弾を、両手の盾で弾き返す。黒いトゲ弾は盾で受けずに体でよける
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218c';
 
-const K = createKit({ bg: 0x1a1236, fog: [22, 80], exposure: 1.1,
+const K = createKit({ sound: { music: 'epic', amb: ['space'], reverb: [2.2, 0.16], seed: 13 }, bg: 0x1a1236, fog: [22, 80], exposure: 1.1,
   sky: { top: 0x07051a, hor: 0x2a1a56, ground: 0x0a0618, exp: 0.5, sun: [-0.6, 0.42, -0.7], sunCol: 0xffc890, glow: 0.25, glowP: 24, disc: 1, discSize: 0.05, neb: 1.5, nebA: 0x7a2a9a, nebB: 0x1f5a9a, stars: 1.2, milky: 0.3, seed: 7.7, space: 1 },
   skyOpt: { envIntensity: 2 },
   light: { hemi: [0xa8a0ff, 0x4a2a50, 0.75], sun: 0xffd8b0, int: 2.5, dir: [-0.6, 0.75, -0.5], box: 11, at: [0, 0, 0], map: 1536 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.6, -3] });
@@ -34,7 +34,7 @@ let runeMat = null;
   const t = new THREE.CanvasTexture(cv); t.anisotropy = 8; runeMat = new THREE.MeshBasicMaterial({ color: COL.v, map: t, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const rune = new THREE.Mesh(up(new THREE.PlaneGeometry(8.2, 8.2)), runeMat); rune.position.y = 0.012; stage.add(rune); floaters.push({ m: rune, spin: 0.05 });
   // 浮いている岩と遠くの島
-  const rocks = instances(rockGeo(5, 0x3a3450, 0x8078a0), vmat(), 60, (o) => { const a = R() * 6.28, r = 15 + R() * 34; o.position.set(Math.sin(a) * r, -5 + R() * 18, Math.cos(a) * r); o.rotation.set(R() * 6, R() * 6, 0); o.scale.setScalar(0.4 + R() ** 3 * 4); }, false); stage.add(rocks); floaters.push({ m: rocks, spin: 0.006 });
+  const rocks = instances(rockGeo(5, 0x3a3450, 0x8078a0), vmat({ matte: true }), 60, (o) => { const a = R() * 6.28, r = 15 + R() * 34; o.position.set(Math.sin(a) * r, -5 + R() * 18, Math.cos(a) * r); o.rotation.set(R() * 6, R() * 6, 0); o.scale.setScalar(0.4 + R() ** 3 * 4); }, false); stage.add(rocks); floaters.push({ m: rocks, spin: 0.006 });
 }
 const floor = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.6, 64).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: COL.v, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false }));
 floor.position.y = 0.02; scene.add(floor);
@@ -218,15 +218,8 @@ function startGame() {
 function endGame(clear) {
   game.state = 'over'; game.lockT = 1.5;
   clearAll();
-  const rec = game.score > game.best;
-  if (rec) { game.best = game.score; setBest('parry', game.score); }
-  K.sfx.over();
-  K.showBoard(rec ? 'NEW RECORD!' : clear ? 'TIME UP' : 'GAME OVER', [
-    { t: game.score.toLocaleString(), size: 90, w: 900, color: CSS.j },
-    `防いだ ${game.blocks}（PARRY ${game.parries}）　よけた ${game.dodges}　砲台撃破 ${game.kills}　最大コンボ ${game.maxCombo}`,
-    { t: 'トリガーでもう一度', color: CSS.v },
-  ], rec ? CSS.j : CSS.v);
-  if (rec) K.confetti(K.frontOf(2.4, 0.3), 120);
+  K.finish({ key: 'parry', game, title: clear ? 'TIME UP' : 'GAME OVER', color: CSS.v, q: (clear ? 0.2 : 0) + game.hp / HP * 0.25 + Math.min(1, game.parries / Math.max(1, game.blocks) * 1.6) * 0.25 + Math.min(1, game.blocks / 80) * 0.3,
+    stat: [['防いだ', game.blocks], ['PARRY', game.parries], ['よけた', game.dodges], ['撃破', game.kills], ['最大コンボ', game.maxCombo]] });
 }
 function addScore(pts, at, color, scale = 1) {
   const fv = game.fever > 0 ? 2 : 1;
@@ -277,8 +270,8 @@ function tryBlock(o) {
     const k = KIND[o.kind];
     const at = tmp.copy(o.pos).sub(K.head).multiplyScalar(2.4).add(K.head);
     addScore(parry ? k.pts * 2 : k.pts, at, parry ? CSS.j : k.css, parry ? 1.1 : 0.9);
-    if (parry) { K.popText(tmp2.copy(at).setY(at.y + 0.35), 'PARRY!', CSS.j, 1); K.tone(1568, 0.12, 'triangle', 0.14); K.tone(2349, 0.2, 'triangle', 0.1, 0.05); }
-    K.sfx.pop(Math.min(game.combo + 2, 16), 0.18); K.noise(0.06, 0.14, 0, 3000);
+    if (parry) { K.popText(tmp2.copy(at).setY(at.y + 0.35), 'PARRY!', CSS.j, 1); K.fx.metal(1.1); K.snd.duck(0.5, 0.12); }
+    K.sfx.pop(Math.min(game.combo, 16), 0.12); K.fx.energy(0.9);
     K.burst(o.pos, parry ? COL.j : k.color, parry ? 18 : 10, 1.6, 0.4, 0.6);
     if (o.kind === 'gold') { K.sfx.coin(3); K.hype('GOLD!', CSS.j, '', 0.9, 3.6); }
     comboUp(parry ? 0.12 : 0.07);
@@ -402,8 +395,7 @@ function update(dt) {
             t.hp--; t.alive = false; game.kills++;
             const pts = addScore(o.parry ? 300 : 150, tmp.copy(t.g.position).setY(t.g.position.y + 0.6), CSS.j, 1.6);
             K.burst(t.g.position, KIND[o.kind].color, 50, 4, 1, 1.4); K.ring(t.g.position, COL.v, null, 1.8, 0.5);
-            K.noise(0.3, 0.18, 0, 700);
-            if (t.pan && !K.forceDt) { K.setPannerPos(t.pan, t.g.position); K.tone(90, 0.4, 'sawtooth', 0.25, 0, 0.3, t.pan); }
+            { const at = K.snd.at(t.g.position, 2); if (at) { at.refDistance = 4; K.fx.boom(1, at); K.fx.glass(0.6, at); } }
             comboUp(0.08); drawHud();
             void pts;
           }
