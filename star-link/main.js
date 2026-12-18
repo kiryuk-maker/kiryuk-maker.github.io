@@ -1,7 +1,7 @@
 // STAR LINK：見上げた夜空の星を、視線で番号順につないで星座を完成させる。流れ星は目で追って捕まえる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, treeGeo, rockGeo, tuftGeo, stretch, flareSprite, flameMesh } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, treeGeo, rockGeo, tuftGeo, stretch, flareSprite, flameMesh } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'night', amb: ['crickets', 'owl', 'wind'], reverb: [3.2, 0.34], seed: 31 }, bg: 0x101a34, fog: [24, 90], exposure: 1.1,
+const K = createKit({ demo: 'star', sound: { music: 'night', amb: ['crickets', 'owl', 'wind'], reverb: [3.2, 0.34], seed: 31 }, bg: 0x101a34, fog: [24, 90], exposure: 1.1,
   sky: { top: 0x03060f, hor: 0x1a2a4c, ground: 0x04070d, exp: 0.42, stars: 0.75, milky: 0.85, neb: 0.35, nebA: 0x3a1f6a, nebB: 0x123a5a, ridge: [0.2, 0.12, 0.05], ridgeCol: [0x1c2c4a, 0x0f1a30, 0x070d18], snow: 0.6, trees: 0.02, seed: 12.4 },
   skyOpt: { envIntensity: 0.8, size: 1536 },
   light: { hemi: [0x6a86c8, 0x181a1c, 0.5], sun: 0xa8c0ff, int: 0.8, dir: [0.4, 0.8, -0.3], box: 9, at: [0, 0, 0] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.6, -3], fov: 75 });

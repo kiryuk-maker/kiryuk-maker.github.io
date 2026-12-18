@@ -1,7 +1,7 @@
 // LIGHT TRACE：目の前の空中に浮かぶ光の線を、手でなぞる。奥行きのある形や、両手で同時になぞる形もある
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, note, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, rockGeo, waterMat } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'night', amb: ['water', 'wind', 'crickets'], reverb: [2.6, 0.3], seed: 17 }, bg: 0x10203a, fog: [20, 90], exposure: 1.1,
+const K = createKit({ demo: 'light', sound: { music: 'night', amb: ['water', 'wind', 'crickets'], reverb: [2.6, 0.3], seed: 17 }, bg: 0x10203a, fog: [20, 90], exposure: 1.1,
   sky: { top: 0x050a1c, hor: 0x1b3350, ground: 0x050b14, exp: 0.5, sun: [0.6, 0.35, -0.7], sunCol: 0xeaf0ff, stars: 1, milky: 0.35, aurora: 1.5, ridge: [0.3, 0.17, 0.07], ridgeCol: [0x28405e, 0x152a40, 0x08131e], snow: 0.85, trees: 0.03, seed: 3.1 },
   skyOpt: { envIntensity: 1 },
   light: { hemi: [0x8ac8d8, 0x1a2430, 0.7], sun: 0xb8d4ff, int: 1.1, dir: [0.5, 0.8, -0.2], box: 5, at: [0, 0, -1] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.3, -2] });

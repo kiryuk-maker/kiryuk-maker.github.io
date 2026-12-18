@@ -1,10 +1,11 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261218c';
-import { makeAudio } from './audio.js?v=20261218c';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218c';
+import { bakeSky } from './sky.js?v=20261218d';
+import { makeDemo } from './demo.js?v=20261218d';
+import { makeAudio } from './audio.js?v=20261218d';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218d';
 export { THREE };
-export * from './gfx.js?v=20261218c';
+export * from './gfx.js?v=20261218d';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -473,6 +474,7 @@ export function createKit(opt = {}) {
     else { ctx.setLineDash([10, 12]); ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.arc(0, 0, 108, 0, 7); ctx.stroke(); }
     ctx.restore(); board.tex.needsUpdate = true;
   }
+  const demo = opt.demo ? makeDemo(K, opt.demo) : null;
   // 看板が出ている間に B / Y を長押しすると、VR を終えて一覧へ戻る（PC は Esc）
   const backP = canvasPlane(0.9, 0.2, 512, 114); backP.mesh.visible = false; backP.mesh.renderOrder = 11; scene.add(backP.mesh); let backT = 0, backDraw = -1;
   const goList = () => { const go = () => { location.href = opt.list || '../vr-mini/'; }, s = renderer.xr.getSession?.(); if (s) { s.addEventListener('end', go); s.end().catch(go); setTimeout(go, 1200); } else go(); };
@@ -591,6 +593,8 @@ export function createKit(opt = {}) {
     if (q <= 0) { for (const o of K.lowHide) o.visible = false; try { renderer.xr.setFoveation(1); } catch (_) { /* 未対応 */ } }
     if (!K.xr) renderer.setPixelRatio(q >= 2 ? Math.min(devicePixelRatio, 2) : 1);
   };
+  // 一度作ったシェーダーは捨てさせない（同じ物がまた出た時の作り直しで、画面が止まるのを防ぐ）
+  const pinned = new WeakSet(); const pinPrograms = () => { for (const p of renderer.info.programs) if (!pinned.has(p)) { pinned.add(p); p.usedTimes++; } };
   function frame() {
     const raw = K.forceDt ? 0 : clock.getDelta(), dt = K.forceDt || Math.min(raw, 1 / 30);
     if (!K.forceDt && !DEBUG && document.visibilityState === 'visible') watchQuality(raw);
@@ -601,13 +605,16 @@ export function createKit(opt = {}) {
     update(dt, K.t); updateGloves();
     for (const u of anims) u.value = K.t;
     updateBeat(); updateListener(dt);
-    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt); updateResult(dt); updateBack(dt);
+    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt); updateResult(dt); updateBack(dt); demo?.update(dt, board.mesh.visible && !res, board.mesh, K.head.y);
     // VR 中の影は 2 フレームに 1 回だけ描き直す（動かない影は最初の 1 回だけ）
     if (K.quality >= 2 && !K.staticShadow) { if (K.xr) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (fn & 1) === 0; } else renderer.shadowMap.autoUpdate = true; }
-    fn++; if (!K.forceDt) renderer.render(scene, camera);
+    fn++; if (!K.forceDt) { renderer.render(scene, camera); pinPrograms(); }
   }
-  K.start = (fn) => { update = fn; mark('scene'); renderer.compile(scene, camera); mark('compile'); if (DEBUG) window.__boot = performance.now(); renderer.setAnimationLoop(frame); };
+  // 遊んでいる途中で初めて出る素材（弾・的など）のシェーダーを先に作り、捨てられないよう 1 つずつ持ち続ける
+  const warm = [makeTrail(null, 2).mesh], warmGeo = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  K.warm = (...mats) => { warm.push(...mats); };
+  K.start = (fn) => { update = fn; mark('scene'); const ws = new THREE.Group(); for (const m of warm) ws.add(m.isObject3D ? m : new THREE.Mesh(warmGeo, m)); for (const R of rings) R.m.visible = true; renderer.compile(ws, camera, scene); K.warmGroup = ws; renderer.compile(scene, camera); for (const R of rings) R.m.visible = false; pinPrograms(); mark('compile'); if (DEBUG) window.__boot = performance.now(); renderer.setAnimationLoop(frame); };
   // デバッグ：固定 1/60 秒で早送り（描画しない）
-  K.run = (sec) => { K.forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) frame(); K.forceDt = 0; clock.getDelta(); renderer.render(scene, camera); };
+  K.run = (sec) => { K.forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) frame(); K.forceDt = 0; clock.getDelta(); renderer.render(scene, camera); pinPrograms(); };
   return K;
 }

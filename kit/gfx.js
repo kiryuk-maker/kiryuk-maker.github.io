@@ -414,7 +414,7 @@ export function makeTrail(scene, n = 30, width = 0.04, color = 0xffffff, opacity
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, uniforms: { uC: { value: new THREE.Color(color) }, uO: { value: opacity }, uW: { value: width } },
       vertexShader: 'attribute vec3 aD;attribute vec2 aS;uniform float uW;varying vec2 vS;void main(){vS=aS;vec4 m=viewMatrix*vec4(position,1.);vec3 d=(viewMatrix*vec4(aD,0.)).xyz;vec3 s=cross(d,m.xyz);float l=length(s);if(l>1e-6)s/=l;else s=vec3(0.);m.xyz+=s*aS.x*uW*(1.-aS.y*.85);gl_Position=projectionMatrix*m;}',
       fragmentShader: 'uniform vec3 uC;uniform float uO;varying vec2 vS;void main(){float a=1.-abs(vS.x);a*=a;float f=1.-vS.y;gl_FragColor=vec4(mix(uC,vec3(1.),a*f*.6),a*f*uO);\n#include <colorspace_fragment>\n}' });
-    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; scene.add(mesh);
+    const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3; scene?.add(mesh);
     const T = { mesh, color: m.uniforms.uC.value, opacity: m.uniforms.uO, width: m.uniforms.uW, n,
       reset(p) { for (let i = 0; i < n * 2; i++) { pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z; } dir.fill(0); aP.needsUpdate = aD.needsUpdate = true; },
       push(p) { pos.copyWithin(6, 0, (n - 1) * 6); for (let k = 0; k < 2; k++) { pos[k * 3] = p.x; pos[k * 3 + 1] = p.y; pos[k * 3 + 2] = p.z; } T.refresh(); },

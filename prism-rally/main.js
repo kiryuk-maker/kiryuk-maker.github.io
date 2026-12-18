@@ -1,8 +1,8 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261218c';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218c';
-import { makeAudio } from '../kit/audio.js?v=20261218c';
-import { glowSprite } from '../kit/vrkit.js?v=20261218c';
+import { bakeSky } from '../kit/sky.js?v=20261218d';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261218d';
+import { makeAudio } from '../kit/audio.js?v=20261218d';
+import { glowSprite } from '../kit/vrkit.js?v=20261218d';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
@@ -761,6 +761,7 @@ function stepBall(h, a, paddles) {
 const clock = new THREE.Clock();
 let slowT = 0, slowN = 0, slowBad = 0, shadowOff = false;
 function shadowsOff() { shadowOff = true; sun.shadow.intensity = 0; renderer.shadowMap.autoUpdate = false; }
+const pinned = new WeakSet();
 const MTX = new THREE.Matrix4(), QID = new THREE.Quaternion();
 let bob = 0, frameN = 0, hudShown = -1, forceDt = 0;
 function loop() {
@@ -825,6 +826,7 @@ function loop() {
   updateAnims(dt); updateParts(dt); updatePops(dt); updateHype(dt); updateWaves(dt);
 
   if (!forceDt) renderer.render(scene, camera);
+  for (const q of renderer.info.programs) if (!pinned.has(q)) { pinned.add(q); q.usedTimes++; } // 作ったシェーダーは捨てさせない
 }
 
 // ===== 開始 =====
@@ -853,5 +855,5 @@ vrBtn.addEventListener('click', async () => {
   } catch (e) { alert('VR を開始できませんでした: ' + e.message); }
 });
 
-if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, scene, renderer, camera, startGame, buildWave, remaining };
+if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, vr: (i) => vrPaddles[i].curC, scene, renderer, camera, startGame, buildWave, remaining };
 if (BOT) { deskMode = true; overlay.classList.add('hidden'); }

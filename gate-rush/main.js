@@ -1,7 +1,7 @@
 // GATE RUSH：迫ってくる壁の穴に頭を通す。体を傾ける・しゃがむ・手を伸ばすのが操作
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, rockGeo } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'synth', amb: ['hum', 'space'], reverb: [1.6, 0.16], seed: 3 }, bg: 0x150a30, fog: [14, 46], exposure: 1.1,
+const K = createKit({ demo: 'gate', sound: { music: 'synth', amb: ['hum', 'space'], reverb: [1.6, 0.16], seed: 3 }, bg: 0x150a30, fog: [14, 46], exposure: 1.1,
   sky: { top: 0x05030f, hor: 0x1c1040, ground: 0x070412, exp: 0.6, sun: [0.75, 0.3, -0.6], sunCol: 0x9fc8ff, glow: 0.35, glowP: 18, disc: 1, discSize: 0.07, neb: 1.5, nebA: 0x5a2aa8, nebB: 0x1460a0, stars: 1.3, milky: 0.4, seed: 9.1, space: 1 },
   skyOpt: { envIntensity: 2.4, panels: [{ p: [0, 5, -4], w: 1.2, h: 9, c: 0xdfe6ff, i: 9 }, { p: [-5, 2, -4], w: 0.6, h: 4, c: 0x8a5aff, i: 8 }, { p: [5, 2, -4], w: 0.6, h: 4, c: 0x34dcff, i: 8 }] },
   light: { hemi: [0xa8a8ff, 0x3a2a60, 0.8], sun: 0xdce6ff, int: 2.0, dir: [0.35, 1, 0.25], box: 7, at: [0, 0, -4], map: 1024 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.5, -6] });
@@ -333,5 +333,6 @@ K.bindOverlay({
   onStart: () => { readyBoard(); game.state = 'ready'; game.lockT = 0.3; },
   onEnd: () => { for (const w of walls) removeWall(w); walls = []; game.state = 'ready'; K.hideBoard(); },
 });
+K.warm(wallMat(0xffffff), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false }));
 K.start(update);
 if (DEBUG) window.__g = { K, game, walls: () => walls, startGame, run: K.run };

@@ -1,7 +1,7 @@
 // TOSS：手でボールを握って投げ、遠近いろいろな的に当てる。腕の振りの速さと向きがそのまま球になる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob, yukataGeo } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob, yukataGeo } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'fair', amb: ['fair', 'crickets'], reverb: [0.8, 0.07], seed: 37 }, bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
+const K = createKit({ demo: 'toss', sound: { music: 'fair', amb: ['fair', 'crickets'], reverb: [0.8, 0.07], seed: 37 }, bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
   sky: { top: 0x1a2a66, hor: 0xe8906a, ground: 0x4a3a4a, exp: 0.42, sun: [-0.45, 0.1, -0.88], sunCol: 0xffb070, glow: 0.7, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.47, cloudScale: 0.6, cloudLit: 0xffa884, cloudDark: 0x54487a, ridge: [0.16, 0.1, 0.05], ridgeCol: [0x6a5a88, 0x46406a, 0x2a2c44], trees: 0.02, stars: 0.35, seed: 10.4 },
   skyOpt: { envIntensity: 0.9 },
   light: { hemi: [0xb8a8e0, 0x6a6048, 1.05], sun: 0xffc090, int: 2.6, dir: [-0.6, 0.62, -0.1], box: 10, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.75, -8] });
@@ -68,11 +68,11 @@ const discGeo = new THREE.CircleGeometry(1, 56), backGeo = (() => { const M = ne
 const goldStar = (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832, r = i % 2 ? 0.5 : 1.12; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r); } s.closePath(); const M = new Model(); M.add(new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 4 }), { c: 0xffc428, r: 0.16, m: 1, e: 0.12, p: [0, 0, -0.16] }); return M.build(); })();
 const faceTex = {}; function targetTex(color, mover) {
   const key = color + (mover ? 'm' : ''); if (faceTex[key]) return faceTex[key];
-  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d'), c = '#' + new THREE.Color(color).getHexString();
+  const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d', { willReadFrequently: true }), c = '#' + new THREE.Color(color).getHexString();
   [[1, c], [0.66, '#fffaf0'], [0.33, c]].forEach(([r, k]) => { x.fillStyle = k; x.beginPath(); x.arc(256, 256, 256 * r, 0, 7); x.fill(); x.strokeStyle = 'rgba(40,20,20,.35)'; x.lineWidth = 3; x.stroke(); });
   x.fillStyle = '#fffaf0'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832, r = i % 2 ? 22 : 50; x.lineTo(256 + Math.sin(a) * r, 256 - Math.cos(a) * r); } x.fill();
   if (mover) { x.fillStyle = 'rgba(255,255,255,.85)'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(256 + s * 238, 256); x.lineTo(256 + s * 190, 226); x.lineTo(256 + s * 190, 286); x.fill(); } }
-  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '40,20,10' : '255,255,255'},.06)`; x.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 60, 1.4); }
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '40,20,10' : '255,255,255'},.06)`; x.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 60, 1.4); }
   const g = x.createRadialGradient(200, 170, 20, 256, 256, 260); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return faceTex[key] = t;
 }
@@ -330,5 +330,7 @@ K.bindOverlay({
   onStart: () => { readyBoard(); game.state = 'ready'; game.lockT = 0.3; },
   onEnd: () => { for (const t of targets) removeTarget(t); for (const b of balls) removeBall(b); targets = []; balls = []; for (const h of K.hands) h.ball = null; game.state = 'ready'; K.hideBoard(); },
 });
+for (const c of [COL.c, COL.a, COL.r, COL.g]) for (const m of [false, true]) K.renderer.initTexture(targetTex(c, m)); // 絵柄は先に作っておく
+K.warm(new THREE.MeshStandardMaterial({ map: ballTex }));
 K.start(update);
 if (DEBUG) window.__g = { K, game, targets: () => targets, balls: () => balls, startGame, run: K.run };

@@ -1,7 +1,7 @@
 // POSE MIRROR：正面の鏡にお手本のポーズが出る。拍に合わせて、頭と両手を同じ形に合わせる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'disco', amb: ['crowd'], reverb: [1.2, 0.12], seed: 23 }, bg: 0x140c26, fog: [12, 40], exposure: 1.1,
+const K = createKit({ demo: 'pose', sound: { music: 'disco', amb: ['crowd'], reverb: [1.2, 0.12], seed: 23 }, bg: 0x140c26, fog: [12, 40], exposure: 1.1,
   sky: { top: 0x0a0618, hor: 0x2a1848, ground: 0x0a0614, exp: 0.5, neb: 0.4, stars: 0.4, seed: 1.9 },
   skyOpt: { envIntensity: 1, panels: [{ p: [0, 7, 0], w: 6, h: 6, c: 0xffe8d0, i: 4 }, { p: [-7, 3, -2], w: 1.4, h: 5, c: 0x34dcff, i: 7 }, { p: [7, 3, -2], w: 1.4, h: 5, c: 0xff4fd8, i: 7 }, { p: [0, 3, 7], w: 8, h: 2, c: 0xffd0a0, i: 4 }] },
   light: { hemi: [0xd8c8ff, 0x5a3a30, 0.85], sun: 0xfff0e0, int: 2.3, dir: [0.3, 1, 0.55], box: 4.5, at: [0, 0, -1.4] }, deskCam: [0, 1.6, 0], deskLook: [0, 1.35, -3] });

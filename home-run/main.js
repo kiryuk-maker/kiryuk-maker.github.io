@@ -1,7 +1,7 @@
 // HOME RUN：手に持ったバットで投球を打ち返す。振る速さと当たった位置で打球が変わり、柵越えでホームラン
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'organ', amb: ['crowd'], reverb: [1.9, 0.14], seed: 9 }, bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
+const K = createKit({ demo: 'homerun', sound: { music: 'organ', amb: ['crowd'], reverb: [1.9, 0.14], seed: 9 }, bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
   sky: { top: 0x050a1e, hor: 0x2a3a66, ground: 0x0a0f1c, exp: 0.5, sun: [0.35, 0.8, 0.45], stars: 0.8, cloud: 0.55, cloudCov: 0.5, cloudLit: 0x46557f, cloudDark: 0x141c38, city: 1.1, seed: 5.2 },
   skyOpt: { envIntensity: 0.9, panels: [[-6, 6, -5], [6, 6, -5], [-6, 6, 5], [6, 6, 5]].map((p) => ({ p, w: 4, h: 2, c: 0xeaf2ff, i: 9 })) },
   light: { hemi: [0xaec4ff, 0x2a4a30, 0.75], sun: 0xf2f6ff, int: 2.6, box: 11, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0.9], deskLook: [0, 1.3, -6] });

@@ -1,7 +1,7 @@
 // EGG CATCH：まわりにゆっくり落ちてくる卵を手で受け止める。卵と一緒に手を下げると SOFT（2倍）、勢いよく当てると割れる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob, cowGeo, waterMat } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, lumpy, blob, cowGeo, waterMat } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'farm', amb: ['wind', 'birds'], reverb: [0.6, 0.06], seed: 21 }, bg: 0xcfe4ee, fog: [30, 130], exposure: 1.0,
+const K = createKit({ demo: 'egg', sound: { music: 'farm', amb: ['wind', 'birds'], reverb: [0.6, 0.06], seed: 21 }, bg: 0xcfe4ee, fog: [30, 130], exposure: 1.0,
   sky: { top: 0x2f78cc, hor: 0xcfe6f0, ground: 0x7f9a58, exp: 0.6, sun: [-0.5, 0.75, -0.35], sunCol: 0xfff2d0, glow: 0.35, glowP: 10, disc: 1, discSize: 0.03, cloud: 1, cloudCov: 0.5, cloudScale: 0.55, cloudLit: 0xffffff, cloudDark: 0xa8bcd4, ridge: [0.2, 0.12, 0.06], ridgeCol: [0xa4c2d0, 0x8cba8c, 0x7ab04e], trees: 0.015, seed: 6.1 },
   skyOpt: { envIntensity: 0.9 },
   light: { hemi: [0xe0f0ff, 0xc8c090, 1.35], sun: 0xfff0d0, int: 2.9, dir: [-0.5, 0.85, 0.3], box: 8, at: [0, 0, -1.5], map: 1536 }, deskCam: [0, 1.6, 0.35], deskLook: [0, 0.9, -1.2] });
@@ -74,7 +74,7 @@ for (const h of K.hands) {
 // ===== 卵 =====
 const eggGeo = lathe(Array.from({ length: 25 }, (_, i) => { const t = i / 24 * Math.PI, y = -Math.cos(t); return [Math.sin(t) * 0.06 * (1 - 0.17 * y), y * 0.08]; }), 30);
 const eggTex = (() => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const x = cv.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 512, 256); for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(120,80,50,${0.06 + Math.random() * 0.2})`; x.beginPath(); x.ellipse(Math.random() * 512, Math.random() * 256, 0.6 + Math.random() ** 3 * 4, 0.6 + Math.random() ** 3 * 3, 0, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t; })();
-const spikeGeo = (() => { const M = new Model(); M.add(new THREE.SphereGeometry(0.056, 24, 18), { c: 0x2a2d38, r: 0.35, m: 0.8 }); for (let i = 0; i < 22; i++) { const y = 1 - (i + 0.5) / 11, r = Math.sqrt(1 - y * y), a = i * 2.39996, d = new V3(Math.cos(a) * r, y, Math.sin(a) * r); M.add(new THREE.ConeGeometry(0.0135, 0.045, 9), { c: 0x555a6a, top: 0xff5a4a, r: 0.25, m: 0.7, p: d.clone().multiplyScalar(0.072), q: new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d) }); } return M.build(); })(), spikeMat = vmat({ rim: 0xff3020, rimP: 2.5 });
+const spikeGeo = (() => { const M = new Model(); M.add(new THREE.SphereGeometry(0.056, 24, 18), { c: 0x2a2d38, r: 0.35, m: 0.8 }); for (let i = 0; i < 22; i++) { const y = 1 - (i + 0.5) / 11, r = Math.sqrt(1 - y * y), a = i * 2.39996, d = new V3(Math.cos(a) * r, y, Math.sin(a) * r); M.add(new THREE.ConeGeometry(0.0135, 0.045, 9), { c: 0x555a6a, top: 0xff5a4a, r: 0.25, m: 0.7, p: d.clone().multiplyScalar(0.072), q: new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d) }); } return M.build(); })();
 // 落とした卵の跡
 const splatGeo = (() => { const M = new Model(); M.add(lumpy(new THREE.SphereGeometry(0.13, 26, 10, 0, 6.2832, 0, Math.PI / 2), 0.3, 9, 3).scale(1, 0.12, 1), { c: 0xfffdf4, r: 0.12 }); M.add(new THREE.SphereGeometry(0.045, 20, 12), { c: 0xffb01e, r: 0.12, s: [1, 0.6, 1], p: [0.01, 0.02, 0] }); for (let i = 0; i < 7; i++) M.add(new THREE.TetrahedronGeometry(0.022), { c: 0xf2e6d0, r: 0.6, p: [Math.cos(i * 0.9) * (0.1 + (i % 3) * 0.04), 0.014, Math.sin(i * 0.9) * (0.1 + (i % 3) * 0.04)], rot: [i, i * 2, 0], s: [1, 0.4, 1] }); return M.build(); })(), splatMat = vmat(), splats = [];
 for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(splatGeo, splatMat); m.visible = false; m.receiveShadow = true; scene.add(m); splats.push({ m, t: 0 }); } let spi = 0;
@@ -103,7 +103,7 @@ function spawnEgg() {
     if (eggs.every((e) => Math.hypot(e.pos.x - x, e.pos.z - z) > 0.25 || e.pos.y < 2)) break;
   }
   const k = KIND[kind];
-  const m = new THREE.Mesh(kind === 'bomb' ? spikeGeo : eggGeo, kind === 'bomb' ? spikeMat.clone() : new THREE.MeshStandardMaterial({ color: k.color, map: kind === 'gold' ? null : eggTex, roughness: kind === 'gold' ? 0.14 : 0.38, metalness: kind === 'gold' ? 1 : 0, emissive: k.color, emissiveIntensity: 0.1, envMapIntensity: kind === 'gold' ? 1.6 : 1 })); m.castShadow = true;
+  const m = new THREE.Mesh(kind === 'bomb' ? spikeGeo : eggGeo, kind === 'bomb' ? vmat({ rim: 0xff3020, rimP: 2.5 }) : new THREE.MeshStandardMaterial({ color: k.color, map: kind === 'gold' ? null : eggTex, roughness: kind === 'gold' ? 0.14 : 0.38, metalness: kind === 'gold' ? 1 : 0, emissive: k.color, emissiveIntensity: 0.1, envMapIntensity: kind === 'gold' ? 1.6 : 1 })); m.castShadow = true;
   let hen = hens[0], hd = 9; for (const q of hens) { const d = Math.hypot(q.position.x + loft.position.x - x, q.position.z + loft.position.z - z); if (d < hd) { hd = d; hen = q; } } hen.userData.t = 0.5; if (!K.forceDt && Math.random() < 0.6) { const at = K.snd.at(tv.copy(hen.position).add(loft.position)), fq = rand(430, 560); if (at) { at.refDistance = 3; for (let i = 0; i < 3; i++) K.tone(fq * (i === 2 ? 1.4 : 1), i === 2 ? 0.2 : 0.07, 'sawtooth', 0.05, i * 0.14, i === 2 ? 0.75 : 1.1, at); } }
   const glow = glowSprite(k.glow, kind === 'gold' ? 0.6 : 0.3); glow.material.opacity = kind === 'gold' ? 0.6 : 0.25; m.add(glow);
   m.position.set(x, 5.5, z); scene.add(m);
@@ -269,5 +269,6 @@ K.bindOverlay({
   onStart: () => { readyBoard(); game.state = 'ready'; game.lockT = 0.3; },
   onEnd: () => { for (const e of eggs) removeEgg(e); eggs = []; game.state = 'ready'; K.hideBoard(); },
 });
+K.warm(new THREE.MeshStandardMaterial({ color: 0xffffff }), new THREE.MeshStandardMaterial({ map: eggTex }));
 K.start(update);
 if (DEBUG) window.__g = { K, game, eggs: () => eggs, run: K.run, startGame };

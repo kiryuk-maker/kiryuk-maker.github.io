@@ -1,7 +1,7 @@
 // SKY ARCHER：片手で弓を持ち、もう片方の手で弦を引いて放つ。引いた長さで矢の速さが決まる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'sky', amb: ['wind', 'birds'], reverb: [1.1, 0.08], seed: 11 }, bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
+const K = createKit({ demo: 'bow', sound: { music: 'sky', amb: ['wind', 'birds'], reverb: [1.1, 0.08], seed: 11 }, bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
   sky: { top: 0x2a62b8, hor: 0xf2cfae, ground: 0xe6cfc6, exp: 0.5, sun: [-0.55, 0.3, -0.75], sunCol: 0xffd9a0, glow: 0.5, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.46, cloudScale: 0.7, cloudLit: 0xfff4e6, cloudDark: 0xa99bb8, seed: 8.3 },
   skyOpt: { envIntensity: 0.85 },
   light: { hemi: [0xcfe2ff, 0xd8b49c, 1.0], sun: 0xffe0b4, int: 3.0, dir: [-0.5, 0.62, -0.25], box: 6, at: [0, 0, -1] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.2, -10] });
@@ -299,6 +299,7 @@ function update(dt) {
     const h = K.hands.find((x) => x.active && (x.triggerDown || x.squeezeDown));
     if ((h || (BOT && game.lockT < -2)) && game.lockT <= 0) { startGame(h && K.xr ? h.side : 'right'); return; }
   }
+  bowH.fist = true; strH.fist = draw.on || strH.trigger;
   const playing = game.state === 'play';
   if (playing) {
     game.time -= dt;
@@ -436,5 +437,7 @@ K.bindOverlay({
   onStart: () => { readyBoard(); game.state = 'ready'; game.lockT = 0.3; },
   onEnd: () => { clearAll(); game.state = 'ready'; draw.on = false; K.hideBoard(); },
 });
+K.warm(new THREE.MeshStandardMaterial({ color: 0xffffff }), energyMat(0xffffff), beamMesh(0xffffff, 1, 0.1, 0.1).material);
+for (const t of [addBalloon(new V3(0, -50, 0)), addBalloon(new V3(0, -50, 0), 'gold')]) K.warm(t.g); targets = [];
 K.start(update);
 if (DEBUG) window.__g = { K, game, draw, bot, targets: () => targets, arrows: () => arrows, run: K.run, startGame };

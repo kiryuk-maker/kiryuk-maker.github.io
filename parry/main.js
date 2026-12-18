@@ -1,7 +1,7 @@
 // PARRY 360：まわり 360° の砲台が撃ってくる光弾を、両手の盾で弾き返す。黒いトゲ弾は盾で受けずに体でよける
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, lumpy, energyMat, rockGeo, islandGeo } from '../kit/vrkit.js?v=20261218d';
 
-const K = createKit({ sound: { music: 'epic', amb: ['space'], reverb: [2.2, 0.16], seed: 13 }, bg: 0x1a1236, fog: [22, 80], exposure: 1.1,
+const K = createKit({ demo: 'parry', sound: { music: 'epic', amb: ['space'], reverb: [2.2, 0.16], seed: 13 }, bg: 0x1a1236, fog: [22, 80], exposure: 1.1,
   sky: { top: 0x07051a, hor: 0x2a1a56, ground: 0x0a0618, exp: 0.5, sun: [-0.6, 0.42, -0.7], sunCol: 0xffc890, glow: 0.25, glowP: 24, disc: 1, discSize: 0.05, neb: 1.5, nebA: 0x7a2a9a, nebB: 0x1f5a9a, stars: 1.2, milky: 0.3, seed: 7.7, space: 1 },
   skyOpt: { envIntensity: 2 },
   light: { hemi: [0xa8a0ff, 0x4a2a50, 0.75], sun: 0xffd8b0, int: 2.5, dir: [-0.6, 0.75, -0.5], box: 11, at: [0, 0, 0], map: 1536 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.6, -3] });
@@ -435,5 +435,6 @@ K.bindOverlay({
   onStart: () => { readyBoard(); game.state = 'ready'; game.lockT = 0.3; placeHud(0, true); },
   onEnd: () => { clearAll(); game.state = 'ready'; K.hideBoard(); },
 });
+K.warm(energyMat(0xffffff), vmat({}), new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }));
 K.start(update);
 if (DEBUG) window.__g = { K, game, orbs: () => orbs, turrets: () => turrets, run: K.run, startGame };
