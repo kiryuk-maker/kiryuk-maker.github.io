@@ -1,7 +1,7 @@
 // PING PONG：温泉宿の卓球台で 5 人の相手と 11 点の試合。ラケットの向き・振る速さ・こする向きで球筋が変わる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261226b';
-import { makeFigure, racketParts } from '../kit/figure.js?v=20261226b';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261226b';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261227a';
+import { makeFigure, racketParts } from '../kit/figure.js?v=20261227a';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227a';
 
 const K = createKit({ demo: 'pingpong', list: '../vr-sports/', sound: { music: 'onsen', amb: ['water'], reverb: [0.7, 0.13], seed: 21 }, bg: 0x141a30, fog: [14, 60], exposure: 1.06,
   sky: { top: 0x0a1230, hor: 0x3a4a80, ground: 0x1a2236, exp: 0.55, sun: [0.7, 0.35, -0.3], stars: 0.7, cloud: 0.5, cloudCov: 0.45, cloudLit: 0x5a6a9a, cloudDark: 0x1a2240, seed: 8.1 },
@@ -15,11 +15,11 @@ let TH = clamp(+(localStorage.getItem('vrmini.pp.th') || 0.76), 0.55, 0.95), til
 const FOES = [
   { name: 'はじめての客', T: 0.8, spd: 1.7, react: 0.2, err: 0.2, aim: 0.22, spin: 0, tol: 3.2, mix: 0.82, c1: 0x5a8ad0, c2: 0xdfe8ff, c3: 0xe8c04a, style: '', hair: 0x4a3020 },
   { name: '若旦那', T: 0.69, spd: 2.3, react: 0.17, err: 0.14, aim: 0.38, spin: 0.25, tol: 2.4, mix: 0.7, c1: 0x2f7a5a, c2: 0xd8f0dc, c3: 0x8a2a2a, style: 'band', hair: 0x1c1614 },
-  { name: '看板娘', T: 0.6, spd: 2.9, react: 0.15, err: 0.1, aim: 0.5, spin: 0.55, tol: 1.7, mix: 0.6, c1: 0xd8527a, c2: 0xffe0ea, c3: 0x3a3a8a, style: 'bun', hair: 0x2a1814 },
+  { name: '看板娘', T: 0.6, spd: 2.9, react: 0.15, err: 0.1, aim: 0.5, spin: 0.55, tol: 1.7, mix: 0.6, c1: 0xd8527a, c2: 0x3a2a5a, c3: 0xd8344a, style: 'bun', hair: 0x2a1814 },
   { name: '元国体選手', T: 0.52, spd: 3.6, react: 0.12, err: 0.07, aim: 0.58, spin: 0.8, tol: 1.45, mix: 0.5, c1: 0x2a2f48, c2: 0xc8d0e8, c3: 0xd8463c, style: 'band', hair: 0x15110f },
   { name: '湯けむり仙人', T: 0.45, spd: 4.5, react: 0.09, err: 0.045, aim: 0.64, spin: 1, tol: 1.15, mix: 0.4, c1: 0x6a4aa0, c2: 0xe8dcff, c3: 0xffd23a, style: 'bald', hair: 0xe8ecf4 },
 ];
-const LV = K.level('pingpong', FOES.length); const HU = {}, human = (n) => (HU[n] ||= loadHumans(['yu_' + n]).then(() => true, (e) => { console.warn(e); return false; })); human(LV.v); /* 相手のモデルは選んだ人だけ先に読む */ let foe = FOES[LV.v - 1];
+const LV = K.level('pingpong', FOES.length); const HU = {}, MN = (n) => (n === 3 ? 'an_3' : 'yu_' + n), human = (n) => (HU[n] ||= loadHumans([MN(n)]).then(() => true, (e) => { console.warn(e); return false; })); human(LV.v); /* 相手のモデルは選んだ人だけ先に読む */ let foe = FOES[LV.v - 1];
 
 // ===== 部屋（台の中心の床が原点） =====
 const room = new THREE.Group(); scene.add(room);
@@ -108,11 +108,11 @@ function poseRacket(h, dt) {
 
 // ===== 相手の人形 =====
 let foeFig = null; const O = { x: 0, z: -TL - 0.62, tx: 0, rx: 0.3, ry: 1, rz: -TL - 0.2, swing: -1, plan: null, mood: 0, cheer: 0 };
-const figs = {}, HOK = { [LV.v]: await human(LV.v) }, SKIN = [0xeebb96, 0xf0c2a0, 0xf8d2b8, 0xd49a70, 0xe0aa86];
-function setFoe() { const n = LV.v; if (HOK[n] === undefined) { human(n).then((ok) => { HOK[n] = ok; if (LV.v === n) setFoe(); }); foe = FOES[n - 1]; if (foeFig) return; } foe = FOES[LV.v - 1]; if (foeFig) foeFig.g.visible = false; foeFig = figs[LV.v] ||= (() => { const M = new Model(); racketParts((g, o) => M.add(g, o)); const f = HOK[LV.v] ? makeHuman({ model: 'yu_' + LV.v, c1: foe.c1, c2: foe.c2, c3: foe.c3, skin: SKIN[LV.v - 1], grips: 'R', keep: true, recv: true, prop: M.mesh(vmat({ matte: true })) }) : makeFigure({ kind: 'yukata', c1: foe.c1, c2: foe.c2, c3: foe.c3, style: foe.style, hair: foe.hair }); f.g.rotation.y = Math.PI; if (f.low) { K.lowHide.push(f.low); if (K.quality <= 0) f.low.visible = false; } room.add(f.g); return f; })(); foeFig.g.visible = true; if (guests[0].cur) setGuests(); }
+const figs = {}, HOK = { [LV.v]: await human(LV.v) }, SKIN = [0xeebb96, 0xf0c2a0, 0xffe2d2, 0xd49a70, 0xe0aa86];
+function setFoe() { const n = LV.v; if (HOK[n] === undefined) { human(n).then((ok) => { HOK[n] = ok; if (LV.v === n) setFoe(); }); foe = FOES[n - 1]; if (foeFig) return; } foe = FOES[LV.v - 1]; if (foeFig) foeFig.g.visible = false; foeFig = figs[LV.v] ||= (() => { const M = new Model(); racketParts((g, o) => M.add(g, o)); const f = HOK[LV.v] ? makeHuman({ model: MN(LV.v), c1: foe.c1, c2: foe.c2, c3: foe.c3, skin: SKIN[LV.v - 1], grips: 'R', keep: true, recv: true, prop: M.mesh(vmat({ matte: true })) }) : makeFigure({ kind: 'yukata', c1: foe.c1, c2: foe.c2, c3: foe.c3, style: foe.style, hair: foe.hair }); f.g.rotation.y = Math.PI; if (f.low) { K.lowHide.push(f.low); if (K.quality <= 0) f.low.visible = false; } room.add(f.g); return f; })(); foeFig.g.visible = true; if (guests[0].cur) setGuests(); }
 // 見物の客も同じ人物モデルに差しかえる（いまの相手と同じ人は出さない）
-const guests = [[-3.3, -2.9, 0.9, 4, 1], [3.35, -3.6, -0.8, 3, 2], [3.3, 1.7, -1.9, 1, 5], [-2.9, 3.5, 2.6, 5, 4], [-1.5, 3.7, 3.0, 2, 1], [3.2, 3.6, -2.7, 3, 5]].map(([x, z, ry, a, b], i) => ({ x, z, ry, a, b, i, f: {}, cur: null })), GC = [[0x3a5a88, 0xc8d8f0, 0x8a3a2a], [0xe8e0f0, 0xb88ad0, 0x6a3a8a], [0x4a7a5a, 0xd8ecd0, 0xe0c878], [0x8a6a40, 0xf0e0c0, 0x2a2a38], [0x5a4a8a, 0xd8d0f0, 0xd8d8e0], [0xf0d8c0, 0xd86a4a, 0xb82a3a]];
-function setGuests() { for (const q of guests) { const n = q.a === LV.v ? q.b : q.a; if (!HOK[n]) continue; if (q.cur) q.cur.g.visible = false; q.cur = q.f[n] ||= (() => { const c = GC[q.i], f = makeHuman({ model: 'yu_' + n, lod: 1, c1: c[0], c2: c[1], c3: c[2], skin: SKIN[n - 1] }); f.g.position.set(q.x, q.z > 3 ? 0.34 : 0, q.z); f.g.rotation.y = q.ry + Math.PI; room.add(f.g); return f; })(); q.cur.g.visible = true; } if (guests.every((q) => q.cur)) fans.visible = false; }
+const guests = [[-3.3, -2.9, 0.9, 4, 1], [3.35, -3.6, -0.8, 3, 2], [3.3, 1.7, -1.9, 1, 5], [-2.9, 3.5, 2.6, 5, 4], [-1.5, 3.7, 3.0, 2, 1], [3.2, 3.6, -2.7, 3, 5]].map(([x, z, ry, a, b], i) => ({ x, z, ry, a, b, i, f: {}, cur: null })), GC = [[0x3a5a88, 0xc8d8f0, 0x8a3a2a], [0x5a7ad0, 0x3a2a4a, 0x6a3a8a], [0x4a7a5a, 0xd8ecd0, 0xe0c878], [0x8a6a40, 0xf0e0c0, 0x2a2a38], [0x5a4a8a, 0xd8d0f0, 0xd8d8e0], [0x4a9a7a, 0x5a2a2a, 0xe0a03a]];
+function setGuests() { for (const q of guests) { const n = q.a === LV.v ? q.b : q.a; if (!HOK[n]) continue; if (q.cur) q.cur.g.visible = false; q.cur = q.f[n] ||= (() => { const c = GC[q.i], f = makeHuman({ model: MN(n), lod: 1, c1: c[0], c2: c[1], c3: c[2], skin: SKIN[n - 1] }); f.g.position.set(q.x, q.z > 3 ? 0.34 : 0, q.z); f.g.rotation.y = q.ry + Math.PI; room.add(f.g); return f; })(); q.cur.g.visible = true; } if (guests.every((q) => q.cur)) fans.visible = false; }
 let gt = 0; function animGuests(dt) { if (!guests[0].cur || (gt += dt) < 0.03) return; gt = 0; const t = K.t; for (const q of guests) { if (!q.cur) continue; const f = q.cur, P = f.P; f.stand(t + q.i * 1.7); P.headYaw = Math.sin(t * 0.7 + q.i * 2) * 0.12; const c = O.cheer > 0 || q.i % 3 === 1 ? 1 : 0; if (c) { const w = Math.abs(Math.sin(t * 9 + q.i)) * 0.07 + 0.045; P.L.set(-w, 1.2, -0.32); P.R.set(w, 1.2, -0.32); f.palm = { L: [1, 0, 0.1], R: [-1, 0, 0.1] }; } else { f.palm = {}; P.L.set(-0.1, 0.98, -0.2); P.R.set(0.12, 0.96, -0.2); } f.solve(); } }
 function animFoe(dt) {
   animGuests(dt);
@@ -129,6 +129,7 @@ function animFoe(dt) {
   if (O.toss > 0) L(O.x + 0.05, TH + 0.2 + Math.max(0, O.toss - 0.45) * 0.4, O.z + 0.42, P.L);
   if (O.cheer > 0) { O.cheer -= dt; const j = Math.abs(Math.sin(K.t * 8)); if (O.mood > 0) { P.L.set(-0.3, 1.6 + j * 0.12, -0.1); P.R.set(0.3, 1.6 + j * 0.12, -0.1); P.hip.y = 0.88 + j * 0.05; P.headPitch = 0.2; } else { P.lean = 0.5; P.headPitch = -0.5; P.L.set(-0.18, 0.6, -0.3); P.R.set(0.18, 0.6, -0.3); } }
   else { t1.copy(ball.live ? ball.p : t2.set(0, 1.1, 1.8)); P.headYaw = clamp(Math.atan2(-(-(t1.x - O.x)), (t1.z - O.z)), -0.8, 0.8); P.headPitch = clamp((t1.y - 1.45) * 0.35, -0.5, 0.3); }
+  if (f.gaze) { const c = O.cheer > 0; f.face(c ? (O.mood > 0 ? 1 : 2) : 0); t1.copy(ball.live ? ball.p : t2.set(0, 1.4, 1.8)); f.gaze((t1.x - O.x) * 0.9, (t1.y - 1.3) * 1.2); if (!c) P.headPitch = Math.max(P.headPitch, -0.06); f.palm = {}; if ((game.state !== 'play' || (game.phase === 'hold' && game.me + game.op === 0)) && !c) { P.L.set(-0.3 + Math.sin(K.t * 7) * 0.07, 1.42, -0.16); f.palm = { L: [0, 0, -1] }; f.palmUp = 2; f.face(0, 1); } } /* 待っている間は手を振る */
   P.prop.copy(P.R); t1.set(clamp(P.R.x * 1.2, -0.8, 0.8), 0.75, 0).normalize(); t2.set(0, 0.08, 1).normalize(); t3.crossVectors(t2, t1).normalize(); t2.crossVectors(t1, t3); P.propQ.setFromRotationMatrix(mx.makeBasis(t2, t1, t3)); f.solve(); f.g.updateMatrix();
 }
 

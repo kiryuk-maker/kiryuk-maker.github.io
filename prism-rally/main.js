@@ -1,9 +1,9 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261226b';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261226b';
-import { makeAudio } from '../kit/audio.js?v=20261226b';
-import { makeDemo } from '../kit/demo.js?v=20261226b';
-import { glowSprite } from '../kit/vrkit.js?v=20261226b';
+import { bakeSky } from '../kit/sky.js?v=20261227a';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261227a';
+import { makeAudio } from '../kit/audio.js?v=20261227a';
+import { makeDemo } from '../kit/demo.js?v=20261227a';
+import { glowSprite } from '../kit/vrkit.js?v=20261227a';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);

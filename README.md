@@ -9,6 +9,6 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC�
 - `thumbs/` … 一覧に出す見出し画像（640×360 WebP）
 - 読み込みの版番号 `?v=` は、`kit/` や `main.js` を変えたら全ページでそろえて上げる（同じモジュールが別 URL で二重に読み込まれるのを防ぐ）
 - `gate-rush/` `toss/` `echo-hunt/` `punch-pop/` `home-run/` `bow/`（SKY ARCHER） `parry/` `star-link/` `pose/` `egg-catch/` `light-trace/` … VR ミニゲーム。`?bot&debug` で自動プレイし、`__g.run(秒)` で早送りできる
-- `baseball/` `ping-pong/` `ice-hockey/` … VR スポーツ（相手 5 段階の試合）。選手は `kit/human.js`（モデルは `kit/chara/`。Blender 5.2 + MPFB で生成した人体に、布シミュレーションの服と道具を付けて焼き込んだもの）。読めないときは `kit/figure.js` の簡単な人形で動く
+- `baseball/` `ping-pong/` `ice-hockey/` … VR スポーツ（相手 5 段階の試合）。選手は `kit/human.js`（モデルは `kit/chara/`。Blender 5.2 + MPFB で生成した人体に、布シミュレーションの服と道具を付けて焼き込んだもの）。名前が `an_` で始まるモデルはアニメ調（2 段の影・輪郭線・描いた顔の表情切りかえ・揺れる髪）。読めないときは `kit/figure.js` の簡単な人形で動く
 - `/eye-training-vr/` … 目のトレーニング（別リポジトリ kiryuk-maker/eye-training-vr の Pages）
 - `resonance-grid/` … スマホ・PC 向け RESONANCE GRID の配布用 Web ビルド（VR 不要）
