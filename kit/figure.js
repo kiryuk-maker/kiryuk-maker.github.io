@@ -1,7 +1,7 @@
 // 対戦相手・選手の人形：頭・胴・ひじとひざのある手足を 1 つのメッシュにまとめ、骨で動かす（1 人 = 1 ドローコール）
 // 使い方：const f = makeFigure({ kind: 'ball', c1, c2 }); 位置は f.g、姿勢は f.P を書き換えて f.solve()
 import * as THREE from './vendor/three.module.js';
-import { Model, vmat, roundBox, lathe, joint } from './gfx.js?v=20261226a';
+import { Model, vmat, roundBox, lathe, joint } from './gfx.js?v=20261226b';
 
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), S = Math.sin, C = Math.cos;
 const B = { torso: 0, head: 1, uaL: 2, uaR: 3, faL: 4, faR: 5, thL: 6, thR: 7, shL: 8, shR: 9, ftL: 10, ftR: 11, prop: 12, hip: 13 }, NB = 14;

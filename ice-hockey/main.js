@@ -1,6 +1,9 @@
 // ICE HOCKEY：攻め（パスを受けてシュート）と守り（キーパー）を交代する 3 ピリオドの試合
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261226a';
-import { makeFigure } from '../kit/figure.js?v=20261226a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261226b';
+import { makeFigure } from '../kit/figure.js?v=20261226b';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261226b';
+const HU = loadHumans(['ice_skaterA', 'ice_skaterB', 'ice_goalie']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
+const FANS = await fanGeos().catch(() => null);
 
 const K = createKit({ demo: 'hockey', list: '../vr-sports/', sound: { music: 'rink', amb: ['crowd'], reverb: [2.1, 0.17], seed: 17 }, bg: 0x0a1020, fog: [30, 95], exposure: 1.05,
   sky: { top: 0x04060e, hor: 0x101a30, ground: 0x0a1020, exp: 0.4, sun: [0.1, 1, 0.2], stars: 0, city: 0, seed: 2.2 },
@@ -46,7 +49,7 @@ const strip = (o, y0, y1, rep = 1) => { const p = oval(o), pos = [], uv = [], no
   for (const x of [-7, 0, 7]) { for (const dy of [0, 0.7]) P.add(new THREE.BoxGeometry(0.1, 0.1, 56), { c: 0x4a5878, r: 0.5, m: 0.5, p: [x, 13 + dy, 0] }); for (let i = 0; i < 28; i++) P.add(new THREE.BoxGeometry(0.05, 0.95, 0.05), { c: 0x4a5878, r: 0.5, m: 0.5, p: [x, 13.35, -27 + i * 2], rot: [i % 2 ? 0.8 : -0.8, 0, 0] }); for (let z = -24; z <= 24; z += 6) { P.add(roundBox(1.9, 0.16, 0.8, 0.05, 1), { c: 0x2a3450, r: 0.5, p: [x, 12.8, z] }); P.add(new THREE.PlaneGeometry(1.7, 0.6), { c: 0xf4faff, e: 5, p: [x, 12.71, z], rot: [Math.PI / 2, 0, 0] }); } }
   rink.add(P.mesh(vmat({ side: THREE.DoubleSide }), false));
   for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(R0() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
-  const n = Math.min(1500, seats.length) >> 2, pg = personGeo(), pm = vmat({ matte: true }), pal = [0x2f6fd0, 0x4a9ae8, 0xe8eef8, 0xd8463c, 0xf08a3a, 0x8a94b0, 0x2aa86a, 0xffc83a]; for (let g = 0; g < 4; g++) { const im = instances(pg, pm, n, (o, i, c) => { const s = seats[g * n + i]; o.position.set(s[0], s[1], s[2]); o.rotation.y = Math.atan2(s[0] * 0.6, s[2] * 0.6) + rand(-0.3, 0.3); o.scale.setScalar(rand(0.9, 1.08)); c.set(pick(pal)).multiplyScalar(rand(0.55, 0.95)); }, false); im.frustumCulled = false; rink.add(im); crowd.push(im); }
+  const n = Math.min(1500, seats.length) >> 2, pg = FANS ? null : personGeo(), pm = vmat({ matte: true }), pal = [0x2f6fd0, 0x4a9ae8, 0xe8eef8, 0xd8463c, 0xf08a3a, 0x8a94b0, 0x2aa86a, 0xffc83a]; for (const im of crowdBySector(seats, n * 4, K, (k, list) => instances(FANS ? FANS[k] : pg, pm, list.length, (o, i, c) => { const s = list[i]; o.position.set(s[0], s[1], s[2]); o.rotation.y = Math.atan2(s[0] * 0.6, s[2] * 0.6) + rand(-0.3, 0.3); o.scale.setScalar(rand(0.9, 1.08)); c.set(pick(pal)).multiplyScalar(rand(0.55, 0.95)); }, false))) { rink.add(im); crowd.push(im); }
 }
 const big = canvasPlane(5.4, 2.7, 1024, 512); big.mesh.material.transparent = false; big.mesh.material.depthWrite = true; const bigs = [];
 { const M = new Model(); M.add(roundBox(6, 3.2, 6, 0.25, 2), { c: 0x1c2744, r: 0.4, m: 0.5 }); M.add(new THREE.CylinderGeometry(3.3, 3.3, 0.35, 40, 1, true), { c: 0x34dcff, e: 1.6, p: [0, -1.85, 0] }); for (const s of [-1, 1]) M.add(new THREE.CylinderGeometry(0.05, 0.05, 3.5, 6), { c: 0x8a98b8, p: [s * 2, 3.2, 0] }); const g = new THREE.Group(); g.position.set(0, 9.6, 0); g.add(M.mesh(vmat({ side: THREE.DoubleSide }), false)); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(big.mesh.geometry, big.mesh.material); m.rotation.y = i * Math.PI / 2; m.position.set(Math.sin(m.rotation.y) * 3.02, 0, Math.cos(m.rotation.y) * 3.02); g.add(m); bigs.push(m); } rink.add(g); }
@@ -63,8 +66,10 @@ const nets = [-1, 1].map((s) => {
 
 // ===== 選手 =====
 const skaters = []; const t1 = new V3(), t2 = new V3(), t3 = new V3(), t4 = new V3();
-function mkSkater(team, role) { const o = { team, role, p: new V3(), to: new V3(), v: new V3(), yaw: 0, ph: Math.random() * 6, mode: 'skate', t: 0, look: null, figs: {}, f: null, spd: 5, dir: 1 }; o.dress = (c, key) => { if (o.f) o.f.g.visible = false; o.f = o.figs[key] ||= (() => { const f = makeFigure({ kind: 'hockey', ...c, role, stick: role ? 1.25 : 1.42 }); rink.add(f.g); return f; })(); o.f.g.visible = true; }; skaters.push(o); return o; }
-const US = { c1: 0x2f6fd0, c2: 0x14264a, c3: 0xf4f6fb }; const mates = [mkSkater('us', ''), mkSkater('us', '')], foes = [mkSkater('op', ''), mkSkater('op', ''), mkSkater('op', '')], keeper = mkSkater('op', 'goalie');
+const HOK = await HU, SKIN = [0xe8b48e, 0xf0c4a2, 0xc98e66, 0xeab890, 0x9a6844, 0xdca47c]; let ns = 0;
+const stickOf = (c3, G) => { const L = G ? 1.25 : 1.42, M = new Model(); M.add(roundBox(0.022, L, 0.032, 0.006, 1), { c: 0x22252f, r: 0.35, p: [0, L / 2 - 0.05, 0] }); M.add(roundBox(0.026, 0.14, 0.036, 0.006, 1), { c: 0xf4f6fb, r: 0.9, p: [0, 0.02, 0] }); if (G) M.add(roundBox(0.024, 0.6, 0.09, 0.008, 1), { c: 0xf4f6fb, r: 0.5, p: [0, L - 0.36, 0] }); M.add(roundBox(0.018, 0.075, G ? 0.36 : 0.3, 0.008, 1), { c: c3, r: 0.6, p: [0, L - 0.06, -0.13], rot: [0.62, 0, 0] }); return M.mesh(vmat({ matte: true })); };
+function mkSkater(team, role) { const o = { team, role, p: new V3(), to: new V3(), v: new V3(), yaw: 0, ph: Math.random() * 6, mode: 'skate', t: 0, look: null, figs: {}, f: null, spd: 5, dir: 1 }; o.dress = (c, key) => { if (o.f) o.f.g.visible = false; o.f = o.figs[key] ||= (() => { const f = HOK ? makeHuman({ model: role ? 'ice_goalie' : ns % 2 ? 'ice_skaterB' : 'ice_skaterA', ...c, skin: SKIN[ns++ % 6], grips: role ? 'R' : 'LR', palm: role ? { L: [0, 0.1, -1] } : {}, prop: stickOf(c.c3, !!role) }) : makeFigure({ kind: 'hockey', ...c, role, stick: role ? 1.25 : 1.42 }); if (f.low) { K.lowHide.push(f.low); if (K.quality <= 0) f.low.visible = false; } rink.add(f.g); return f; })(); o.f.g.visible = true; }; skaters.push(o); return o; }
+const US = { c1: 0x2f6fd0, c2: 0x14264a, c3: 0xaecaf4 }; const mates = [mkSkater('us', ''), mkSkater('us', '')], foes = [mkSkater('op', ''), mkSkater('op', ''), mkSkater('op', '')], keeper = mkSkater('op', 'goalie');
 for (const m of mates) m.dress(US, 'us'); const dressFoes = () => { const c = { c1: foe.c1, c2: foe.c2, c3: foe.c3 }; for (const o of [...foes, keeper]) o.dress(c, foe.name); };
 const put = (o, x, z, yaw = 0) => { o.p.set(x, 0, z); o.to.copy(o.p); o.v.set(0, 0, 0); o.yaw = yaw; o.mode = 'skate'; };
 function stepSkater(o, dt) {
@@ -72,7 +77,7 @@ function stepSkater(o, dt) {
   const lk = o.look || puck.p; const y = Math.atan2(-(lk.x - o.p.x), -(lk.z - o.p.z)); let dy = Math.atan2(Math.sin(y - o.yaw), Math.cos(y - o.yaw)); o.yaw += clamp(dy, -5 * dt, 5 * dt); f.g.position.copy(o.p); f.g.rotation.y = o.yaw;
   f.skate(o.ph, clamp(sp / 4, 0.08, 1)); let ax = -0.14, ay = 1.0, az = -0.3, bx = 0.42, by = 0.02, bz = -1.0; if (o.mode === 'swing') { o.t += dt; const k = o.t, a = k < 0.32 ? k / 0.32 : k < 0.44 ? 1 - (k - 0.32) / 0.12 * 1.9 : Math.max(-0.9, -0.9 + (k - 0.6) * 2); const u = clamp(a, -1, 1); P.twist = -u * 0.6; bx = 0.5 + Math.max(0, u) * 0.25; bz = -0.95 + u * 1.15; by = Math.abs(u) ** 1.6 * (u > 0 ? 0.95 : 0.6); az = -0.3 - u * 0.05; if (k > 1) o.mode = 'skate'; }
   else if (o.mode === 'cheer') { o.t += dt; const j = Math.abs(Math.sin(o.t * 7)); P.lean = 0.05; P.hip.y = 0.88 + j * 0.05; ax = -0.3; ay = 1.65 + j * 0.1; az = -0.15; bx = 0.5; by = 2.4; bz = -0.5; P.headPitch = 0.2; if (o.t > 2.2) o.mode = 'skate'; }
-  P.L.set(ax, ay, az); t1.set(bx, by, bz); P.R.copy(P.L).lerp(t1, 0.38); f.hold(P.L, t1, t2.set(1, 0.05, -0.15)); f.solve();
+  P.L.set(ax, ay, az); t1.set(bx, by, bz); P.R.copy(P.L).lerp(t1, 0.27); f.hold(P.L, t1, t2.set(1, 0.05, -0.15)); f.solve();
 }
 // 相手のキーパー：ふだんは構え、シュートの方向へ体を広げる
 const gk = { x: 0, ext: 0, sx: 0, sy: 0.3, down: 0, mode: 'set', t: 0 };
@@ -252,7 +257,7 @@ function update(rdt) {
   puck.g.position.copy(puck.p); const mv = puck.live && puck.v.lengthSq() > 4; if (mv) puck.g.rotation.y += dt * 14; puck.g.rotation.x = puck.p.y > 0.1 ? Math.sin(K.t * 20) * 0.25 : 0; puck.sh.position.set(puck.p.x, 0.006, puck.p.z); trail.push(W(puck.p)); trail.mesh.visible = mv; puck.g.visible = game.state === 'play'; puck.sh.visible = puck.g.visible;
   if (aimR.visible) { aimR.userData.t += dt; aimR.scale.setScalar(Math.max(1, 2.2 - aimR.userData.t * 2)); aimR.lookAt(K.head); }
   for (const l of lamps) { l.t -= rdt; const on = l.t > 0 && Math.sin(K.t * 18) > -0.2; l.b.material.color.setHex(on ? 0xff3040 : 0x4a0a10); l.gs.visible = on; } for (const n of nets) { n.t -= rdt; n.back.position.z = n.t > 0 ? -Math.sin(n.t * 10) * 0.08 * n.t : 0; }
-  hypeT = Math.max(0, hypeT - rdt); const ch = hypeT > 0 ? 1 : game.phase === 'shot' ? 0.4 : 0.05; crowd.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * (5.5 + i * 0.6) + i * 1.9)) * 0.4 * ch; });
+  hypeT = Math.max(0, hypeT - rdt); const ch = hypeT > 0 ? 1 : game.phase === 'shot' ? 0.4 : 0.05; crowd.forEach((im, i) => { im.position.y = Math.abs(Math.sin(K.t * (5.5 + (i % 4) * 0.6) + i * 1.9)) * 0.4 * ch; });
   K.beat.on = game.state === 'play'; K.beat.bpm = 132; K.beat.level = game.phase === 'shot' ? 3 : clamp(1 + Math.floor(game.combo / 2), 1, 3);
 }
 layout(); foe = TEAMS[LV.v - 1]; dressFoes(); formation(true); drawHud(); drawBig('ICE HOCKEY', 'VR あそび場');

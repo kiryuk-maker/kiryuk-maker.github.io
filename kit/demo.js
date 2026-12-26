@@ -1,6 +1,6 @@
 // お手本：説明の看板の横で、頭と両手だけの人形が操作を繰り返し見せる（文字を読まなくても動きが分かるように）
 import * as THREE from './vendor/three.module.js';
-import { Model, vmat, gloveGeo, roundBox, lathe, energyMat, makeTrail, joint, stretch } from './gfx.js?v=20261226a';
+import { Model, vmat, gloveGeo, roundBox, lathe, energyMat, makeTrail, joint, stretch } from './gfx.js?v=20261226b';
 
 const V3 = THREE.Vector3, S = Math.sin, TAU = Math.PI * 2;
 const ease = (k) => k * k * (3 - 2 * k), seg = (t, a, b) => ease(Math.max(0, Math.min(1, (t - a) / (b - a)))), mix = (a, b, k) => a + (b - a) * k;

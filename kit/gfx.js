@@ -215,6 +215,7 @@ export function vmat(o = {}) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRme;varying vec3 vRme;uniform float uTime,uSway;')
+      .replace('#include <color_vertex>', '#include <color_vertex>' + (matte ? '\n#ifdef USE_INSTANCING_COLOR\nif(aRme.y>.9)vColor.rgb=color.rgb;\n#endif' : '')) // matte の y=1 は「個体の色をかけない」印（観客の肌・髪）
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vRme=aRme;
 #ifdef USE_INSTANCING

@@ -1,5 +1,5 @@
 // HOME RUN：手に持ったバットで投球を打ち返す。振る速さと当たった位置で打球が変わり、柵越えでホームラン
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261226a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261226b';
 
 const K = createKit({ demo: 'homerun', sound: { music: 'organ', amb: ['crowd'], reverb: [1.9, 0.14], seed: 9 }, bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
   sky: { top: 0x050a1e, hor: 0x2a3a66, ground: 0x0a0f1c, exp: 0.5, sun: [0.35, 0.8, 0.45], stars: 0.8, cloud: 0.55, cloudCov: 0.5, cloudLit: 0x46557f, cloudDark: 0x141c38, city: 1.1, seed: 5.2 },

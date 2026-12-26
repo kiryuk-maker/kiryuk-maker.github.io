@@ -1,5 +1,7 @@
 // POSE MIRROR：正面の鏡にお手本のポーズが出る。拍に合わせて、頭と両手を同じ形に合わせる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261226a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261226b';
+import { fanGeos, fanStick } from '../kit/human.js?v=20261226b';
+const FANS = await fanGeos().catch(() => null), crowdGeo = (c, k) => (FANS ? fanStick(FANS, k, c) : personGeo(c));
 
 const K = createKit({ demo: 'pose', sound: { music: 'disco', amb: ['crowd'], reverb: [1.2, 0.12], seed: 23 }, bg: 0x140c26, fog: [12, 40], exposure: 1.1,
   sky: { top: 0x0a0618, hor: 0x2a1848, ground: 0x0a0614, exp: 0.5, neb: 0.4, stars: 0.4, seed: 1.9 },
@@ -36,7 +38,7 @@ const audience = [];
   const seat = new Model(); seat.add(roundBox(0.56, 0.12, 0.5, 0.05, 2), { c: 0xa01c34, r: 0.85, p: [0, 0.42, 0] }); seat.add(roundBox(0.56, 0.66, 0.12, 0.05, 2), { c: 0x8a1830, top: 0xc02c48, r: 0.85, p: [0, 0.76, 0.26], rot: [0.12, 0, 0] }); for (const s of [-1, 1]) seat.add(roundBox(0.06, 0.28, 0.46, 0.02, 1), { c: 0x3a2018, r: 0.6, p: [s * 0.31, 0.46, 0] });
   const pos = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 22; c++) { const x = -7.1 + c * 0.64 + (c > 10 ? 0.7 : 0); if (x < 7.6) pos.push([x, -0.85 + r * 0.34, 7.6 + r * 1.2]); }
   set.add(instances(seat.build(), vmat(), pos.length, (o, i) => { o.position.set(...pos[i]); }, false));
-  for (let g2 = 0; g2 < 3; g2++) { const im = instances(personGeo([COL.c, COL.r, 0][g2]), vmat({ matte: true }), 58, (o, i, c) => { const p = pos[Math.floor(R0() * pos.length)]; o.position.set(p[0], p[1] + 0.12, p[2]); o.rotation.y = Math.PI + (R0() - 0.5) * 0.4; c.setHSL(R0(), 0.4, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; set.add(im); audience.push(im); }
+  for (let g2 = 0; g2 < 3; g2++) { const im = instances(crowdGeo([COL.c, COL.r, 0][g2], g2), vmat({ matte: true }), 58, (o, i, c) => { const p = pos[Math.floor(R0() * pos.length)]; o.position.set(p[0], p[1] + 0.12, p[2]); o.rotation.y = Math.PI + (R0() - 0.5) * 0.4; c.setHSL(R0(), 0.4, 0.35 + R0() * 0.25); }, false); im.frustumCulled = false; set.add(im); audience.push(im); }
 }
 const frame = (() => { // 鏡の枠：金の額と電球
   const M = new Model(), gd = { c: 0xe0b050, r: 0.25, m: 1 }, w = 1.42, h = 1.27;
