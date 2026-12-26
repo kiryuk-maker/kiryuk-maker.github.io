@@ -1,11 +1,11 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261218e';
-import { makeDemo } from './demo.js?v=20261218e';
-import { makeAudio } from './audio.js?v=20261218e';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261218e';
+import { bakeSky } from './sky.js?v=20261226a';
+import { makeDemo } from './demo.js?v=20261226a';
+import { makeAudio } from './audio.js?v=20261226a';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261226a';
 export { THREE };
-export * from './gfx.js?v=20261218e';
+export * from './gfx.js?v=20261226a';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -119,7 +119,7 @@ export function createKit(opt = {}) {
       grip: renderer.xr.getControllerGrip(i), ray: renderer.xr.getController(i), root: new THREE.Group(),
       pos: new V3(), prev: new V3(), q: new THREE.Quaternion(), dir: new V3(0, 0, -1), rayPos: new V3(), rayQ: new THREE.Quaternion(),
       vel: new V3(), speed: 0, hist: Array.from({ length: 8 }, () => ({ p: new V3(), t: -1 })), hi: 0,
-      trigger: false, triggerDown: false, triggerUp: false, squeeze: false, squeezeDown: false, squeezeUp: false,
+      stick: { x: 0, y: 0 }, a: false, aDown: false, fl: 0, trigger: false, triggerDown: false, triggerUp: false, squeeze: false, squeezeDown: false, squeezeUp: false,
       active: false, source: null, fresh: true,
     };
     scene.add(h.grip, h.ray, h.root); h.root.visible = false;
@@ -148,9 +148,12 @@ export function createKit(opt = {}) {
     }
     h.q.setFromUnitVectors(FWD, h.dir);
   }
+  // スティックを倒した瞬間（PC は矢印キー）。K.flick.x / y に 1 コマだけ ±1 が入る
+  K.flick = { x: 0, y: 0 }; const arrows = []; addEventListener('keydown', (e) => { if (K.desk && !e.repeat && e.code.startsWith('Arrow')) arrows.push(e.code); });
   function updateHands(dt) {
+    K.flick.x = K.flick.y = 0; if (arrows.length) { const a = arrows.shift(); K.flick.x = a === 'ArrowRight' ? 1 : a === 'ArrowLeft' ? -1 : 0; K.flick.y = a === 'ArrowUp' ? 1 : a === 'ArrowDown' ? -1 : 0; }
     for (const h of K.hands) {
-      const pt = h.trigger, ps = h.squeeze;
+      const pt = h.trigger, ps = h.squeeze, pa = h.a;
       h.prev.copy(h.pos);
       if (K.xr) {
         h.active = !!h.source;
@@ -161,8 +164,9 @@ export function createKit(opt = {}) {
           h.dir.set(0, 0, -1).applyQuaternion(tq); h.rayQ.copy(tq);
           const gp = h.source.gamepad;
           h.trigger = !!gp && (gp.buttons[0]?.value || 0) > 0.5;
-          h.squeeze = !!gp && (gp.buttons[1]?.value || 0) > 0.5; h.menu = !!gp && !!gp.buttons[5]?.pressed;
-        } else { h.trigger = h.squeeze = false; }
+          h.squeeze = !!gp && (gp.buttons[1]?.value || 0) > 0.5; h.menu = !!gp && !!gp.buttons[5]?.pressed; h.a = !!gp && !!gp.buttons[4]?.pressed; h.stick.x = gp?.axes[2] || 0; h.stick.y = gp?.axes[3] || 0;
+          const m = Math.max(Math.abs(h.stick.x), Math.abs(h.stick.y)); if (m < 0.35) h.fl = 0; else if (m > 0.65 && !h.fl) { h.fl = 1; if (Math.abs(h.stick.x) > Math.abs(h.stick.y)) K.flick.x = Math.sign(h.stick.x); else K.flick.y = -Math.sign(h.stick.y); }
+        } else { h.trigger = h.squeeze = h.a = false; h.stick.x = h.stick.y = 0; }
       } else if (K.desk) {
         h.active = true;
         if (!(K.deskDrive && K.deskDrive(h, dt))) deskHand(h);
@@ -170,7 +174,7 @@ export function createKit(opt = {}) {
         h.squeeze = false;
       } else { h.active = false; h.trigger = h.squeeze = false; }
       h.triggerDown = h.trigger && !pt; h.triggerUp = !h.trigger && pt;
-      h.squeezeDown = h.squeeze && !ps; h.squeezeUp = !h.squeeze && ps;
+      h.aDown = h.a && !pa; h.squeezeDown = h.squeeze && !ps; h.squeezeUp = !h.squeeze && ps;
       // 速度は直近 0.06 秒ぶんの移動から出す（投げる・殴る判定用）
       if (h.fresh || !h.active) { for (const e of h.hist) e.t = -1; h.prev.copy(h.pos); h.fresh = !h.active; }
       h.hi = (h.hi + 1) % h.hist.length; h.hist[h.hi].p.copy(h.pos); h.hist[h.hi].t = K.t;
@@ -419,7 +423,7 @@ export function createKit(opt = {}) {
   const board = canvasPlane(2.2, 1.24, 1024, 576);
   board.mesh.visible = false; board.mesh.renderOrder = 10; scene.add(board.mesh);
   K.slab = slab; board.mesh.add(slab(2.2, 1.24));
-  K.showBoard = (title, lines = [], color = '#ffffff', dist = 2.4) => {
+  K.showBoard = (title, lines = [], color = '#ffffff', dist = 2.4, keep = false) => {
     res = null;
     const { ctx, cv } = board;
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -437,21 +441,21 @@ export function createKit(opt = {}) {
       while (ctx.measureText(L.t).width > 950 && sz > 22) { sz -= 2; ctx.font = `${L.w || 700} ${sz}px ${FONT}`; }
       ctx.fillStyle = L.color || '#e8ecf5'; ctx.fillText(L.t, 512, y); y += sz * 1.35;
     }
-    board.tex.needsUpdate = true; board.mesh.visible = true;
+    board.tex.needsUpdate = true; if (keep && board.mesh.visible) return; board.mesh.visible = true;
     K.frontOf(dist, -0.05, board.mesh.position); board.mesh.lookAt(K.head.x, board.mesh.position.y, K.head.z);
   };
   K.hideBoard = () => { board.mesh.visible = false; res = null; };
   // 結果画面：得点が回って増え、最後にランクの判が押される。q は出来ばえ 0〜1
   const RANKS = [['S', 0.9, '#ffd23a'], ['A', 0.75, '#ff4fd8'], ['B', 0.55, '#34dcff'], ['C', 0.35, '#5dff8a'], ['D', -1, '#9aa3b8']];
   let res = null;
-  K.finish = ({ key, game, q = 0, title = 'TIME UP', stat = [], color = '#ffffff' }) => {
+  K.finish = ({ key, game, q = 0, title = 'TIME UP', stat = [], color = '#ffffff', keepTitle = false }) => {
     const score = game.score, prev = best(key), rec = score > prev; if (rec) { game.best = score; setBest(key, score); }
     let hist = []; try { hist = JSON.parse(localStorage.getItem('vrmini.hist.' + key) || '[]'); } catch (_) { /* 壊れた記録は捨てる */ }
     if (!Array.isArray(hist)) hist = []; if (!hist.length && prev > 0) hist.push(prev);
     hist.push(score); hist.sort((a, b) => b - a); hist = hist.slice(0, 5); localStorage.setItem('vrmini.hist.' + key, JSON.stringify(hist));
     const R = RANKS.find((r) => q >= r[1]), order = 'DCBAS', old = localStorage.getItem('vrmini.rank.' + key) || ''; if (order.indexOf(R[0]) > (old ? order.indexOf(old) : -1)) localStorage.setItem('vrmini.rank.' + key, R[0]);
     game.lockT = Math.max(game.lockT, 2); K.showBoard(title, [], color);
-    res = { t: 0, last: -1, score, rec, prev, R, title: rec ? 'NEW RECORD!' : title, stat, color: rec ? '#ffd23a' : color, hist, at: hist.indexOf(score), stamped: false, beep: 0 };
+    res = { t: 0, last: -1, score, rec, prev, R, title: rec && !keepTitle ? 'NEW RECORD!' : title, stat, color: rec ? '#ffd23a' : color, hist, at: hist.indexOf(score), stamped: false, beep: 0 };
     A.jingle.over(); drawResult();
   };
   function drawResult() {
@@ -478,6 +482,7 @@ export function createKit(opt = {}) {
   // 看板が出ている間に B / Y を長押しすると、VR を終えて一覧へ戻る（PC は Esc）
   const backP = canvasPlane(0.9, 0.2, 512, 114); backP.mesh.visible = false; backP.mesh.renderOrder = 11; scene.add(backP.mesh); let backT = 0, backDraw = -1;
   const goList = () => { const go = () => { location.href = opt.list || '../vr-mini/'; }, s = renderer.xr.getSession?.(); if (s) { s.addEventListener('end', go); s.end().catch(go); setTimeout(go, 1200); } else go(); };
+  K.level = (key, n, d = 1) => { const L = { n, v: clamp(+(localStorage.getItem('vrmini.lv.' + key) || d), 1, n), set(v) { L.v = clamp(v, 1, n); localStorage.setItem('vrmini.lv.' + key, L.v); return L.v; } }; return L; };
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && K.desk && board.mesh.visible) goList(); });
   function updateBack(dt) {
     const on = K.xr && board.mesh.visible && K.hands.some((h) => h.active && h.menu); backT = on ? backT + dt : 0; backP.mesh.visible = on; if (!on) { backDraw = -1; return; }
@@ -485,6 +490,13 @@ export function createKit(opt = {}) {
     backP.mesh.position.set(0, -0.76, 0.06).applyQuaternion(board.mesh.quaternion).add(board.mesh.position); backP.mesh.quaternion.copy(board.mesh.quaternion);
     if (backT > 0.8) { backT = -99; A.fx.chime(4); goList(); }
   }
+  // 両手の上に出す操作の説明（看板が出ている間だけ）。K.tips({ left: [...], right: [...] })
+  const tips = {}; K.tips = (o) => { for (const sd of ['left', 'right']) { const L = o[sd] || []; const p = (tips[sd] ||= (() => { const q = canvasPlane(0.27, 0.135, 768, 384); q.mesh.visible = false; q.mesh.renderOrder = 12; scene.add(q.mesh); return q; })()), x = p.ctx; p.n = L.length; x.clearRect(0, 0, 768, 384); if (!L.length) continue; x.fillStyle = 'rgba(8,11,24,.88)'; x.beginPath(); x.roundRect(6, 6, 756, 372, 34); x.fill(); x.lineWidth = 5; x.strokeStyle = sd === 'left' ? '#34dcff' : '#ffa43a'; x.stroke(); x.textBaseline = 'middle'; const h = 372 / L.length; L.forEach(([k, v], i) => { const y = 6 + h * (i + 0.5); x.textAlign = 'left'; x.font = `800 46px ${FONT}`; x.fillStyle = '#ffd23a'; x.fillText(k, 36, y); let s = 46; x.font = `700 ${s}px ${FONT}`; while (x.measureText(v).width > 440 && s > 20) { s -= 2; x.font = `700 ${s}px ${FONT}`; } x.fillStyle = '#ffffff'; x.fillText(v, 290, y); }); p.tex.needsUpdate = true; } };
+  function updateTips() { for (const sd in tips) { const p = tips[sd], h = K.hands.find((q) => q.side === sd), on = K.xr && board.mesh.visible && !res && p.n > 0 && !!h?.active; p.mesh.visible = on; if (on) { p.mesh.position.copy(h.pos); p.mesh.position.y += 0.16; p.mesh.lookAt(K.head); } } }
+  // 場面の切り替え：いったん暗くして fn を呼び、明るく戻す（移動で酔わせないため）
+  const dark = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); dark.renderOrder = 1000; dark.frustumCulled = false; dark.visible = false; scene.add(dark); let dkT = -1, dkF = null;
+  K.blink = (fn) => { if (dkF) dkF(); dkT = 0; dkF = fn; dark.visible = true; };
+  function updateBlink(dt) { if (dkT < 0) return; dkT += dt; if (dkT > 0.3 && dkF) { const f = dkF; dkF = null; f(); } dark.position.copy(K.head); dark.material.opacity = dkT < 0.25 ? dkT / 0.25 : dkT < 0.42 ? 1 : 1 - (dkT - 0.42) / 0.4; if (dkT > 0.82) { dkT = -1; dark.visible = false; } }
   const rp = new V3();
   function updateResult(dt) {
     if (!res) return; const r = res; r.t += dt; if (r.t > 12 && r.stamped) return;
@@ -605,7 +617,7 @@ export function createKit(opt = {}) {
     update(dt, K.t); updateGloves();
     for (const u of anims) u.value = K.t;
     updateBeat(); updateListener(dt);
-    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt); updateResult(dt); updateBack(dt); demo?.update(dt, board.mesh.visible && !res, board.mesh, K.head.y);
+    updateParts(dt); updateRings(dt); updatePops(dt); updateHype(dt); updateResult(dt); updateBack(dt); updateTips(); updateBlink(dt); demo?.update(dt, board.mesh.visible && !res, board.mesh, K.head.y);
     // VR 中の影は 2 フレームに 1 回だけ描き直す（動かない影は最初の 1 回だけ）
     if (K.quality >= 2 && !K.staticShadow) { if (K.xr) { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = (fn & 1) === 0; } else renderer.shadowMap.autoUpdate = true; }
     fn++; if (!K.forceDt) { renderer.render(scene, camera); pinPrograms(); }

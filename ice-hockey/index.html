@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ICE HOCKEY</title>
+<link rel="stylesheet" href="../kit/page.css?v=20261226a">
+<style>:root { --c1: #34dcff; --c2: #ff4fd8; }</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <h1>ICE HOCKEY</h1>
+    <p class="sub">シュートとゴール前の守りを交代する 3 ピリオドの試合</p>
+    <ul>
+      <li><b class="k">攻め</b>：味方のパスを棒で受けて、キーパーのいない所へ打つ。そのまま打ち込むと <b class="k">ONE TIMER</b></li>
+      <li><b class="k">守り</b>：キーパーになって、グローブ・ブロッカー・体・棒で止める</li>
+      <li>棒は両手で持つ。長さは氷に届くよう自動で変わる</li>
+      <li>相手チームは 5 段階。同点なら 1 本ずつの延長</li>
+    </ul>
+    <table class="ctl">
+      <caption>Quest（Oculus Touch）コントローラー</caption>
+      <tr><th>トリガー</th><td>スタート（引いた手が棒の下側）</td></tr>
+      <tr><th>トリガー（攻め）</th><td>引いている間パックを棒に付けて運ぶ。振りながら離すとシュート</td></tr>
+      <tr><th>トリガー（守り）</th><td>グローブを閉じてつかむ（CATCH は得点 2 倍）</td></tr>
+      <tr><th>スティック 左右</th><td>相手チームを選ぶ（開始前）</td></tr>
+      <tr><th>A / X</th><td>立つ位置を合わせ直す</td></tr>
+      <tr><th>B / Y 長押し</th><td>一覧へ戻る（看板が出ている間）</td></tr>
+    </table>
+    <div class="btns">
+      <button id="vr" disabled>VR で遊ぶ</button>
+      <button id="pc" disabled data-t="PC で試す">準備中…</button>
+    </div>
+    <p class="note" id="vrnote">Quest のブラウザで開くと「VR で遊ぶ」が押せます。<br>
+      PC 操作：マウスで棒とグローブを動かす。攻めは押してためて、離すとマウスの先へシュート</p>
+  </div>
+</div>
+<p class="back"><a href="../vr-sports/">← VR スポーツ一覧</a></p>
+<script type="module" src="./main.js?v=20261226a"></script>
+</body>
+</html>

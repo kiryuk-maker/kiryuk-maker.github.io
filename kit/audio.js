@@ -14,6 +14,8 @@ const STYLES = {
   epic: { root: 38, prog: [0, -4, -2, 0], minor: true, drums: 1.2, bass: 'sawtooth', lead: 'organ', pad: 0.9 },
   night: { root: 45, prog: [0, 5, 9, 7], drums: 0.25, bass: 'sine', lead: 'bell', pad: 1.3 },
   disco: { root: 45, prog: [0, 5, -2, 3], minor: true, drums: 1.1, bass: 'square', lead: 'pluck', pad: 0.5, octave: true },
+  onsen: { root: 50, prog: [0, 5, 0, 7], drums: 0.4, bass: 'triangle', lead: 'pluck', pad: 0.2, oom: true },
+  rink: { root: 40, prog: [0, 0, 3, 5], minor: true, drums: 1.2, bass: 'sawtooth', lead: 'organ', pad: 0.4 },
   farm: { root: 43, prog: [0, 5, 0, 7], drums: 0.6, bass: 'triangle', lead: 'pluck', pad: 0.15, oom: true },
 };
 

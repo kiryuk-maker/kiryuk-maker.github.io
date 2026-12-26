@@ -20,3 +20,7 @@ button { font: inherit; font-size: 18px; font-weight: 700; padding: 12px 26px; b
 .back { position: fixed; left: 12px; top: 10px; margin: 0; font-size: 13px; }
 .back a { color: #7d869b; }
 b.k { color: var(--c1); }
+.ctl { width: 100%; border-collapse: collapse; margin: 14px 0 4px; font-size: 14px; text-align: left; }
+.ctl caption { text-align: left; font-weight: 800; color: var(--c1); padding: 0 0 6px; }
+.ctl th { width: 34%; padding: 5px 10px 5px 0; vertical-align: top; color: #fff; font-weight: 700; border-top: 1px solid rgba(255,255,255,.12); }
+.ctl td { padding: 5px 0; color: #c6cde0; border-top: 1px solid rgba(255,255,255,.12); }

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PING PONG</title>
+<link rel="stylesheet" href="../kit/page.css?v=20261226a">
+<style>:root { --c1: #ffa43a; --c2: #34dcff; }</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <h1>PING PONG</h1>
+    <p class="sub">温泉宿の卓球台で 11 点の試合</p>
+    <ul>
+      <li>相手は 5 人。勝つと次の相手に進む</li>
+      <li>球が自分の台で 1 回弾んでから打ち返す</li>
+      <li>速く振ると速い球、下から上へこすると <b class="k">DRIVE</b>、上から下へ切ると <b class="k">CUT</b>、高い球を強く打つと <b class="k">SMASH</b></li>
+      <li>サーブは 2 本ずつ交代。10 対 10 からは 2 点差がつくまで</li>
+    </ul>
+    <table class="ctl">
+      <caption>Quest（Oculus Touch）コントローラー</caption>
+      <tr><th>トリガー</th><td>スタート（引いた手がラケット）。反対の手で引くと、サーブの球が上がる</td></tr>
+      <tr><th>スティック 左右</th><td>相手を選ぶ（開始前）</td></tr>
+      <tr><th>スティック 上下</th><td>台の高さ（開始前）。グリップを握りながらだとラケットの角度</td></tr>
+      <tr><th>A / X</th><td>立つ位置を合わせ直す</td></tr>
+      <tr><th>B / Y 長押し</th><td>一覧へ戻る（看板が出ている間）</td></tr>
+    </table>
+    <div class="btns">
+      <button id="vr" disabled>VR で遊ぶ</button>
+      <button id="pc" disabled data-t="PC で試す">準備中…</button>
+    </div>
+    <p class="note" id="vrnote">Quest のブラウザで開くと「VR で遊ぶ」が押せます。<br>
+      PC 操作：マウスでラケットを動かし、クリックで球を上げる・振る。矢印キーで相手と台の高さ</p>
+  </div>
+</div>
+<p class="back"><a href="../vr-sports/">← VR スポーツ一覧</a></p>
+<script type="module" src="./main.js?v=20261226a"></script>
+</body>
+</html>

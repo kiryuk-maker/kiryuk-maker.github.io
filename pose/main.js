@@ -1,5 +1,5 @@
 // POSE MIRROR：正面の鏡にお手本のポーズが出る。拍に合わせて、頭と両手を同じ形に合わせる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261218e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, roundBox, lathe, planarUV, lumpy, energyMat, beamMesh, joint, stretch, instances, personGeo, rnd } from '../kit/vrkit.js?v=20261226a';
 
 const K = createKit({ demo: 'pose', sound: { music: 'disco', amb: ['crowd'], reverb: [1.2, 0.12], seed: 23 }, bg: 0x140c26, fog: [12, 40], exposure: 1.1,
   sky: { top: 0x0a0618, hor: 0x2a1848, ground: 0x0a0614, exp: 0.5, neb: 0.4, stars: 0.4, seed: 1.9 },
