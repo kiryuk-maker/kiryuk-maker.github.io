@@ -1,6 +1,7 @@
 // PING PONG：温泉宿の卓球台で 5 人の相手と 11 点の試合。ラケットの向き・振る速さ・こする向きで球筋が変わる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261226a';
-import { makeFigure, racketParts } from '../kit/figure.js?v=20261226a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261226b';
+import { makeFigure, racketParts } from '../kit/figure.js?v=20261226b';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261226b';
 
 const K = createKit({ demo: 'pingpong', list: '../vr-sports/', sound: { music: 'onsen', amb: ['water'], reverb: [0.7, 0.13], seed: 21 }, bg: 0x141a30, fog: [14, 60], exposure: 1.06,
   sky: { top: 0x0a1230, hor: 0x3a4a80, ground: 0x1a2236, exp: 0.55, sun: [0.7, 0.35, -0.3], stars: 0.7, cloud: 0.5, cloudCov: 0.45, cloudLit: 0x5a6a9a, cloudDark: 0x1a2240, seed: 8.1 },
@@ -18,7 +19,7 @@ const FOES = [
   { name: '元国体選手', T: 0.52, spd: 3.6, react: 0.12, err: 0.07, aim: 0.58, spin: 0.8, tol: 1.45, mix: 0.5, c1: 0x2a2f48, c2: 0xc8d0e8, c3: 0xd8463c, style: 'band', hair: 0x15110f },
   { name: '湯けむり仙人', T: 0.45, spd: 4.5, react: 0.09, err: 0.045, aim: 0.64, spin: 1, tol: 1.15, mix: 0.4, c1: 0x6a4aa0, c2: 0xe8dcff, c3: 0xffd23a, style: 'bald', hair: 0xe8ecf4 },
 ];
-const LV = K.level('pingpong', FOES.length); let foe = FOES[LV.v - 1];
+const LV = K.level('pingpong', FOES.length); const HU = {}, human = (n) => (HU[n] ||= loadHumans(['yu_' + n]).then(() => true, (e) => { console.warn(e); return false; })); human(LV.v); /* 相手のモデルは選んだ人だけ先に読む */ let foe = FOES[LV.v - 1];
 
 // ===== 部屋（台の中心の床が原点） =====
 const room = new THREE.Group(); scene.add(room);
@@ -107,8 +108,14 @@ function poseRacket(h, dt) {
 
 // ===== 相手の人形 =====
 let foeFig = null; const O = { x: 0, z: -TL - 0.62, tx: 0, rx: 0.3, ry: 1, rz: -TL - 0.2, swing: -1, plan: null, mood: 0, cheer: 0 };
-const figs = {}; function setFoe() { foe = FOES[LV.v - 1]; if (foeFig) foeFig.g.visible = false; foeFig = figs[LV.v] ||= (() => { const f = makeFigure({ kind: 'yukata', c1: foe.c1, c2: foe.c2, c3: foe.c3, style: foe.style, hair: foe.hair }); f.g.rotation.y = Math.PI; room.add(f.g); return f; })(); foeFig.g.visible = true; }
+const figs = {}, HOK = { [LV.v]: await human(LV.v) }, SKIN = [0xeebb96, 0xf0c2a0, 0xf8d2b8, 0xd49a70, 0xe0aa86];
+function setFoe() { const n = LV.v; if (HOK[n] === undefined) { human(n).then((ok) => { HOK[n] = ok; if (LV.v === n) setFoe(); }); foe = FOES[n - 1]; if (foeFig) return; } foe = FOES[LV.v - 1]; if (foeFig) foeFig.g.visible = false; foeFig = figs[LV.v] ||= (() => { const M = new Model(); racketParts((g, o) => M.add(g, o)); const f = HOK[LV.v] ? makeHuman({ model: 'yu_' + LV.v, c1: foe.c1, c2: foe.c2, c3: foe.c3, skin: SKIN[LV.v - 1], grips: 'R', keep: true, recv: true, prop: M.mesh(vmat({ matte: true })) }) : makeFigure({ kind: 'yukata', c1: foe.c1, c2: foe.c2, c3: foe.c3, style: foe.style, hair: foe.hair }); f.g.rotation.y = Math.PI; if (f.low) { K.lowHide.push(f.low); if (K.quality <= 0) f.low.visible = false; } room.add(f.g); return f; })(); foeFig.g.visible = true; if (guests[0].cur) setGuests(); }
+// 見物の客も同じ人物モデルに差しかえる（いまの相手と同じ人は出さない）
+const guests = [[-3.3, -2.9, 0.9, 4, 1], [3.35, -3.6, -0.8, 3, 2], [3.3, 1.7, -1.9, 1, 5], [-2.9, 3.5, 2.6, 5, 4], [-1.5, 3.7, 3.0, 2, 1], [3.2, 3.6, -2.7, 3, 5]].map(([x, z, ry, a, b], i) => ({ x, z, ry, a, b, i, f: {}, cur: null })), GC = [[0x3a5a88, 0xc8d8f0, 0x8a3a2a], [0xe8e0f0, 0xb88ad0, 0x6a3a8a], [0x4a7a5a, 0xd8ecd0, 0xe0c878], [0x8a6a40, 0xf0e0c0, 0x2a2a38], [0x5a4a8a, 0xd8d0f0, 0xd8d8e0], [0xf0d8c0, 0xd86a4a, 0xb82a3a]];
+function setGuests() { for (const q of guests) { const n = q.a === LV.v ? q.b : q.a; if (!HOK[n]) continue; if (q.cur) q.cur.g.visible = false; q.cur = q.f[n] ||= (() => { const c = GC[q.i], f = makeHuman({ model: 'yu_' + n, lod: 1, c1: c[0], c2: c[1], c3: c[2], skin: SKIN[n - 1] }); f.g.position.set(q.x, q.z > 3 ? 0.34 : 0, q.z); f.g.rotation.y = q.ry + Math.PI; room.add(f.g); return f; })(); q.cur.g.visible = true; } if (guests.every((q) => q.cur)) fans.visible = false; }
+let gt = 0; function animGuests(dt) { if (!guests[0].cur || (gt += dt) < 0.03) return; gt = 0; const t = K.t; for (const q of guests) { if (!q.cur) continue; const f = q.cur, P = f.P; f.stand(t + q.i * 1.7); P.headYaw = Math.sin(t * 0.7 + q.i * 2) * 0.12; const c = O.cheer > 0 || q.i % 3 === 1 ? 1 : 0; if (c) { const w = Math.abs(Math.sin(t * 9 + q.i)) * 0.07 + 0.045; P.L.set(-w, 1.2, -0.32); P.R.set(w, 1.2, -0.32); f.palm = { L: [1, 0, 0.1], R: [-1, 0, 0.1] }; } else { f.palm = {}; P.L.set(-0.1, 0.98, -0.2); P.R.set(0.12, 0.96, -0.2); } f.solve(); } }
 function animFoe(dt) {
+  animGuests(dt);
   const f = foeFig, P = f.P; O.x += clamp(O.tx - O.x, -foe.spd * dt, foe.spd * dt); const mv = clamp((O.tx - O.x) * 3, -1, 1); f.g.position.set(O.x, 0, O.z); f.stand(K.t);
   P.hip.y = 0.84 + Math.abs(Math.sin(K.t * 7)) * 0.02 * (ball.live ? 1 : 0.2); P.lean = 0.24; P.roll = -mv * 0.1; const st = Math.sin(K.t * 11) * Math.abs(mv); P.fL.set(-0.13 + st * 0.05, Math.max(0, st) * 0.05, -0.03); P.fR.set(0.13 + st * 0.05, Math.max(0, -st) * 0.05, 0.03);
   // 人形は 180° 回っているので、部屋の x は符号が反対
@@ -271,7 +278,7 @@ function update(rdt) {
   fans.position.y = O.cheer > 0 ? Math.abs(Math.sin(K.t * 8)) * 0.05 : 0;
   K.beat.on = vis; K.beat.bpm = 104 + Math.min(24, game.rally * 2); K.beat.level = clamp(Math.floor(game.rally / 4) + 1, 1, 3);
 }
-layout(); setFoe(); drawHud();
+layout(); setFoe(); drawHud(); setTimeout(async () => { for (let n = 1; n <= FOES.length; n++) HOK[n] = await human(n); setGuests(); }, 1500); /* 残りの相手も裏で読んでおく */
 K.bindOverlay({ vrNote: '立って遊びます。前に 1m・左右に 1.5m ほど空けて、ストラップを手首に付けてください。', onStart: () => { layout(); game.state = 'ready'; game.lockT = 0.4; readyBoard(); }, onEnd: () => { game.state = 'ready'; game.phase = 'idle'; ball.live = false; K.hideBoard(); } });
 K.start(update);
 if (DEBUG) window.__g = { K, game, ball, racket, O, room, FOES, LV, run: K.run, startGame, foe: () => foe, th: () => TH };
