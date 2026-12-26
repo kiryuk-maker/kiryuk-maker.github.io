@@ -1,0 +1,241 @@
+{
+  "speciesId": "sp_fuuro",
+  "imageWidth": 1774,
+  "imageHeight": 887,
+  "columns": 4,
+  "rows": 2,
+  "facing": "screen-down-left",
+  "cameraElevationDegrees": 30,
+  "frameOrder": [
+    "idle-neutral",
+    "idle-breath-blink",
+    "move-contact",
+    "move-passing",
+    "attack-anticipation",
+    "attack-strike",
+    "hit-recoil",
+    "defeat"
+  ],
+  "alphaStatistics": {
+    "transparentPixels": 1234067,
+    "opaquePixels": 344,
+    "partiallyTransparentPixels": 339127
+  },
+  "boundsConvention": "frame-local, right and bottom exclusive",
+  "frames": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "width": 443,
+      "height": 443,
+      "alphaBounds": {
+        "left": 0,
+        "top": 30,
+        "right": 443,
+        "bottom": 442
+      },
+      "bodyBoundsAlpha32": {
+        "left": 123,
+        "top": 97,
+        "right": 344,
+        "bottom": 377
+      },
+      "nonTransparentCellBorderPixels": 18,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 221.5,
+        "y": 376,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 1,
+      "x": 443,
+      "y": 0,
+      "width": 444,
+      "height": 443,
+      "alphaBounds": {
+        "left": 0,
+        "top": 9,
+        "right": 444,
+        "bottom": 443
+      },
+      "bodyBoundsAlpha32": {
+        "left": 132,
+        "top": 139,
+        "right": 364,
+        "bottom": 377
+      },
+      "nonTransparentCellBorderPixels": 32,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 222.0,
+        "y": 376,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 2,
+      "x": 887,
+      "y": 0,
+      "width": 443,
+      "height": 443,
+      "alphaBounds": {
+        "left": 1,
+        "top": 23,
+        "right": 443,
+        "bottom": 443
+      },
+      "bodyBoundsAlpha32": {
+        "left": 92,
+        "top": 139,
+        "right": 332,
+        "bottom": 387
+      },
+      "nonTransparentCellBorderPixels": 47,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 221.5,
+        "y": 386,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 3,
+      "x": 1330,
+      "y": 0,
+      "width": 444,
+      "height": 443,
+      "alphaBounds": {
+        "left": 0,
+        "top": 21,
+        "right": 436,
+        "bottom": 443
+      },
+      "bodyBoundsAlpha32": {
+        "left": 117,
+        "top": 96,
+        "right": 354,
+        "bottom": 363
+      },
+      "nonTransparentCellBorderPixels": 46,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 222.0,
+        "y": 362,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 4,
+      "x": 0,
+      "y": 443,
+      "width": 443,
+      "height": 444,
+      "alphaBounds": {
+        "left": 0,
+        "top": 7,
+        "right": 443,
+        "bottom": 420
+      },
+      "bodyBoundsAlpha32": {
+        "left": 110,
+        "top": 164,
+        "right": 343,
+        "bottom": 344
+      },
+      "nonTransparentCellBorderPixels": 8,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 221.5,
+        "y": 343,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 5,
+      "x": 443,
+      "y": 443,
+      "width": 444,
+      "height": 444,
+      "alphaBounds": {
+        "left": 0,
+        "top": 0,
+        "right": 444,
+        "bottom": 430
+      },
+      "bodyBoundsAlpha32": {
+        "left": 53,
+        "top": 110,
+        "right": 393,
+        "bottom": 360
+      },
+      "nonTransparentCellBorderPixels": 20,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 222.0,
+        "y": 359,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 6,
+      "x": 887,
+      "y": 443,
+      "width": 443,
+      "height": 444,
+      "alphaBounds": {
+        "left": 1,
+        "top": 0,
+        "right": 443,
+        "bottom": 424
+      },
+      "bodyBoundsAlpha32": {
+        "left": 89,
+        "top": 82,
+        "right": 355,
+        "bottom": 345
+      },
+      "nonTransparentCellBorderPixels": 51,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 221.5,
+        "y": 344,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    },
+    {
+      "index": 7,
+      "x": 1330,
+      "y": 443,
+      "width": 444,
+      "height": 444,
+      "alphaBounds": {
+        "left": 0,
+        "top": 0,
+        "right": 428,
+        "bottom": 425
+      },
+      "bodyBoundsAlpha32": {
+        "left": 71,
+        "top": 179,
+        "right": 367,
+        "bottom": 335
+      },
+      "nonTransparentCellBorderPixels": 42,
+      "maxCellBorderAlpha": 1,
+      "suggestedAnchor": {
+        "x": 222.0,
+        "y": 334,
+        "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+      }
+    }
+  ],
+  "qa": {
+    "visibleBorderLeaksAtAlpha32": false,
+    "pngModified": false,
+    "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+    "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+  }
+}

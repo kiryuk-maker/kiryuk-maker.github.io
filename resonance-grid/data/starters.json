@@ -1,0 +1,2790 @@
+{
+  "schemaVersion": 1,
+  "name": "RESONANCE GRID / Starter Collection",
+  "coordinateSystem": "grid x,y; 2:1 isometric board; sprite faces screen-down-left; flip horizontally for screen-right",
+  "notes": "各個体8ポーズ。能力値はゲーム定義の基礎値（レベル補正前）。画像とmetadataのパスはこのJSONからの相対パス。選択・戦闘とも同じ原画を使用。",
+  "units": [
+    {
+      "id": "sp_hibachi",
+      "displayName": "ヒバチ",
+      "rarity": "SR",
+      "element": "fire",
+      "movementType": "walk",
+      "baseStats": {
+        "hp": 225,
+        "atk": 27,
+        "def": 19,
+        "mag": 9,
+        "mdef": 12,
+        "mov": 4,
+        "rng": 1,
+        "crit": 4,
+        "acc": 3,
+        "eva": 3
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_melee_fire",
+      "skillIds": [
+        "skill_strike_fire",
+        "skill_guard"
+      ],
+      "traitIds": [
+        "trait_crit_edge"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_hibarai",
+          "level": 18,
+          "branchLabel": "俊敏型"
+        },
+        {
+          "toSpeciesId": "sp_engou",
+          "level": 18,
+          "branchLabel": "高火力型"
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "掌に乗る大きさの獣。機嫌がいいと尾の先で小さな火花を弾く。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "近接アタッカー",
+        "note": "火花の色で体調が分かるらしい。所有者はだいたい勝手に見分けられるようになる。"
+      },
+      "shape": "beast",
+      "skills": [
+        {
+          "id": "atk_melee_fire",
+          "displayName": "灼爪",
+          "description": "射程1の物理通常攻撃。必中。",
+          "damageType": "physical",
+          "element": "fire",
+          "power": 12,
+          "atkScale": 1,
+          "defScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 1,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true,
+          "usableAsReaction": true
+        },
+        {
+          "id": "skill_strike_fire",
+          "displayName": "爆裂衝",
+          "description": "単体へ強力な物理攻撃。燃焼を付与することがある。CD3。",
+          "damageType": "physical",
+          "element": "fire",
+          "power": 26,
+          "atkScale": 1.25,
+          "defScale": 0.8,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 1,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "burn",
+              "duration": 2,
+              "chance": 0.6
+            }
+          ],
+          "tags": [
+            "strike"
+          ]
+        },
+        {
+          "id": "skill_guard",
+          "displayName": "防殻構え",
+          "description": "自身の被ダメージを次の自分のフェイズまで大きく下げる。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "self",
+            "min": 0,
+            "max": 0
+          },
+          "area": {
+            "shape": "single",
+            "size": 0,
+            "includeSelf": true
+          },
+          "target": "self",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "guard_stance",
+              "duration": 2,
+              "toSelf": true
+            }
+          ],
+          "tags": [
+            "defense"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_crit_edge",
+          "displayName": "刃鳴り",
+          "description": "クリティカル率が上がる。",
+          "statMultipliers": {
+            "crit": 2
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_hibachi.png",
+        "metadata": "sprites/sp_hibachi.json",
+        "sha256": "7ff2eec00222cb730e506875d32d91c7377dc814b1336597815d01e185cf78aa",
+        "speciesId": "sp_hibachi",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 1093349,
+          "opaquePixels": 577,
+          "partiallyTransparentPixels": 479612,
+          "totalPixels": 1573538
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 23,
+              "top": 29,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 114,
+              "top": 45,
+              "right": 398,
+              "bottom": 372
+            },
+            "nonTransparentCellBorderPixels": 30,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 371,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 21,
+              "right": 444,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 101,
+              "top": 135,
+              "right": 409,
+              "bottom": 373
+            },
+            "nonTransparentCellBorderPixels": 69,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 372,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 23,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 80,
+              "top": 51,
+              "right": 377,
+              "bottom": 382
+            },
+            "nonTransparentCellBorderPixels": 47,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 381,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 15,
+              "right": 434,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 86,
+              "top": 91,
+              "right": 392,
+              "bottom": 369
+            },
+            "nonTransparentCellBorderPixels": 30,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 368,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 39,
+              "top": 0,
+              "right": 443,
+              "bottom": 428
+            },
+            "bodyBoundsAlpha32": {
+              "left": 56,
+              "top": 25,
+              "right": 402,
+              "bottom": 375
+            },
+            "nonTransparentCellBorderPixels": 16,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 374,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 444,
+              "bottom": 444
+            },
+            "bodyBoundsAlpha32": {
+              "left": 35,
+              "top": 69,
+              "right": 414,
+              "bottom": 393
+            },
+            "nonTransparentCellBorderPixels": 68,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 392,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 443,
+              "bottom": 418
+            },
+            "bodyBoundsAlpha32": {
+              "left": 73,
+              "top": 71,
+              "right": 405,
+              "bottom": 379
+            },
+            "nonTransparentCellBorderPixels": 39,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 378,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 426,
+              "bottom": 420
+            },
+            "bodyBoundsAlpha32": {
+              "left": 62,
+              "top": 173,
+              "right": 394,
+              "bottom": 346
+            },
+            "nonTransparentCellBorderPixels": 34,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 345,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sp_minamo",
+      "displayName": "ミナモ",
+      "rarity": "SR",
+      "element": "water",
+      "movementType": "float",
+      "baseStats": {
+        "hp": 190,
+        "atk": 9,
+        "def": 15,
+        "mag": 22,
+        "mdef": 26,
+        "mov": 4,
+        "rng": 2,
+        "crit": 0,
+        "acc": 3,
+        "eva": 4
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_magic_water",
+      "skillIds": [
+        "skill_heal_small",
+        "skill_barrier"
+      ],
+      "traitIds": [
+        "trait_water_native"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_minazuki",
+          "level": 18
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "水面の張力で立つ幼体。人の手のひらの上でもうまく乗る。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "支援・回復"
+      },
+      "shape": "aquatic",
+      "skills": [
+        {
+          "id": "atk_magic_water",
+          "displayName": "波紋",
+          "description": "射程2の魔法通常攻撃。必中。",
+          "damageType": "magical",
+          "element": "water",
+          "power": 11,
+          "magScale": 0.95,
+          "mdefScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 2,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true
+        },
+        {
+          "id": "skill_heal_small",
+          "displayName": "共鳴治癒",
+          "description": "味方1体を回復する。CD2。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 2
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 2
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "ally",
+          "effects": [
+            {
+              "kind": "heal",
+              "power": 24,
+              "amount": 0.75
+            }
+          ],
+          "tags": [
+            "heal"
+          ]
+        },
+        {
+          "id": "skill_barrier",
+          "displayName": "障壁展開",
+          "description": "味方1体へバリアを張る。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 0,
+            "max": 3
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "ally",
+          "effects": [
+            {
+              "kind": "shield",
+              "power": 30,
+              "amount": 0.6,
+              "duration": 3
+            }
+          ],
+          "tags": [
+            "support"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_water_native",
+          "displayName": "水棲適応",
+          "description": "水の移動コストを受けない。",
+          "ignoreTerrainCost": [
+            "water"
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_minamo.png",
+        "metadata": "sprites/sp_minamo.json",
+        "sha256": "aa06a24199c63b25e1ee693d1082d70a4cb8e8fb347f328520545f1656f1253b",
+        "speciesId": "sp_minamo",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 1034727,
+          "opaquePixels": 974,
+          "partiallyTransparentPixels": 537837,
+          "totalPixels": 1573538
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 19,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 75,
+              "top": 93,
+              "right": 403,
+              "bottom": 401
+            },
+            "nonTransparentCellBorderPixels": 29,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 400,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 9,
+              "right": 440,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 59,
+              "top": 151,
+              "right": 419,
+              "bottom": 404
+            },
+            "nonTransparentCellBorderPixels": 45,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 403,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 7,
+              "top": 15,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 48,
+              "top": 80,
+              "right": 378,
+              "bottom": 404
+            },
+            "nonTransparentCellBorderPixels": 34,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 403,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 21,
+              "right": 430,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 61,
+              "top": 99,
+              "right": 400,
+              "bottom": 411
+            },
+            "nonTransparentCellBorderPixels": 70,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 410,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 443,
+              "bottom": 444
+            },
+            "bodyBoundsAlpha32": {
+              "left": 97,
+              "top": 51,
+              "right": 397,
+              "bottom": 357
+            },
+            "nonTransparentCellBorderPixels": 88,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 356,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 444,
+              "bottom": 444
+            },
+            "bodyBoundsAlpha32": {
+              "left": 32,
+              "top": 76,
+              "right": 415,
+              "bottom": 373
+            },
+            "nonTransparentCellBorderPixels": 104,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 372,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 1,
+              "top": 0,
+              "right": 443,
+              "bottom": 444
+            },
+            "bodyBoundsAlpha32": {
+              "left": 46,
+              "top": 84,
+              "right": 378,
+              "bottom": 342
+            },
+            "nonTransparentCellBorderPixels": 99,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 341,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 428,
+              "bottom": 424
+            },
+            "bodyBoundsAlpha32": {
+              "left": 47,
+              "top": 190,
+              "right": 402,
+              "bottom": 365
+            },
+            "nonTransparentCellBorderPixels": 108,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 364,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sp_gorom",
+      "displayName": "ゴロム",
+      "rarity": "SR",
+      "element": "earth",
+      "movementType": "heavy",
+      "baseStats": {
+        "hp": 310,
+        "atk": 18,
+        "def": 31,
+        "mag": 7,
+        "mdef": 22,
+        "mov": 3,
+        "rng": 1,
+        "crit": 0,
+        "acc": 0,
+        "eva": 0
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_melee_earth",
+      "skillIds": [
+        "skill_guard",
+        "skill_taunt"
+      ],
+      "traitIds": [
+        "trait_relay_hold"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_goroga",
+          "level": 18
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "岩殻の継ぎ目に土が詰まる。掃除してやると分かりやすく機嫌が良くなる。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "盾・占領"
+      },
+      "shape": "beast",
+      "skills": [
+        {
+          "id": "atk_melee_earth",
+          "displayName": "岩打",
+          "description": "射程1の物理通常攻撃。必中。",
+          "damageType": "physical",
+          "element": "earth",
+          "power": 12,
+          "atkScale": 1,
+          "defScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 1,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true,
+          "usableAsReaction": true
+        },
+        {
+          "id": "skill_guard",
+          "displayName": "防殻構え",
+          "description": "自身の被ダメージを次の自分のフェイズまで大きく下げる。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "self",
+            "min": 0,
+            "max": 0
+          },
+          "area": {
+            "shape": "single",
+            "size": 0,
+            "includeSelf": true
+          },
+          "target": "self",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "guard_stance",
+              "duration": 2,
+              "toSelf": true
+            }
+          ],
+          "tags": [
+            "defense"
+          ]
+        },
+        {
+          "id": "skill_taunt",
+          "displayName": "共鳴誘導",
+          "description": "敵1体へ標的を付与し、被ダメージを増やす。CD2。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 2
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 3
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "mark",
+              "duration": 2
+            }
+          ],
+          "tags": [
+            "support"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_relay_hold",
+          "displayName": "中継保持",
+          "description": "中継点を占領した状態を維持しやすい。DEFが少し高い。",
+          "relayHold": true,
+          "statMultipliers": {
+            "def": 1.08
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_gorom.png",
+        "metadata": "sprites/sp_gorom.json",
+        "sha256": "1ed3637eb27e34c1045ed4542a1b1901891348d028b7355ae908a3bf544362b2",
+        "speciesId": "sp_gorom",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 981163,
+          "opaquePixels": 664,
+          "partiallyTransparentPixels": 591711,
+          "totalPixels": 1573538
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 23,
+              "top": 21,
+              "right": 443,
+              "bottom": 441
+            },
+            "bodyBoundsAlpha32": {
+              "left": 57,
+              "top": 88,
+              "right": 407,
+              "bottom": 390
+            },
+            "nonTransparentCellBorderPixels": 5,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 389,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 17,
+              "right": 444,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 53,
+              "top": 90,
+              "right": 394,
+              "bottom": 390
+            },
+            "nonTransparentCellBorderPixels": 9,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 389,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 1,
+              "top": 21,
+              "right": 443,
+              "bottom": 431
+            },
+            "bodyBoundsAlpha32": {
+              "left": 53,
+              "top": 76,
+              "right": 413,
+              "bottom": 390
+            },
+            "nonTransparentCellBorderPixels": 14,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 389,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 21,
+              "right": 426,
+              "bottom": 442
+            },
+            "bodyBoundsAlpha32": {
+              "left": 52,
+              "top": 84,
+              "right": 397,
+              "bottom": 389
+            },
+            "nonTransparentCellBorderPixels": 13,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 388,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 30,
+              "top": 16,
+              "right": 443,
+              "bottom": 402
+            },
+            "bodyBoundsAlpha32": {
+              "left": 33,
+              "top": 80,
+              "right": 413,
+              "bottom": 360
+            },
+            "nonTransparentCellBorderPixels": 2,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 359,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 444,
+              "bottom": 422
+            },
+            "bodyBoundsAlpha32": {
+              "left": 42,
+              "top": 61,
+              "right": 411,
+              "bottom": 365
+            },
+            "nonTransparentCellBorderPixels": 7,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 364,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 14,
+              "right": 443,
+              "bottom": 396
+            },
+            "bodyBoundsAlpha32": {
+              "left": 63,
+              "top": 58,
+              "right": 425,
+              "bottom": 360
+            },
+            "nonTransparentCellBorderPixels": 3,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 359,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 424,
+              "bottom": 412
+            },
+            "bodyBoundsAlpha32": {
+              "left": 33,
+              "top": 130,
+              "right": 407,
+              "bottom": 368
+            },
+            "nonTransparentCellBorderPixels": 3,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 367,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sp_fuuro",
+      "displayName": "フウロ",
+      "rarity": "SR",
+      "element": "wind",
+      "movementType": "fly",
+      "baseStats": {
+        "hp": 172,
+        "atk": 23,
+        "def": 12,
+        "mag": 14,
+        "mdef": 14,
+        "mov": 6,
+        "rng": 1,
+        "crit": 8,
+        "acc": 6,
+        "eva": 12
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_melee_wind",
+      "skillIds": [
+        "skill_strike_wind",
+        "skill_evade_stance"
+      ],
+      "traitIds": [
+        "trait_swift"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_fuuran",
+          "level": 18
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "風の通り道を先に見つける。窓を開けると必ずそこへ座る。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "高機動"
+      },
+      "shape": "bird",
+      "skills": [
+        {
+          "id": "atk_melee_wind",
+          "displayName": "疾風打",
+          "description": "射程1の物理通常攻撃。必中。",
+          "damageType": "physical",
+          "element": "wind",
+          "power": 12,
+          "atkScale": 1,
+          "defScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 1,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true,
+          "usableAsReaction": true
+        },
+        {
+          "id": "skill_strike_wind",
+          "displayName": "旋刃",
+          "description": "単体へ強力な物理攻撃。烈風を付与することがある。CD3。",
+          "damageType": "physical",
+          "element": "wind",
+          "power": 26,
+          "atkScale": 1.25,
+          "defScale": 0.8,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 1,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "gale",
+              "duration": 2,
+              "chance": 0.6
+            }
+          ],
+          "tags": [
+            "strike"
+          ]
+        },
+        {
+          "id": "skill_evade_stance",
+          "displayName": "回避機動",
+          "description": "自身へ回避態勢を付与する。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "self",
+            "min": 0,
+            "max": 0
+          },
+          "area": {
+            "shape": "single",
+            "size": 0,
+            "includeSelf": true
+          },
+          "target": "self",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "evasive",
+              "duration": 2,
+              "toSelf": true
+            }
+          ],
+          "tags": [
+            "defense"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_swift",
+          "displayName": "疾走",
+          "description": "移動力が上がる。",
+          "statMultipliers": {
+            "mov": 1.34
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_fuuro.png",
+        "metadata": "sprites/sp_fuuro.json",
+        "sha256": "7be185744094120ce4b592e366a539c9bf4f53366b9d382f805606d6c4fc6951",
+        "speciesId": "sp_fuuro",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 1234067,
+          "opaquePixels": 344,
+          "partiallyTransparentPixels": 339127
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 30,
+              "right": 443,
+              "bottom": 442
+            },
+            "bodyBoundsAlpha32": {
+              "left": 123,
+              "top": 97,
+              "right": 344,
+              "bottom": 377
+            },
+            "nonTransparentCellBorderPixels": 18,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 376,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 9,
+              "right": 444,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 132,
+              "top": 139,
+              "right": 364,
+              "bottom": 377
+            },
+            "nonTransparentCellBorderPixels": 32,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 376,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 1,
+              "top": 23,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 92,
+              "top": 139,
+              "right": 332,
+              "bottom": 387
+            },
+            "nonTransparentCellBorderPixels": 47,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 386,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 21,
+              "right": 436,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 117,
+              "top": 96,
+              "right": 354,
+              "bottom": 363
+            },
+            "nonTransparentCellBorderPixels": 46,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 362,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 7,
+              "right": 443,
+              "bottom": 420
+            },
+            "bodyBoundsAlpha32": {
+              "left": 110,
+              "top": 164,
+              "right": 343,
+              "bottom": 344
+            },
+            "nonTransparentCellBorderPixels": 8,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 343,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 444,
+              "bottom": 430
+            },
+            "bodyBoundsAlpha32": {
+              "left": 53,
+              "top": 110,
+              "right": 393,
+              "bottom": 360
+            },
+            "nonTransparentCellBorderPixels": 20,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 359,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 1,
+              "top": 0,
+              "right": 443,
+              "bottom": 424
+            },
+            "bodyBoundsAlpha32": {
+              "left": 89,
+              "top": 82,
+              "right": 355,
+              "bottom": 345
+            },
+            "nonTransparentCellBorderPixels": 51,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 344,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 428,
+              "bottom": 425
+            },
+            "bodyBoundsAlpha32": {
+              "left": 71,
+              "top": 179,
+              "right": 367,
+              "bottom": 335
+            },
+            "nonTransparentCellBorderPixels": 42,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 334,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sp_lumi",
+      "displayName": "リュミ",
+      "rarity": "SR",
+      "element": "light",
+      "movementType": "float",
+      "baseStats": {
+        "hp": 190,
+        "atk": 9,
+        "def": 15,
+        "mag": 22,
+        "mdef": 26,
+        "mov": 4,
+        "rng": 2,
+        "crit": 0,
+        "acc": 3,
+        "eva": 4
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_magic_light",
+      "skillIds": [
+        "skill_barrier",
+        "skill_buff_def"
+      ],
+      "traitIds": [
+        "trait_wait_barrier"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_lumina",
+          "level": 18
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "灯りのように浮く小さな個体。暗い部屋では自分から明るさを落とす。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "支援・回復"
+      },
+      "shape": "fairy",
+      "skills": [
+        {
+          "id": "atk_magic_light",
+          "displayName": "灯明",
+          "description": "射程2の魔法通常攻撃。必中。",
+          "damageType": "magical",
+          "element": "light",
+          "power": 11,
+          "magScale": 0.95,
+          "mdefScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 2,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true
+        },
+        {
+          "id": "skill_barrier",
+          "displayName": "障壁展開",
+          "description": "味方1体へバリアを張る。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 0,
+            "max": 3
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "ally",
+          "effects": [
+            {
+              "kind": "shield",
+              "power": 30,
+              "amount": 0.6,
+              "duration": 3
+            }
+          ],
+          "tags": [
+            "support"
+          ]
+        },
+        {
+          "id": "skill_buff_def",
+          "displayName": "装甲共鳴",
+          "description": "味方1体のDEFを上げる。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 0,
+            "max": 2
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "ally",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "def_up",
+              "duration": 3
+            }
+          ],
+          "tags": [
+            "support"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_wait_barrier",
+          "displayName": "待機装甲",
+          "description": "待機するとバリアを得る。",
+          "waitBonus": {
+            "barrier": 45
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_lumi.png",
+        "metadata": "sprites/sp_lumi.json",
+        "sha256": "e5ab9c11d40141014bd72fc582cc6713e44a699f0afb8b92ea3580b4d042553e",
+        "speciesId": "sp_lumi",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 1237608,
+          "opaquePixels": 344,
+          "partiallyTransparentPixels": 335586
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 25,
+              "top": 23,
+              "right": 443,
+              "bottom": 438
+            },
+            "bodyBoundsAlpha32": {
+              "left": 118,
+              "top": 86,
+              "right": 422,
+              "bottom": 364
+            },
+            "nonTransparentCellBorderPixels": 12,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 363,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 21,
+              "right": 442,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 116,
+              "top": 106,
+              "right": 331,
+              "bottom": 375
+            },
+            "nonTransparentCellBorderPixels": 27,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 374,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 1,
+              "top": 21,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 74,
+              "top": 85,
+              "right": 414,
+              "bottom": 366
+            },
+            "nonTransparentCellBorderPixels": 42,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 365,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 25,
+              "right": 428,
+              "bottom": 440
+            },
+            "bodyBoundsAlpha32": {
+              "left": 66,
+              "top": 84,
+              "right": 354,
+              "bottom": 354
+            },
+            "nonTransparentCellBorderPixels": 25,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 353,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 39,
+              "top": 40,
+              "right": 443,
+              "bottom": 424
+            },
+            "bodyBoundsAlpha32": {
+              "left": 145,
+              "top": 110,
+              "right": 336,
+              "bottom": 332
+            },
+            "nonTransparentCellBorderPixels": 3,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 331,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 444,
+              "bottom": 425
+            },
+            "bodyBoundsAlpha32": {
+              "left": 74,
+              "top": 60,
+              "right": 353,
+              "bottom": 349
+            },
+            "nonTransparentCellBorderPixels": 17,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 348,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 1,
+              "top": 0,
+              "right": 443,
+              "bottom": 404
+            },
+            "bodyBoundsAlpha32": {
+              "left": 111,
+              "top": 73,
+              "right": 402,
+              "bottom": 319
+            },
+            "nonTransparentCellBorderPixels": 19,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 318,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 14,
+              "right": 422,
+              "bottom": 420
+            },
+            "bodyBoundsAlpha32": {
+              "left": 108,
+              "top": 180,
+              "right": 347,
+              "bottom": 321
+            },
+            "nonTransparentCellBorderPixels": 1,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 320,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0.1,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sp_kurone",
+      "displayName": "クロネ",
+      "rarity": "SR",
+      "element": "dark",
+      "movementType": "walk",
+      "baseStats": {
+        "hp": 172,
+        "atk": 13,
+        "def": 13,
+        "mag": 23,
+        "mdef": 19,
+        "mov": 4,
+        "rng": 2,
+        "crit": 3,
+        "acc": 10,
+        "eva": 8
+      },
+      "summonCost": 2,
+      "normalAttackSkillId": "atk_magic_dark",
+      "skillIds": [
+        "skill_hex_dark",
+        "skill_evade_stance"
+      ],
+      "traitIds": [
+        "trait_agile"
+      ],
+      "evolutionRules": [
+        {
+          "toSpeciesId": "sp_kuroga",
+          "level": 18,
+          "branchLabel": "奇襲型"
+        },
+        {
+          "toSpeciesId": "sp_kuroyo",
+          "level": 18,
+          "branchLabel": "魔法型"
+        }
+      ],
+      "canSpeak": false,
+      "gachaLimited": false,
+      "gachaObtainable": true,
+      "starter": true,
+      "encyclopedia": {
+        "flavor": "影から出てこない猫型。名前を呼ぶと、呼んだ側の影から返事をする。",
+        "habitat": "カプセルショップの標準スターター",
+        "role": "妨害"
+      },
+      "shape": "beast",
+      "skills": [
+        {
+          "id": "atk_magic_dark",
+          "displayName": "虚音",
+          "description": "射程2の魔法通常攻撃。必中。",
+          "damageType": "magical",
+          "element": "dark",
+          "power": 11,
+          "magScale": 0.95,
+          "mdefScale": 0.85,
+          "accuracyMode": "guaranteed",
+          "critAllowed": true,
+          "resource": {
+            "type": "none"
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 2,
+            "useUnitRange": true
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [],
+          "isNormalAttack": true
+        },
+        {
+          "id": "skill_hex_dark",
+          "displayName": "闇の綻び",
+          "description": "敵1体へ呪詛と防御低下。命中判定あり。CD3。",
+          "damageType": "magical",
+          "element": "dark",
+          "power": 8,
+          "magScale": 0.4,
+          "mdefScale": 0.6,
+          "accuracyMode": "roll",
+          "baseAccuracy": 82,
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "point",
+            "min": 1,
+            "max": 3
+          },
+          "area": {
+            "shape": "single",
+            "size": 0
+          },
+          "target": "enemy",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "curse",
+              "duration": 3,
+              "chance": 0.85
+            },
+            {
+              "kind": "status",
+              "statusId": "def_down",
+              "duration": 2,
+              "chance": 0.75
+            }
+          ],
+          "tags": [
+            "debuff"
+          ]
+        },
+        {
+          "id": "skill_evade_stance",
+          "displayName": "回避機動",
+          "description": "自身へ回避態勢を付与する。CD3。",
+          "damageType": "none",
+          "power": 0,
+          "accuracyMode": "guaranteed",
+          "critAllowed": false,
+          "resource": {
+            "type": "cooldown",
+            "value": 3
+          },
+          "range": {
+            "shape": "self",
+            "min": 0,
+            "max": 0
+          },
+          "area": {
+            "shape": "single",
+            "size": 0,
+            "includeSelf": true
+          },
+          "target": "self",
+          "effects": [
+            {
+              "kind": "status",
+              "statusId": "evasive",
+              "duration": 2,
+              "toSelf": true
+            }
+          ],
+          "tags": [
+            "defense"
+          ]
+        }
+      ],
+      "traits": [
+        {
+          "id": "trait_agile",
+          "displayName": "軽業",
+          "description": "回避が上がる。",
+          "statMultipliers": {
+            "eva": 1.6
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sprites/sp_kurone.png",
+        "metadata": "sprites/sp_kurone.json",
+        "sha256": "75cebe80e17cc124cc6399be55da57e1b9f6376c62a8f59c656fa9e2678eeced",
+        "speciesId": "sp_kurone",
+        "imageWidth": 1774,
+        "imageHeight": 887,
+        "columns": 4,
+        "rows": 2,
+        "facing": "screen-down-left",
+        "cameraElevationDegrees": 30,
+        "frameOrder": [
+          "idle-neutral",
+          "idle-breath-blink",
+          "move-contact",
+          "move-passing",
+          "attack-anticipation",
+          "attack-strike",
+          "hit-recoil",
+          "defeat"
+        ],
+        "alphaStatistics": {
+          "transparentPixels": 1160150,
+          "opaquePixels": 1180,
+          "partiallyTransparentPixels": 412208,
+          "totalPixels": 1573538
+        },
+        "boundsConvention": "frame-local, right and bottom exclusive",
+        "frames": [
+          {
+            "index": 0,
+            "x": 0,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 25,
+              "top": 13,
+              "right": 441,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 89,
+              "top": 53,
+              "right": 396,
+              "bottom": 400
+            },
+            "nonTransparentCellBorderPixels": 2,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 399,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 1,
+            "x": 443,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 9,
+              "right": 444,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 66,
+              "top": 173,
+              "right": 423,
+              "bottom": 399
+            },
+            "nonTransparentCellBorderPixels": 16,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 398,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 2,
+            "x": 887,
+            "y": 0,
+            "width": 443,
+            "height": 443,
+            "alphaBounds": {
+              "left": 1,
+              "top": 31,
+              "right": 443,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 71,
+              "top": 57,
+              "right": 384,
+              "bottom": 417
+            },
+            "nonTransparentCellBorderPixels": 45,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 416,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 3,
+            "x": 1330,
+            "y": 0,
+            "width": 444,
+            "height": 443,
+            "alphaBounds": {
+              "left": 0,
+              "top": 23,
+              "right": 412,
+              "bottom": 443
+            },
+            "bodyBoundsAlpha32": {
+              "left": 56,
+              "top": 74,
+              "right": 383,
+              "bottom": 382
+            },
+            "nonTransparentCellBorderPixels": 29,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 381,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 4,
+            "x": 0,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 41,
+              "top": 0,
+              "right": 415,
+              "bottom": 410
+            },
+            "bodyBoundsAlpha32": {
+              "left": 96,
+              "top": 64,
+              "right": 401,
+              "bottom": 382
+            },
+            "nonTransparentCellBorderPixels": 2,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 381,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 5,
+            "x": 443,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 9,
+              "top": 0,
+              "right": 444,
+              "bottom": 444
+            },
+            "bodyBoundsAlpha32": {
+              "left": 50,
+              "top": 64,
+              "right": 419,
+              "bottom": 396
+            },
+            "nonTransparentCellBorderPixels": 23,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 395,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 6,
+            "x": 887,
+            "y": 443,
+            "width": 443,
+            "height": 444,
+            "alphaBounds": {
+              "left": 3,
+              "top": 0,
+              "right": 443,
+              "bottom": 424
+            },
+            "bodyBoundsAlpha32": {
+              "left": 67,
+              "top": 77,
+              "right": 402,
+              "bottom": 364
+            },
+            "nonTransparentCellBorderPixels": 26,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 221.5,
+              "y": 363,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          },
+          {
+            "index": 7,
+            "x": 1330,
+            "y": 443,
+            "width": 444,
+            "height": 444,
+            "alphaBounds": {
+              "left": 0,
+              "top": 0,
+              "right": 424,
+              "bottom": 404
+            },
+            "bodyBoundsAlpha32": {
+              "left": 22,
+              "top": 189,
+              "right": 404,
+              "bottom": 387
+            },
+            "nonTransparentCellBorderPixels": 11,
+            "maxCellBorderAlpha": 1,
+            "suggestedAnchor": {
+              "x": 222,
+              "y": 386,
+              "method": "cell horizontal center, lowest body pixel at alpha >=32; renderer may refine by pose"
+            }
+          }
+        ],
+        "qa": {
+          "visibleBorderLeaksAtAlpha32": false,
+          "pngModified": false,
+          "nativeSizeDivisibilityNote": "Native 1774 x 887 has half-pixel ideal cells; rectangles use floor boundaries and alternate 443/444 px.",
+          "alignmentNote": "suggestedAnchor uses body bounds at alpha >=32 to ignore faint alpha noise. No rescaling or cropping was applied to the PNG."
+        },
+        "rendering": {
+          "bodyWidthToTileWidth": 0.86,
+          "liftToTileWidth": 0,
+          "baselinePixels": 2
+        },
+        "actions": {
+          "idle": {
+            "frames": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "frameDurationMs": 520,
+            "loop": true
+          },
+          "move": {
+            "frames": [
+              2,
+              3
+            ],
+            "frameDurationMs": 105,
+            "loop": true
+          },
+          "skill": {
+            "frames": [
+              4,
+              5,
+              0
+            ],
+            "durationMs": 520,
+            "frameTransitions": [
+              0,
+              0.34,
+              0.82
+            ],
+            "loop": false
+          },
+          "damage": {
+            "frames": [
+              6
+            ],
+            "durationMs": 300,
+            "loop": false
+          },
+          "down": {
+            "frames": [
+              7
+            ],
+            "durationMs": 760,
+            "fadeStart": 0.55,
+            "loop": false
+          },
+          "summon": {
+            "frames": [
+              0
+            ],
+            "durationMs": 500,
+            "loop": false
+          }
+        }
+      }
+    }
+  ]
+}

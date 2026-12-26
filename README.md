@@ -1,6 +1,6 @@
 # VR あそび場
 
-GitHub Pages のホーム（https://kiryuk-maker.github.io/）。Quest のブラウザで開いて遊ぶ作品を、ホーム → カテゴリー → 作品 の階層で並べる。
+GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC・Quest のブラウザで開いて遊ぶ作品を、ホーム → カテゴリー → 作品 の階層で並べる。
 
 - `catalog.js` … カテゴリーと作品の一覧。作品を足すときはここに追記し、カテゴリーを足すときはフォルダー（`<id>/index.html`、`data-cat="<id>"`）も作る
 - `hub.js` / `hub.css` … ホームとカテゴリーのページを描く
@@ -11,3 +11,4 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。Quest のブラ
 - `gate-rush/` `toss/` `echo-hunt/` `punch-pop/` `home-run/` `bow/`（SKY ARCHER） `parry/` `star-link/` `pose/` `egg-catch/` `light-trace/` … VR ミニゲーム。`?bot&debug` で自動プレイし、`__g.run(秒)` で早送りできる
 - `baseball/` `ping-pong/` `ice-hockey/` … VR スポーツ（相手 5 段階の試合）。選手の人形は `kit/figure.js`
 - `/eye-training-vr/` … 目のトレーニング（別リポジトリ kiryuk-maker/eye-training-vr の Pages）
+- `resonance-grid/` … スマホ・PC 向け RESONANCE GRID の配布用 Web ビルド（VR 不要）

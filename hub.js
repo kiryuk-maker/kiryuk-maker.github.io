@@ -23,7 +23,7 @@ if (!catId) {
   document.title = SITE;
   const latest = [...ITEMS].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
   root.innerHTML = `
-    <header><h1>${esc(SITE)}</h1><p class="lead">Meta Quest のブラウザで開いて遊べる作品の置き場</p></header>
+    <header><h1>${esc(SITE)}</h1><p class="lead">スマホ・PC・Meta Quest のブラウザで遊べる作品の置き場</p></header>
     <h2>カテゴリー</h2>
     <div class="cats">${CATEGORIES.map((c) => {
       const n = ITEMS.filter((i) => i.category === c.id).length;

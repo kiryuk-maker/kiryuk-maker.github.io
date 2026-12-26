@@ -3,6 +3,8 @@
 export const SITE = 'VR あそび場';
 
 export const CATEGORIES = [
+  { id: 'browser-games', title: 'ブラウザゲーム', icon: '🕹', color: '#63e2d6',
+    lead: 'VR 機器なしで、スマホや PC から遊べるゲーム' },
   { id: 'vr-games', title: 'VR ゲーム', icon: '🎮', color: '#ff4fd8',
     lead: 'コントローラーを振って遊ぶゲーム' },
   { id: 'vr-mini', title: 'VR ミニゲーム', icon: '⚡', color: '#5dff8a',
@@ -14,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'resonance-grid', category: 'browser-games', url: '/resonance-grid/', thumb: 'resonance-grid', added: '2026-12-20',
+    title: 'RESONANCE GRID', color: '#63e2d6',
+    desc: 'カプセルから仲間を集め、街を探索し、マス目の盤面で戦うモンスター収集 RPG。物語は選択次第で分岐します。',
+    tags: ['スマホ', 'PC', 'VR 不要', 'ターン制 RPG'] },
   { id: 'prism-rally', category: 'vr-games', url: '/prism-rally/', thumb: 'prism-rally', best: 'prismRallyBest', rank: 'vrmini.rank.prism', added: '2026-12-13',
     title: 'PRISM RALLY', color: '#ffa43a',
     desc: '両手のパドルでボールを打ち、壁のパネルを割る。同じ色は塊ごと割れ、違う色は塗り替わる。FEVER と JACKPOT あり。',
