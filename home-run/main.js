@@ -1,5 +1,5 @@
 // HOME RUN：手に持ったバットで投球を打ち返す。振る速さと当たった位置で打球が変わり、柵越えでホームラン
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261227a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, beamMesh, blob } from '../kit/vrkit.js?v=20261227b';
 
 const K = createKit({ demo: 'homerun', sound: { music: 'organ', amb: ['crowd'], reverb: [1.9, 0.14], seed: 9 }, bg: 0x1a2748, fog: [60, 190], exposure: 1.05,
   sky: { top: 0x050a1e, hor: 0x2a3a66, ground: 0x0a0f1c, exp: 0.5, sun: [0.35, 0.8, 0.45], stars: 0.8, cloud: 0.55, cloudCov: 0.5, cloudLit: 0x46557f, cloudDark: 0x141c38, city: 1.1, seed: 5.2 },
@@ -199,7 +199,7 @@ function readyBoard() {
   K.showBoard('HOME RUN', [
     'バットで投球を打ち返す。速く振るほど遠くへ飛ぶ',
     `${FENCE}m の柵を越えればホームラン（1 球追加）`,
-    { t: 'トリガーでスタート（バットの手も決まる）', color: CSS.j },
+    { t: 'トリガーでスタート（引いた手でバットを持つ）', color: CSS.j },
     { t: `BEST ${game.best.toLocaleString()}`, color: '#9aa3b8', size: 38 },
   ], CSS.g);
 }
@@ -343,7 +343,7 @@ function judge() {
     game.gauge = Math.min(1, game.gauge + (ball.hr ? 0.45 : 0.18) + (ball.sweet ? 0.1 : 0));
     if (game.gauge >= 1) {
       game.gauge = 0; game.fever = FEVER_N + 1;
-      setTimeout(() => { K.sfx.fever(); K.hype('FEVER!!', CSS.r, `${FEVER_N}球 得点2倍・バットが太くなる`, 1.4, 5); }, K.forceDt ? 0 : 900);
+      setTimeout(() => { K.sfx.fever(); K.hype('FEVER!!', CSS.r, `${FEVER_N}球の間 得点2倍・バットが太くなる`, 1.4, 5); }, K.forceDt ? 0 : 900);
     }
   }
 }

@@ -10,9 +10,9 @@ export const CATEGORIES = [
   { id: 'vr-mini', title: 'VR ミニゲーム', icon: '⚡', color: '#5dff8a',
     lead: '1 回 1〜1 分半。体を傾ける、投げる、打つ、弓を引く、盾で防ぐ、受け止める、なぞる、ポーズをとる、音や視線で探す' },
   { id: 'vr-sports', title: 'VR スポーツ', icon: '⚾', color: '#ffd23a',
-    lead: '相手と点を競う試合もの。野球・卓球・アイスホッケー' },
+    lead: '対戦相手と点を取り合う試合。野球・卓球・アイスホッケー' },
   { id: 'vr-training', title: 'VR トレーニング', icon: '👁', color: '#34dcff',
-    lead: '目を動かす練習など、からだ向けのもの' },
+    lead: '目を動かす練習など' },
 ];
 
 export const ITEMS = [
@@ -78,7 +78,7 @@ export const ITEMS = [
     tags: ['Quest', '片手', '相手 5 段階'] },
   { id: 'ice-hockey', category: 'vr-sports', url: '/ice-hockey/', thumb: 'ice-hockey', best: 'vrmini.icehockey', added: '2026-12-26',
     title: 'ICE HOCKEY', color: '#34dcff',
-    desc: '攻めは両手の棒でパスを受けてシュート、守りはゴールキーパー。交代しながら 3 ピリオド戦う。',
+    desc: '攻めでは両手のスティックでパスを受けてシュートし、守りではゴールキーパーになる。交代しながら 3 ピリオド戦う。',
     tags: ['Quest', '両手', '相手 5 段階'] },
   { id: 'eye-training-vr', category: 'vr-training', url: '/eye-training-vr/', added: '2026-12-11',
     title: '目のトレーニング VR', color: '#34dcff',

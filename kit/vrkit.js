@@ -1,11 +1,11 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261227a';
-import { makeDemo } from './demo.js?v=20261227a';
-import { makeAudio } from './audio.js?v=20261227a';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261227a';
+import { bakeSky } from './sky.js?v=20261227b';
+import { makeDemo } from './demo.js?v=20261227b';
+import { makeAudio } from './audio.js?v=20261227b';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261227b';
 export { THREE };
-export * from './gfx.js?v=20261227a';
+export * from './gfx.js?v=20261227b';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -466,7 +466,7 @@ export function createKit(opt = {}) {
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `italic 900 70px ${FONT}`; outlined(ctx, r.title, 56, 84, r.color, 10);
     let sz = 128; const tx = Math.round(r.score * (1 - (1 - k) ** 3)).toLocaleString(); ctx.font = `900 ${sz}px ${FONT}`; while (ctx.measureText(r.score.toLocaleString()).width > 600 && sz > 50) { sz -= 6; ctx.font = `900 ${sz}px ${FONT}`; }
     const sg = ctx.createLinearGradient(0, 150, 0, 270); sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#ffd23a'); outlined(ctx, tx, 56, 208, sg, 10);
-    ctx.font = `700 28px ${FONT}`; ctx.fillStyle = '#b4bdd2'; if (k >= 1) ctx.fillText(r.rec ? (r.prev > 0 ? `これまでの記録 ${r.prev.toLocaleString()} を更新` : '初めての記録') : `自己ベスト ${r.prev.toLocaleString()} まで あと ${(r.prev - r.score).toLocaleString()}`, 58, 290);
+    ctx.font = `700 28px ${FONT}`; ctx.fillStyle = '#b4bdd2'; if (k >= 1) ctx.fillText(r.rec ? (r.prev > 0 ? `これまでの記録 ${r.prev.toLocaleString()} を更新` : '初めての記録') : `自己ベスト ${r.prev.toLocaleString()} まであと ${(r.prev - r.score).toLocaleString()}`, 58, 290);
     // 成績の枠
     const n = r.stat.length, cw = (W - 96) / Math.max(1, n); ctx.textAlign = 'center';
     r.stat.forEach(([lab, val], i) => { const x = 48 + cw * i; ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.roundRect(x + 6, 326, cw - 12, 106, 14); ctx.fill(); ctx.font = `700 25px ${FONT}`; ctx.fillStyle = '#9fb0d8'; ctx.fillText(lab, x + cw / 2, 352); let s = 46; ctx.font = `900 ${s}px ${FONT}`; while (ctx.measureText(String(val)).width > cw - 30 && s > 20) { s -= 3; ctx.font = `900 ${s}px ${FONT}`; } ctx.fillStyle = '#ffffff'; ctx.fillText(String(val), x + cw / 2, 400); });

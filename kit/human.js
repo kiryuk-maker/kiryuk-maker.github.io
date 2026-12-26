@@ -1,7 +1,7 @@
 // 選手・対戦相手のモデル（Blender で作った体・服・道具を骨で動かす）。姿勢の決め方は figure.js と同じ P / solve()
 // 使い方：await loadHumans(['ball_fielder']); const f = makeHuman({ model: 'ball_fielder', c1, c2, c3, skin }); f.P を書いて f.solve()
 import * as THREE from './vendor/three.module.js';
-import { joint, Model } from './gfx.js?v=20261227a';
+import { joint, Model } from './gfx.js?v=20261227b';
 
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, UP = new V3(0, 1, 0), S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const B = {}; ['pelvis', 'sp1', 'sp2', 'sp3', 'neck', 'head', ...['L', 'R'].flatMap((a) => ['cl', 'ua', 'fa', 'ha', 'th', 'sh', 'ft', 'to'].map((b) => b + a))].forEach((n, i) => { B[n] = i; });
@@ -77,16 +77,19 @@ function animeMats(L, o) {
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', V0).replace('#include <begin_vertex>', V1).replace('#include <project_vertex>', '#include <project_vertex>\nvNn=normalize(transformedNormal);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', F0).replace('#include <map_fragment>', `#include <map_fragment>
 ${COL}
-vec3 N=normalize(vNn);bool bk=!gl_FrontFacing&&kd!=1;if(bk)N=-N;float h=dot(N,normalize((viewMatrix*vec4(uL,0.)).xyz))*.5+.5-vPart.z*.5;float li=smoothstep(.44,kd==3?.56:.50,h);
-vec3 sh=kd==0||kd==3?vec3(.90,.60,.56):kd==1?vec3(.60,.42,.46):kd==4?vec3(.70,.64,.80):vec3(.56,.44,.60);
+vec3 N=normalize(vNn);bool bk=!gl_FrontFacing&&kd!=1;if(bk)N=-N;float h=dot(N,normalize((viewMatrix*vec4(uL,0.)).xyz))*.5+.5-vPart.z*.5;if(kd==3)h=mix(h,.60,.55);float li=(kd==0||kd==3)?smoothstep(.30,.60,h):smoothstep(.30,.64,h);
+float lnA=0.;vec3 sh=kd==0||kd==3?vec3(.95,.72,.64):kd==1?vec3(.66,.50,.64):kd==4?vec3(.76,.75,.93):vec3(.56,.48,.66);
 if(kd==3){vec2 q=vec2(-(vRest.x-uFc.x),vRest.y-uFc.y)/uFc.w/.16+vec2(.5,.625);if(vRest.z<uFc.z-.015&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){
  vec2 g=q-vec2(.5,.625);float e=q.y>.475?uEx.x:uEx.y;vec2 dx=dFdx(q)*.5,dy=dFdy(q)*.5;vec4 fm=textureGrad(uFm,cell(q,e),dx,dy),ln=textureGrad(uFace,cell(q,e),dx,dy);
- vec3 ey=vec3(1.,.985,.98);vec2 ip=vec2(abs(g.x)-.2106,g.y+.0075);ip.x-=uGz.x*sign(g.x);ip.y-=uGz.y;ip.x*=sign(g.x);vec2 iu=ip/vec2(.0955,.1060);vec4 ir=vec4(0.);if(max(abs(iu.x),abs(iu.y))<1.){ir=textureGrad(uFace,vec2(.5,.25)+(iu*.5+.5)*.25,dx*3.,dy*3.);}
- ey=mix(ey*mix(vec3(1.),vec3(.55,.52,.70),fm.g),ir.rgb*mix(1.,.80,fm.g),ir.a);diffuseColor.rgb=mix(diffuseColor.rgb,ey,fm.r);li=mix(li,1.,fm.r);sh=mix(sh,vec3(1.),fm.r);diffuseColor.rgb=mix(diffuseColor.rgb,ln.rgb,ln.a);li=mix(li,1.,ln.a*.7);}}
-vec3 vd=normalize(vViewPosition0);float nv=clamp(dot(N,vd),0.,1.);
-if(kd==1){vec3 r=vRest-uHc;float el=atan(r.y,length(r.xz)),z=.62+.05*sin(atan(r.x,-r.z)*34.)+.03*sin(atan(r.x,-r.z)*71.);float ring=smoothstep(.13,.07,abs(el-z))*smoothstep(.45,.75,nv)*step(-.02,r.y);diffuseColor.rgb+=ring*vec3(.42,.34,.30)*(.35+.65*li);}
-diffuseColor.rgb*=mix(sh,vec3(1.),li);diffuseColor.rgb+=diffuseColor.rgb*pow(1.-nv,3.)*(bk?0.:.35)*li;if(bk)diffuseColor.rgb*=.72;`).replace('#include <common>', '#include <common>\nvarying vec3 vViewPosition0;'); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vViewPosition0;').replace('vNn=normalize', 'vViewPosition0=-mvPosition.xyz;vNn=normalize'); };
-  ol.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', V0).replace('#include <begin_vertex>', V1).replace('#include <skinning_vertex>', '#include <skinning_vertex>\nfloat od=length((modelViewMatrix*vec4(transformed,1.)).xyz);transformed+=normalize(objectNormal)*aPart.y*.00105*clamp(od,.5,2.6);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', F0).replace('#include <map_fragment>', '#include <map_fragment>\n' + COL + 'diffuseColor.rgb=diffuseColor.rgb*((kd==0||kd==3)?vec3(.42,.16,.14):kd==4?vec3(.36,.24,.34):vec3(.20,.11,.16));'); };
+ vec3 ey=vec3(1.,.985,.98);vec2 ip=vec2(abs(g.x)-.2038,g.y+.0050);ip.x-=uGz.x*sign(g.x);ip.y-=uGz.y;ip.x*=sign(g.x);vec2 iu=ip/vec2(.0850,.1070);vec4 ir=vec4(0.);if(max(abs(iu.x),abs(iu.y))<1.){ir=textureGrad(uFace,vec2(.5,.25)+(iu*.5+.5)*.25,dx*3.,dy*3.);}
+ ey=mix(ey*mix(vec3(1.),vec3(.55,.52,.70),fm.g),ir.rgb*mix(1.,.80,fm.g),ir.a);diffuseColor.rgb=mix(diffuseColor.rgb,ey,fm.r);li=mix(li,1.,fm.r);sh=mix(sh,vec3(1.),fm.r);diffuseColor.rgb=mix(diffuseColor.rgb,ln.rgb,ln.a);li=mix(li,1.,ln.a*.45);lnA=max(ln.a,fm.r);}}
+vec3 vd=normalize(vViewPosition0);float nv=clamp(dot(N,vd),0.,1.);vec3 Lv=normalize((viewMatrix*vec4(uL,0.)).xyz),Hv=normalize(Lv+vd),al=diffuseColor.rgb;float nh=clamp(dot(N,Hv),0.,1.);
+diffuseColor.rgb*=mix(sh,vec3(1.),li);
+if(kd==0||kd==3){float k=kd==3?1.-lnA:1.;diffuseColor.rgb+=al*vec3(.16,.02,.0)*4.*li*(1.-li)*k+vec3(1.,.93,.88)*(pow(nh,26.)*.03)*li*k+vec3(1.,.80,.74)*pow(1.-nv,3.5)*.16*k;}
+else if(kd==1){vec3 q=normalize(vRest-uHc);float a=atan(q.x,-q.z),el=asin(clamp(q.y,-1.,1.))-dot(vd,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.10,w=.5+.5*sin(a*34.+sin(a*11.)*2.2),w2=.5+.5*sin(a*71.+1.7),lo=.60-.13*w*w-.04*w2,up=.71+.03*w2;float rg=smoothstep(lo-.012,lo+.012,el)*smoothstep(up+.025,up-.015,el)*step(uHc.y,vRest.y);diffuseColor.rgb=mix(diffuseColor.rgb,al*1.10+vec3(.33,.25,.22),rg*(.40+.60*li)*.92);diffuseColor.rgb+=al*pow(1.-nv,3.)*.18;}
+else{float st=mk.b;diffuseColor.rgb+=al*pow(1.-nv,2.5)*(bk?0.:.30)+(al*.6+.10)*pow(nh,22.)*.55*st*li;}
+if(bk)diffuseColor.rgb*=kd==4?vec3(.80,.78,.92):vec3(.60,.48,.62);`).replace('#include <common>', '#include <common>\nvarying vec3 vViewPosition0;'); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vViewPosition0;').replace('vNn=normalize', 'vViewPosition0=-mvPosition.xyz;vNn=normalize'); };
+  ol.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', V0).replace('#include <begin_vertex>', V1).replace('#include <skinning_vertex>', '#include <skinning_vertex>\nfloat od=length((modelViewMatrix*vec4(transformed,1.)).xyz);transformed+=normalize(objectNormal)*aPart.y*.00085*clamp(od,.5,2.4);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', F0).replace('#include <map_fragment>', '#include <map_fragment>\nif(vPart.y<.01)discard;' + COL + 'diffuseColor.rgb=diffuseColor.rgb*((kd==0||kd==3)?vec3(.60,.34,.29):kd==4?vec3(.42,.32,.42):kd==1?vec3(.34,.24,.24):vec3(.26,.16,.22));'); };
   m.customProgramCacheKey = () => 'anime'; ol.customProgramCacheKey = () => 'animeOl'; return { m, ol, U };
 }
 
@@ -102,13 +105,13 @@ export function makeHuman(o = {}) {
   // 骨 i を、もとの付け根 J[i] が pos[i] に来て rot[i] だけ回った状態にする
   const put = (i) => { _p.copy(J[i]).applyQuaternion(rot[i]).negate().add(pos[i]); bones[i].matrix.compose(_p, rot[i], ONE); bones[i].matrixWorldNeedsUpdate = true; }, child = (i, par, out) => out.subVectors(J[i], J[par]).applyQuaternion(rot[par]).add(pos[par]);
   // 揺れる髪：骨の先を質点として追いかけさせる（部屋の座標で計算するので、横移動でも揺れる）
-  const SP = X.map((x) => ({ par: x.par, k: x.k, d: new V3(...x.tip).sub(new V3(...x.head)), len: new V3(...x.tip).distanceTo(new V3(...x.head)), p: null, q: new V3() })), s1 = new V3(), s2 = new V3(), s3 = new V3(), gq = new Q4(); let sT = 0, blink = 2 + Math.random() * 3, eEye = 0, eMouth = 0;
-  const swing = () => {
-    const now = performance.now() / 1000, dt = clamp(now - sT, 0, 0.05); sT = now; gq.copy(g.quaternion); const n = Math.max(1, Math.round(dt * 90)), h = dt / n;
-    SP.forEach((s, j) => { const i = 22 + j; child(i, s.par, pos[i]); s1.copy(pos[i]).applyQuaternion(gq).add(g.position); s2.copy(s.d).applyQuaternion(rot[s.par]).applyQuaternion(gq); s3.copy(s1).add(s2);
+  const SP = X.map((x) => ({ par: x.par, k: x.k, d: new V3(...x.tip).sub(new V3(...x.head)), len: new V3(...x.tip).distanceTo(new V3(...x.head)), p: null, q: new V3(), c: null, m: 0 })), s1 = new V3(), s2 = new V3(), s3 = new V3(), gq = new Q4(); X.forEach((x, i) => { const s = SP[i], t = new V3(...x.tip).sub(J[3]); s.c = new V3(t.x, 0, t.z).normalize(); s.m = t.dot(s.c) - 0.012; }); /* 体の外側の向きと、離れておく距離 */ let sT = 0, blink = 2 + Math.random() * 3, eEye = 0, eMouth = 0;
+  const lq = new Q4(), lp = new V3(1e3, 0, 0), swing = (fix) => {
+    const now = o.clock ? o.clock() : performance.now() / 1000, dt = fix || clamp(now - sT, 0, 0.2); sT = now; gq.copy(g.quaternion); if (lq.angleTo(gq) > 0.6 || lp.distanceTo(g.position) > 0.5) for (const s of SP) s.p = null; /* 急に向きや場所が変わったら合わせ直す */ lq.copy(gq); lp.copy(g.position); const n = Math.max(1, Math.round(dt * 90)), h = dt / n;
+    SP.forEach((s, j) => { const i = 22 + j; child(i, s.par, pos[i]); s1.copy(pos[i]).applyQuaternion(gq).add(g.position); s2.copy(s.d).applyQuaternion(rot[s.par]).multiplyScalar(0.2).add(_p.copy(s.d).applyAxisAngle(UP, P.hipYaw + P.twist).multiplyScalar(0.8)).setLength(s.len).applyQuaternion(gq); /* 頭が傾いても、ほぼ真下に垂れる */ s3.copy(s1).add(s2);
       if (!s.p || s.p.distanceTo(s3) > 1) { s.p = s3.clone(); s.q.set(0, 0, 0); } /* s.q は速さ */
-      for (let k = 0; k < n; k++) { _p.subVectors(s3, s.p).multiplyScalar(s.k * 900); _p.y -= 2.2; s.q.addScaledVector(_p, h).multiplyScalar(Math.exp(-6.5 * h)); s.p.addScaledVector(s.q, h); _p.subVectors(s.p, s1).setLength(s.len); s.p.copy(s1).add(_p); }
-      a1.copy(s.p).sub(g.position).applyQuaternion(_q.copy(gq).invert()); const bx = a1.x - pos[3].x, bz = a1.z - pos[3].z, r = Math.hypot(bx, bz); if (a1.y < pos[4].y && r < 0.16) { a1.x = pos[3].x + bx / r * 0.16; a1.z = pos[3].z + bz / r * 0.16; s.p.copy(a1).applyQuaternion(gq).add(g.position); }
+      for (let k = 0; k < n; k++) { _p.subVectors(s3, s.p).multiplyScalar(s.k * 900); _p.y -= 2.2; s.q.addScaledVector(_p, h).multiplyScalar(Math.exp(-6.5 * h)); s.p.addScaledVector(s.q, h); _p.subVectors(s.p, s3); if (_p.length() > s.len * 0.5) { s.p.copy(s3).add(_p.setLength(s.len * 0.5)); s.q.multiplyScalar(0.6); } _p.subVectors(s.p, s1).setLength(s.len); s.p.copy(s1).add(_p); }
+      a1.copy(s.p).sub(g.position).applyQuaternion(_q.copy(gq).invert()); a3.copy(s.c).applyQuaternion(rot[3]); const e = s.m - a4.subVectors(a1, pos[3]).dot(a3); if (e > 0 && a1.y < pos[4].y + 0.03) { a1.addScaledVector(a3, e); s.p.copy(a1).applyQuaternion(gq).add(g.position); }
       a1.sub(pos[i]).normalize(); a2.copy(s.d).applyQuaternion(rot[s.par]).normalize(); rot[i].setFromUnitVectors(a2, a1).multiply(rot[s.par]); put(i); });
     if ((blink -= dt) < 0) blink = Math.random() < 0.2 ? 0.22 : 2 + Math.random() * 3.5; AM.U.uEx.value.set(blink < 0.11 ? 1 : eEye, eMouth);
   };
@@ -146,7 +149,7 @@ export function makeHuman(o = {}) {
       q2.setFromEuler(_e.set(P.headPitch, P.hipYaw + P.twist * 0.4 + P.headYaw, 0, 'YXZ')); child(4, 3, pos[4]); rot[4].copy(t0).slerp(q2, 0.5); put(4); child(5, 4, pos[5]); rot[5].copy(q2); put(5);
       F.arm(-1); F.arm(1); F.leg(-1); F.leg(1); prop.visible = F.held; if (F.held) { prop.matrix.compose(P.prop, P.propQ, ONE); prop.matrixWorldNeedsUpdate = true; } F.held = !!o.keep; if (AM) swing(); return F;
     },
-    face(eye = 0, mouth = eye) { eEye = eye; eMouth = mouth; return F; }, /* 0 ふつう・1 笑い・2 くやしい */ gaze(x = 0, y = 0) { if (AM) AM.U.uGz.value.set(clamp(x, -1, 1) * 0.026, clamp(y, -1, 1) * 0.018); return F; },
+    settle(sec = 1) { if (AM) for (let t = 0; t < sec; t += 0.04) swing(0.04); return F; }, face(eye = 0, mouth = eye) { eEye = eye; eMouth = mouth; return F; }, /* 0 ふつう・1 笑い・2 くやしい */ gaze(x = 0, y = 0) { if (AM) AM.U.uGz.value.set(clamp(x, -1, 1) * 0.026, clamp(y, -1, 1) * 0.018); return F; },
     stand(t = 0) { const b = S(t * 2) * 0.006; P.hip.set(0, 0.9 + b, 0); P.hipYaw = P.twist = P.roll = P.headYaw = P.headPitch = 0; P.lean = 0.04; P.L.set(-0.29, 0.9 + b, -0.08); P.R.set(0.29, 0.9 + b, -0.08); P.fL.set(-0.13, 0, 0); P.fR.set(0.13, 0, 0); P.yL = 0.16; P.yR = -0.16; P.tL = P.tR = 0; return F; },
     crouch(d = 0.2, w = 0.24, t = 0) { F.stand(t); P.hip.y = 0.9 - d; P.hip.z = 0.08 + d * 0.3; P.lean = 0.35 + d; P.headPitch = -0.02; P.fL.x = -w; P.fR.x = w; P.yL = 0.3; P.yR = -0.3; P.L.set(-0.2, 0.62 - d * 0.4, -0.42); P.R.set(0.2, 0.62 - d * 0.4, -0.42); return F; },
     run(ph, k = 1) { const a = S(ph), c = C(ph); P.hip.set(0, 0.87 + Math.abs(c) * 0.05 * k, 0); P.hipYaw = -a * 0.12 * k; P.twist = a * 0.34 * k; P.roll = 0; P.lean = 0.2 * k + 0.04; P.headYaw = 0; P.headPitch = 0; P.yL = 0.06; P.yR = -0.06; P.fL.set(-0.09, Math.max(0, c) * 0.34 * k, a * 0.44 * k); P.fR.set(0.09, Math.max(0, -c) * 0.34 * k, -a * 0.44 * k); P.tL = -Math.max(0, a) * 0.8 * k; P.tR = -Math.max(0, -a) * 0.8 * k; P.L.set(-0.27 + Math.max(0, a) * 0.1, 1.06 + a * 0.12 * k, -0.1 - a * 0.3 * k); P.R.set(0.27 - Math.max(0, -a) * 0.1, 1.06 - a * 0.12 * k, -0.1 + a * 0.3 * k); return F; },

@@ -1,7 +1,7 @@
 // ICE HOCKEY：攻め（パスを受けてシュート）と守り（キーパー）を交代する 3 ピリオドの試合
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227a';
-import { makeFigure } from '../kit/figure.js?v=20261227a';
-import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227a';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227b';
+import { makeFigure } from '../kit/figure.js?v=20261227b';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227b';
 const HU = loadHumans(['ice_skaterA', 'ice_skaterB', 'ice_goalie']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
 const FANS = await fanGeos().catch(() => null);
 
@@ -111,7 +111,7 @@ const home = new V3(); const setView = (v) => { view = v; rink.position.set(home
 const ME = () => (view === 'attack' ? PA : PD);
 function layout() { home.set(K.head.x, 0, K.head.z); setView(view); }
 function readyBoard(keep = false) {
-  foe = TEAMS[LV.v - 1]; dressFoes(); K.showBoard('ICE HOCKEY', [{ t: `◀  Lv.${LV.v}  ${foe.name}  ▶`, color: CSS.c, size: 54, w: 900 }, 'パスを受けてシュート、守りではキーパーで止める', { t: '攻めと守りを交代しながら 3 ピリオド', size: 38 }, { t: 'トリガーでスタート（引いた手が棒の下側）', color: CSS.j }, { t: `BEST ${game.best.toLocaleString()}`, color: '#9aa3b8', size: 34 }], CSS.c, 2.4, keep);
+  foe = TEAMS[LV.v - 1]; dressFoes(); K.showBoard('ICE HOCKEY', [{ t: `◀  Lv.${LV.v}  ${foe.name}  ▶`, color: CSS.c, size: 54, w: 900 }, '攻めはパスを受けてシュート、守りはキーパーになって止める', { t: '攻めと守りを交代しながら 3 ピリオド', size: 38 }, { t: 'トリガーでスタート（引いた手で下側を握る）', color: CSS.j }, { t: `BEST ${game.best.toLocaleString()}`, color: '#9aa3b8', size: 34 }], CSS.c, 2.4, keep);
   const c = [['トリガー', '引いて運ぶ・離してシュート'], ['守りの時', 'トリガーでつかむ'], ['スティック', '相手チーム']]; K.tips({ left: [...c, ['X', '立つ位置を合わせ直す']], right: [...c, ['A', '立つ位置を合わせ直す']] });
 }
 function startGame(sd) {
@@ -153,7 +153,7 @@ function resolveShot() { // 相手キーパーの所を通る時
   const s = puck.shot, x = puck.p.x, y = puck.p.y, dx = Math.abs(x - gk.x), e = gk.ext, cv = foe.cov, sp = s.sp; let r = y < 0.38 ? 0.3 + e * 0.42 : y < 0.95 ? 0.3 + e * 0.4 : 0.2 + e * 0.42; r *= cv; const five = y < 0.3 && dx < 0.07 && e < 0.45 && sp > 14; s.done = true;
   if (Math.abs(x) > GW + 0.02 || y > GH) return; if (dx > r || five) return; // 抜けた
   const glove = y > 0.4 && dx > 0.24 && Math.random() < 0.6; K.fx.thud(1.1, K.snd.at(W(puck.p, t1))); K.burst(t1, 0xffffff, 14, 1.8, 0.4, 0.9); K.fx.cheer(0.5, 1.2);
-  if (glove) { puck.live = false; endChance('SAVE', '#9fb0d8', 'つかまれた'); } else { puck.shot = null; puck.v.set((x - gk.x) * 3 + rand(-1, 1), 0, rand(5.2, 7.2)); t1.set(rand(-0.6, 0.6) + (low === 'right' ? 0.25 : -0.25), 0, PA - 0.9); const d = t1.z - puck.p.z, T = d / puck.v.z; if (Math.random() < 0.55) puck.v.x = (t1.x - puck.p.x) / T; puck.p.y = PH / 2; game.phase = 'live'; game.chT = Math.max(game.chT, 2.6); game.one = false; K.popText(W(t2.set(x, 1.7, -GZ + 1)), 'リバウンド!', CSS.a, 3); }
+  if (glove) { puck.live = false; endChance('SAVE', '#9fb0d8', 'キーパーに捕られた'); } else { puck.shot = null; puck.v.set((x - gk.x) * 3 + rand(-1, 1), 0, rand(5.2, 7.2)); t1.set(rand(-0.6, 0.6) + (low === 'right' ? 0.25 : -0.25), 0, PA - 0.9); const d = t1.z - puck.p.z, T = d / puck.v.z; if (Math.random() < 0.55) puck.v.x = (t1.x - puck.p.x) / T; puck.p.y = PH / 2; game.phase = 'live'; game.chT = Math.max(game.chT, 2.6); game.one = false; K.popText(W(t2.set(x, 1.7, -GZ + 1)), 'リバウンド!', CSS.a, 3); }
 }
 
 // ===== 守り =====
@@ -181,13 +181,13 @@ function stepPuck(dt) {
   const p = puck.p, v = puck.v; puck.pp.copy(p); if (!puck.live) return; if (puck.curlT > 0 && !puck.shot) { puck.curlT -= dt; v.x += puck.curl * dt; } else puck.curlT = 0; const n = 3, h = dt / n; for (let i = 0; i < n; i++) {
     const z0 = p.z; if (p.y > PH / 2 + 0.002 || v.y > 0) v.y -= 9.8 * h; p.addScaledVector(v, h); if (p.y <= PH / 2) { p.y = PH / 2; if (v.y < -0.8) { v.y *= -0.25; } else v.y = 0; const fr = puck.shot ? 0.12 : 0.55; v.x -= v.x * fr * h; v.z -= v.z * fr * h; }
     if (puck.shot?.us) { const s = puck.shot; if (!s.done && z0 > -GZ + 0.72 && p.z <= -GZ + 0.72) { resolveShot(); if (!puck.shot) return; }
-      if (z0 > -GZ && p.z <= -GZ) { const ax = Math.abs(p.x); if ((ax > GW - 0.02 && ax < GW + 0.1 && p.y < GH + 0.08) || (ax < GW + 0.05 && p.y > GH - 0.03 && p.y < GH + 0.1)) { K.fx.metal(1.2, K.snd.at(W(p, t1))); v.z *= -0.45; v.x += Math.sign(p.x) * 2; puck.shot = null; K.ring(W(p, t1), COL.w, null, 1.4, 0.4); endChance('ポスト!', CSS.a, '惜しい'); return; } if (ax < GW && p.y < GH) { puck.inNet = true; goal(true); v.multiplyScalar(0.25); return; } endChance('枠の外', '#9fb0d8'); puck.shot = null; } }
-    else if (puck.shot && z0 < GZ && p.z >= GZ) { aimR.visible = false; const ax = Math.abs(p.x); if (ax < GW && p.y < GH) { puck.inNet = true; goal(false); v.multiplyScalar(0.2); return; } if (ax < GW + 0.1 && p.y < GH + 0.1) { K.fx.metal(1.2); v.z *= -0.5; puck.shot = null; endChance('ポスト!', CSS.g, '助かった'); return; } puck.shot = null; endChance('枠の外', CSS.g); }
+      if (z0 > -GZ && p.z <= -GZ) { const ax = Math.abs(p.x); if ((ax > GW - 0.02 && ax < GW + 0.1 && p.y < GH + 0.08) || (ax < GW + 0.05 && p.y > GH - 0.03 && p.y < GH + 0.1)) { K.fx.metal(1.2, K.snd.at(W(p, t1))); v.z *= -0.45; v.x += Math.sign(p.x) * 2; puck.shot = null; K.ring(W(p, t1), COL.w, null, 1.4, 0.4); endChance('ポスト!', CSS.a, '惜しい!'); return; } if (ax < GW && p.y < GH) { puck.inNet = true; goal(true); v.multiplyScalar(0.25); return; } endChance('枠を外れた', '#9fb0d8'); puck.shot = null; } }
+    else if (puck.shot && z0 < GZ && p.z >= GZ) { aimR.visible = false; const ax = Math.abs(p.x); if (ax < GW && p.y < GH) { puck.inNet = true; goal(false); v.multiplyScalar(0.2); return; } if (ax < GW + 0.1 && p.y < GH + 0.1) { K.fx.metal(1.2); v.z *= -0.5; puck.shot = null; endChance('ポスト!', CSS.g, '失点なし'); return; } puck.shot = null; endChance('枠を外れた', CSS.g); }
     if (puck.inNet) { const s = Math.sign(p.z), lim = GZ + 0.86; if (Math.abs(p.z) > lim) { p.z = s * lim; v.z *= -0.1; v.x *= 0.4; } if (Math.abs(p.x) > GW - 0.05) { p.x = Math.sign(p.x) * (GW - 0.05); v.x *= -0.2; } }
     if (Math.abs(p.x) > HX - 0.1) { p.x = Math.sign(p.x) * (HX - 0.1); v.x *= -0.6; K.fx.thud(0.8, K.snd.at(W(p, t1))); } if (Math.abs(p.z) > HZ - 0.1) { p.z = Math.sign(p.z) * (HZ - 0.1); v.z *= -0.5; if (Math.abs(v.z) > 1) K.fx.thud(1, K.snd.at(W(p, t1))); }
   }
   // 守備の選手に当たる
-  if (puck.shot?.us && !puck.shot.done) for (const d of foes) if (foes.indexOf(d) < foe.def && Math.abs(p.z - d.p.z) < 0.35 && Math.abs(p.x - d.p.x) < (p.y < 0.5 ? 0.3 : 0.22) && p.y < 1.5) { K.fx.thud(1, K.snd.at(W(p, t1))); puck.shot = null; v.set((p.x - d.p.x) * 14 + rand(-1, 1), 0, rand(2, 4)); p.y = PH / 2; endChance('ブロックされた', '#9fb0d8', 'すき間を待つ'); break; }
+  if (puck.shot?.us && !puck.shot.done) for (const d of foes) if (foes.indexOf(d) < foe.def && Math.abs(p.z - d.p.z) < 0.35 && Math.abs(p.x - d.p.x) < (p.y < 0.5 ? 0.3 : 0.22) && p.y < 1.5) { K.fx.thud(1, K.snd.at(W(p, t1))); puck.shot = null; v.set((p.x - d.p.x) * 14 + rand(-1, 1), 0, rand(2, 4)); p.y = PH / 2; endChance('シュートを防がれた', '#9fb0d8', '相手のいない所をねらおう'); break; }
 }
 function doPass() { const m = game.from0; m.mode = 'swing'; m.t = 0.2; game.phase = 'pass'; game.t = 0.14; }
 function releasePass() { const m = game.from0, sd = low === 'right' ? 1 : -1; puck.p.set(m.p.x - Math.sign(m.p.x) * 0.5, PH / 2, m.p.z + 0.4); t1.set(sd * 0.32 + rand(-0.22, 0.22), 0, PA - 0.95 + rand(-0.12, 0.12)); const T = 1.25 - LV.v * 0.07 + rand(-0.08, 0.08); t2.subVectors(t1, puck.p); const f = 0.55, k = f / (1 - Math.exp(-f * T)); const c = pick([-1, 1]) * rand(0.9, 1.9); puck.v.set(t2.x * k + c, 0, t2.z * k); puck.curl = -2 * c / T; puck.curlT = T; puck.live = true; puck.held = false; puck.shot = null; puck.inNet = false; puck.passT = K.t; game.phase = 'live'; game.t = 6; game.chT = 5.2; trail.color.setHex(COL.c); trail.reset(W(puck.p)); K.fx.wood(0.6, K.snd.at(W(puck.p, t1))); K.snd.hiss({ dur: T, vol: 0.05, f: 1600, to: 900 }); }
@@ -241,13 +241,13 @@ function update(rdt) {
     else if (ph === 'after') { if (game.t <= 0) nextChance(); }
     else if (ph === 'setup') { puck.p.lerp(t1.set(game.from0.p.x - Math.sign(game.from0.p.x) * 0.5, PH / 2, game.from0.p.z + 0.4), 0.3); puck.inNet = false; if (game.t <= 0) doPass(); }
     else if (ph === 'pass') { if (game.t <= 0) releasePass(); }
-    else if (ph === 'live') { game.chT -= dt; stepPuck(dt); playStick(); const far = Math.abs(puck.p.x) > 2.4 || puck.p.z > PA + 1.4; if (game.phase === 'live' && ((far && puck.v.lengthSq() < 90 && game.chT < 3.6) || game.chT <= 0)) { puck.held = false; endChance(game.chT <= 0 ? '時間切れ' : '取れず', '#9fb0d8'); } }
+    else if (ph === 'live') { game.chT -= dt; stepPuck(dt); playStick(); const far = Math.abs(puck.p.x) > 2.4 || puck.p.z > PA + 1.4; if (game.phase === 'live' && ((far && puck.v.lengthSq() < 90 && game.chT < 3.6) || game.chT <= 0)) { puck.held = false; endChance(game.chT <= 0 ? '時間切れ' : 'パックを逃した', '#9fb0d8'); } }
     else if (ph === 'shot') { stepPuck(dt); if (puck.shot) { puck.shot.t += dt; if (def) tryBlock(); if (puck.shot && puck.shot.t > 2.6) { puck.shot = null; endChance('', ''); } } }
     // 相手の攻撃
     else if (ph === 'carry') { const c = game.car; puck.p.set(c.p.x + Math.sin(K.t * 7) * 0.16, PH / 2, c.p.z + 0.85); if (game.t <= 0) { if (game.passes > 0) { game.passes--; const o = pick(foes.filter((q) => q !== c)); c.mode = 'swing'; c.t = 0.26; game.car = o; game.phase = 'foePass'; game.t = game.pt = 0.5; game.from = puck.p.clone(); K.fx.wood(0.6, K.snd.at(W(puck.p, t1))); } else foeShoot(c); } }
     else if (ph === 'foePass') { const k = 1 - game.t / game.pt; t1.set(game.car.p.x, PH / 2, game.car.p.z + 0.85); puck.p.lerpVectors(game.from, t1, clamp(k, 0, 1)); puck.p.z += Math.sin(clamp(k, 0, 1) * Math.PI) * 0.8; if (game.t <= 0) { game.phase = 'carry'; game.t = LV.v >= 4 && Math.random() < 0.6 ? 0.02 : rand(0.25, 0.7); } }
     else if (ph === 'windup') { const c = game.car; puck.p.set(c.p.x + 0.1, PH / 2, c.p.z + 0.8); if (game.t <= 0) foeRelease(); }
-    else if (ph === 'rebound') { stepPuck(dt); if (game.t <= 0) { const o = foes.slice().sort((a, b) => a.p.distanceTo(puck.p) - b.p.distanceTo(puck.p))[0]; o.p.set(puck.p.x, 0, puck.p.z - 0.8); o.to.copy(o.p); K.hype('もう 1 本!', CSS.a, '', 0.7, 5); foeShoot(o); game.t = 0.5; } }
+    else if (ph === 'rebound') { stepPuck(dt); if (game.t <= 0) { const o = foes.slice().sort((a, b) => a.p.distanceTo(puck.p) - b.p.distanceTo(puck.p))[0]; o.p.set(puck.p.x, 0, puck.p.z - 0.8); o.to.copy(o.p); K.hype('もう一度来る!', CSS.a, '', 0.7, 5); foeShoot(o); game.t = 0.5; } }
     if (ph === 'after' && puck.live) stepPuck(dt); if (puck.held === 'glove' && cat) puck.p.copy(cat.pos).sub(rink.position).add(t1.set(0, 0.03, -0.06)); if (ph === 'after' && game.t < 0.3 && puck.held === 'glove') puck.held = false;
     if (def && ph !== 'shot') foes.forEach((o, i) => { if (Math.random() < dt * 0.6 && o.mode === 'skate') o.to.x = clamp(o.to.x + rand(-1.4, 1.4), -5.4, 5.4); }); if (!def) foes.forEach((o, i) => { if (i < foe.def) { o.look = puck.p; if (Math.abs(o.to.x - o.p.x) < 0.2 && Math.random() < dt * 2.4) o.to.x = rand(-1.5, 1.5); } });
   }
