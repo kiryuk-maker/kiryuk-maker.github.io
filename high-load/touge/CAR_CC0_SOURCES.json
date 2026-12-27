@@ -1,0 +1,35 @@
+[
+  {
+    "class": "hatch",
+    "title": "1980s Hot Hatch",
+    "creator": "Mint",
+    "license": "CC0 1.0 Universal",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_page": "https://mint.gg/free-3d-models/1980s-hot-hatch",
+    "source_sha256": "98617f18b6072453e73913735d513d9f1484f219371b839441c6582e4abf9415",
+    "source_access": "official freely downloadable static GLB; wheels removed and regenerated in Blender",
+    "changes": "Body fitted to existing axle centers and extents; PBR textures retained, paint mask generated; all wheels original regenerated geometry, lenses and trim and cargo as applicable. LOD wheel variants. No brand/logo attribution."
+  },
+  {
+    "class": "kei",
+    "title": "Japanese Kei Truck",
+    "creator": "Mint",
+    "license": "CC0 1.0 Universal",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_page": "https://mint.gg/free-3d-models/japanese-kei-truck",
+    "source_sha256": "752f6770d46a3815647af2bef141d05206af5d75a7cddeaf7bb3c15b0b0abd6d",
+    "source_access": "official freely downloadable static GLB; wheels removed and regenerated in Blender",
+    "changes": "Body fitted to existing axle centers and extents; PBR textures retained, paint mask generated; all wheels original regenerated geometry, lenses and trim and cargo as applicable. LOD wheel variants. No brand/logo attribution."
+  },
+  {
+    "class": "coupe",
+    "title": "1990s Tuner Coupe",
+    "creator": "Mint",
+    "license": "CC0 1.0 Universal",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source_page": "https://mint.gg/free-3d-models/1990s-tuner-coupe",
+    "source_sha256": "8f456f20c9cbbefba98db42abeb0441a8de13a2b2447cf5b8a1778600b3ce6cc",
+    "source_access": "official drivable GLB one-free-model download",
+    "changes": "Body fitted to existing axle centers and extents; PBR textures retained, paint mask generated; all wheels original regenerated geometry, lenses and trim and cargo as applicable. LOD wheel variants. No brand/logo attribution."
+  }
+]

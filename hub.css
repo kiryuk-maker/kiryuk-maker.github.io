@@ -32,3 +32,14 @@ footer { margin-top: 40px; color: #6b7385; font-size: 14px; }
 .best b { color: #ffffff; font-size: 19px; }
 .rank { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid currentColor; font-weight: 900; font-style: italic; }
 .rS { color: #ffd23a; } .rA { color: #ff4fd8; } .rB { color: #34dcff; } .rC { color: #5dff8a; } .rD { color: #9aa3b8; }
+
+/* Per-game editions: separate links rather than nested anchors. */
+.edition-card{display:flex;flex-flow:column;gap:8px;min-width:0}
+.edition-card>.item{flex:1}
+.edition-heavy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:76px;padding:14px 18px;text-decoration:none;color:#e8ecf5;border-radius:15px;border:1px solid #867455;background:linear-gradient(130deg,#2d2942,#111629)}
+.edition-heavy:hover,.edition-heavy:focus-visible{border-color:#f7ce83;background:#39304b}
+.edition-label{font-size:17px;font-weight:800;color:#ffd58e}
+.edition-label small{margin-inline-start:6px;font-size:11px;border:1px solid #ad8a55;border-radius:4px;padding:2px 5px}
+.edition-detail{grid-column:1;font-size:12px;color:#b4bdd2}
+.edition-arrow{grid-area:1/2/3/3;font-size:23px;color:#ffd58e}
+@media(max-width:350px){#app{padding:24px 12px}.items,.cats{grid-template-columns:minmax(0,1fr)}}

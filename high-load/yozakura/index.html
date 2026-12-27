@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c1430">
+<title>夜桜ステージ | 高負荷版</title>
+<link rel="stylesheet" href="./style.css?v=20261228real1">
+</head>
+<body class="load">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div id="prog"><i></i></div>
+  <div class="tl"><div id="score">0</div><div id="acc"></div></div>
+  <button id="pause" aria-label="一時停止">Ⅱ</button>
+  <button id="saku" aria-label="花吹雪"><i></i><b>桜</b></button>
+  <div id="combo"><b></b><small>コンボ</small></div>
+  <div id="jud"></div><div id="call"></div>
+  <div id="keys"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div>
+</div>
+<section id="title" class="panel">
+  <h1>夜桜ステージ</h1><p data-high-load-badge style="margin:4px 0 8px;color:#ffdb97;font:600 12px/1.4 system-ui,sans-serif">高負荷版 / PC GPU推奨</p>
+  <div class="box">
+    <div id="songs" role="listbox" aria-label="曲"></div>
+    <div class="row seg" id="diff"></div>
+    <div class="row"><div class="pick"><button id="cp" aria-label="前の踊り手">◀</button><span id="cn"></span><button id="cx" aria-label="次の踊り手">▶</button></div></div>
+    <button id="go" class="big" disabled>読み込み中</button>
+    <p class="links"><button id="how">遊び方</button><button id="opt">設定</button><a href="/browser-games/">ゲーム一覧へ</a></p>
+  </div>
+</section>
+<section id="help" class="panel mid" hidden><div class="card"><h2>遊び方</h2>
+  <ul><li>花が手前の線に重なったら、そのレーンを<span class="sp">タップする</span><span class="pc">キー（D F J K）で押す</span>。</li><li>帯のついた花は、帯が終わるまで押し続ける。</li><li>うまく押すと桜がたまる。満タンになったら<span class="sp">舞台をタップ</span><span class="pc">スペースキー</span>で花吹雪。4 小節のあいだ得点が 2 倍になる。</li><li>音が多い場所まで花吹雪を取っておくと、点が伸びる。</li></ul>
+  <button class="big close">閉じる</button></div></section>
+<section id="sets" class="panel mid" hidden><div class="card"><h2>設定</h2>
+  <table><tr><th>花の流れる速さ</th><td><button data-k="spd" data-d="-1">－</button><output id="ospd"></output><button data-k="spd" data-d="1">＋</button></td></tr>
+  <tr><th>タイミング<small>早めに押してしまう人は －、遅れる人は ＋</small></th><td><button data-k="ofs" data-d="-1">－</button><output id="oofs"></output><button data-k="ofs" data-d="1">＋</button></td></tr>
+  <tr><th>押したときの音</th><td><button id="osnd"></button></td></tr></table>
+  <button class="big close">閉じる</button></div></section>
+<section id="paused" class="panel mid" hidden><h2>一時停止中</h2><button id="resume" class="big">続ける</button><button id="retry" class="sub">最初から</button><button id="quit" class="sub">曲選びに戻る</button></section>
+<section id="result" class="panel mid" hidden>
+  <div class="card"><div id="rank"></div><h2 id="rt"></h2><div id="rs">0</div><p id="rb"></p>
+  <div id="rj"></div>
+  <table><tr><th>正確さ</th><td id="r1"></td></tr><tr><th>最大コンボ</th><td id="r2"></td></tr><tr><th>タイミングのずれ</th><td id="r3"></td></tr></table>
+  <button id="fix" class="sub" hidden></button>
+  <button id="again" class="big">もう一度</button><button id="back" class="sub">曲選びに戻る</button></div>
+</section>
+<section id="err" class="panel mid" hidden><h2>読み込めませんでした</h2><p>通信状態を確かめて、ページを開き直してください。</p><button class="big" onclick="location.reload()">開き直す</button></section>
+<script type="module" src="./main.js?v=20261228real1"></script>
+</body>
+</html>

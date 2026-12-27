@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1a24">
+<title>湯けむり峠グランプリ | 高負荷版</title>
+<link rel="stylesheet" href="./style.css?v=20261228real1">
+</head>
+<body class="load">
+<canvas id="cv"></canvas><div id="rush"></div>
+<div id="hud">
+  <div id="pos"><b>1</b><span>位<small>/ 6</small></span></div>
+  <div id="lap"><b id="ln">1 / 2 周</b><span id="tm">0:00.0</span><span id="bt"></span></div>
+  <canvas id="map" width="240" height="240"></canvas>
+  <button id="pause" aria-label="一時停止">Ⅱ</button>
+  <div id="spd"><b>0</b><small>km/h</small><div id="ga"><i></i></div><p id="gt">湯けむり</p></div>
+  <div id="call"></div><div id="msg"></div>
+</div>
+<div id="pad"><div id="st"><i></i></div><button id="bk">ブレーキ</button><button id="bo">加速</button><button id="dr">ドリフト</button></div>
+<section id="title" class="panel">
+  <h1>湯けむり峠<br>グランプリ</h1><p data-high-load-badge style="margin:4px 0 8px;color:#ffdb97;font:600 12px/1.4 system-ui,sans-serif">高負荷版 / PC GPU推奨</p>
+  <div class="box">
+    <div class="pick"><button id="cp" aria-label="前の車">◀</button><div><b id="cn"></b><small id="ct"></small></div><button id="cx" aria-label="次の車">▶</button></div>
+    <div id="cols" role="group" aria-label="車の色"></div>
+    <div class="seg" id="mode"></div><div class="seg" id="time"></div><div class="seg" id="way"></div><div class="seg" id="diff"></div>
+    <button id="go" class="big" disabled>読み込み中</button>
+    <p class="links"><button id="how">遊び方</button><button id="opt">設定</button><a href="/browser-games/">ゲーム一覧へ</a></p>
+  </div>
+</section>
+<section id="help" class="panel mid" hidden><div class="card"><h2>遊び方</h2>
+  <ul><li>アクセルは自動。<span class="sp">画面の左側を左右になぞって</span><span class="pc">← → キーで</span>曲がる。</li>
+  <li>曲がりながら<span class="sp">「ドリフト」を押し続ける</span><span class="pc">スペースキーを押し続ける</span>と、横滑りして急な曲がり角も速く抜けられる。</li>
+  <li>火花の色は青、だいだい、桃色の順に変わる。放したときに、色に合わせて加速する。</li>
+  <li>ドリフトや、前の車のすぐ後ろを走ると湯けむりがたまる。満タンで<span class="sp">「加速」を押す</span><span class="pc">Enter キーを押す</span>と大加速。</li>
+  <li>「スタート！」に合わせて<span class="sp">「ドリフト」</span><span class="pc">スペースキー</span>を押すと、飛び出しが速くなる。</li></ul>
+  <button class="big close">閉じる</button></div></section>
+<section id="sets" class="panel mid" hidden><div class="card"><h2>設定</h2>
+  <table><tr><th>ハンドルの補助<small>道なりに少し曲がる</small></th><td><button id="oas"></button></td></tr><tr><th>ハンドルの効き</th><td><button id="ose"></button></td></tr><tr><th>音楽</th><td><button id="omu"></button></td></tr><tr><th>効果音</th><td><button id="osf"></button></td></tr></table>
+  <button class="big close">閉じる</button></div></section>
+<section id="paused" class="panel mid" hidden><h2>一時停止中</h2><button id="resume" class="big">続ける</button><button id="retry" class="sub">最初から</button><button id="quit" class="sub">車選びに戻る</button></section>
+<section id="result" class="panel" hidden><div class="card"><h2 id="rt"></h2><p id="rs"></p><ol id="rl"></ol><button id="again" class="big">もう一度走る</button><button id="back" class="sub">車選びに戻る</button></div></section>
+<section id="err" class="panel mid" hidden><h2>読み込めませんでした</h2><p>通信状態を確かめて、ページを開き直してください。</p><button class="big" onclick="location.reload()">開き直す</button></section>
+<script type="module" src="./main.js?v=realism20261228"></script>
+</body>
+</html>

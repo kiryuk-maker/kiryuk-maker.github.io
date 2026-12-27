@@ -9,14 +9,24 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const rec = (it) => { // この端末に残っている自己ベストとランク
   try { const v = +(localStorage.getItem(it.best) || 0), r = localStorage.getItem(it.rank || (it.best || '').replace('vrmini.', 'vrmini.rank.')); return v > 0 ? `<div class="best">${it.time ? 'いちばん速い周' : '自己ベスト'} <b>${it.time ? `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, '0')}` : v.toLocaleString()}</b>${/^[SABCD]$/.test(r || '') ? `<span class="rank r${r}">${r}</span>` : ''}</div>` : ''; } catch (_) { return ''; }
 };
+const HIGH_LOAD = new Set(['baseball','sky-archer','demae','echo-hunt','egg-catch','gate-rush','home-run','ice-hockey','light-trace','parry','ping-pong','pose','prism-rally','punch-pop','star-link','toss','touge','yozakura']);
 function itemCard(it) {
   const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261228b" width="640" height="360" alt="" loading="lazy">` : '';
-  return `<a class="item${img ? ' has-thumb' : ''}" href="${esc(it.url)}" style="--c:${it.color}">${img}
+  const normal = `<a class="item${img ? ' has-thumb' : ''}" href="${esc(it.url)}" style="--c:${it.color}">${img}
     <div class="item-title">${esc(it.title)}</div>
     <p>${esc(it.desc)}</p>
     <div class="tags">${it.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     ${it.best ? rec(it) : ''}<div class="play">あそぶ →</div>
   </a>`;
+  if (!HIGH_LOAD.has(it.id)) return normal;
+  return `<div class="edition-card" style="--c:${it.color}">
+    ${normal.replace('あそぶ →', '通常版で遊ぶ →')}
+    <a class="edition-heavy" href="/high-load/${esc(it.id === "sky-archer" ? "bow" : it.id)}/" aria-label="${esc(it.title)} 高負荷版">
+      <span class="edition-label">高負荷版</span>
+      <span class="edition-detail">高精細3D・PC GPU推奨</span>
+      <span class="edition-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>`;
 }
 
 if (!catId) {

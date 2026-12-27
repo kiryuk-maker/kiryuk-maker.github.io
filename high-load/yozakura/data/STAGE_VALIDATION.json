@@ -1,0 +1,52 @@
+{
+  "untouched": {
+    "chart.js": "d5669ff175d81d455770e5b7191ce196fd7f9b58f43d8abb886d6a8cd9007a6c",
+    "dance.js": "2d3a84579ea7317976803adf01a1a9adf29f1f81ebc75b3b446f76cb634e5655",
+    "lane.js": "55cb593eb2dc36de1221dc3c18626a43eff4f8d66c578ea5c8da549bd9721825",
+    "style.css": "04d5144a0d7625b5e19d1a3e91fa8d7818689bc910289e2838cdd52476964ed6"
+  },
+  "main_diff": "Only imports, local sky/material asset initialization and stage rendering changed.",
+  "geometry": {
+    "parts": [
+      {
+        "originalTriangles": 48671,
+        "preparedTriangles": 43639,
+        "vertices": 70005,
+        "bounds": [
+          -15.196410179138184,
+          -1.3004729747772217,
+          -8.999855041503906,
+          15.368423461914062,
+          9.065163612365723,
+          15.999855041503906
+        ]
+      },
+      {
+        "originalTriangles": 13304,
+        "preparedTriangles": 13304,
+        "vertices": 17749,
+        "bounds": [
+          -13.368671417236328,
+          -1.0202761888504028,
+          -7.675033092498779,
+          13.368671417236328,
+          6.7745490074157715,
+          4.998506546020508
+        ]
+      }
+    ],
+    "newDetailTriangles": 308272,
+    "newDetailVertices": 227425,
+    "newDetailBounds": [
+      -8.525519371032715,
+      -0.744672954082489,
+      -4.474100112915039,
+      8.525519371032715,
+      6.33327054977417,
+      2.532399892807007
+    ],
+    "centralDancerAreaNewVertices": 0,
+    "newLanterns": 49
+  },
+  "staticChecks": "finite vertices/normals/UVs/attributes, indices in bounds, untouched gameplay modules SHA-256 confirmed"
+}

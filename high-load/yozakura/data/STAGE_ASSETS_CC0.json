@@ -1,0 +1,168 @@
+{
+  "edition": "Yozakura High Load / local photomaterials and original stage elements",
+  "source_assets": [
+    {
+      "asset": "forest_floor",
+      "channel": "Diffuse",
+      "path": "forest_floor_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_diff_2k.jpg",
+      "md5": "a93f845fca105e6cabc82853161ff7b6",
+      "source": "https://polyhaven.com/a/forest_floor",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "forest_floor",
+      "channel": "nor_gl",
+      "path": "forest_floor_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_nor_gl_2k.jpg",
+      "md5": "41e49ec58f74a749e325f59290266e9d",
+      "source": "https://polyhaven.com/a/forest_floor",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "pine_bark",
+      "channel": "Diffuse",
+      "path": "pine_bark_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg",
+      "md5": "7bb38cccfc647aeaf2f5b6488c815e75",
+      "source": "https://polyhaven.com/a/pine_bark",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "pine_bark",
+      "channel": "nor_gl",
+      "path": "pine_bark_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg",
+      "md5": "7b971070fc986e517b5d2795cec0f4e0",
+      "source": "https://polyhaven.com/a/pine_bark",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "autumn_hill_view",
+      "channel": "hdri",
+      "path": "autumn_hill_view_hdri.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autumn_hill_view_2k.hdr",
+      "md5": "70b9094c977767d1055d38be00b5c6fd",
+      "source": "https://polyhaven.com/a/autumn_hill_view",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "kiara_9_dusk",
+      "channel": "hdri",
+      "path": "kiara_9_dusk_hdri.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kiara_9_dusk_2k.hdr",
+      "md5": "64a3b0a2549312dde0707eb4ed2907fd",
+      "source": "https://polyhaven.com/a/kiara_9_dusk",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "clarens_night_01",
+      "channel": "hdri",
+      "path": "clarens_night_01_hdri.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/clarens_night_01_2k.hdr",
+      "md5": "a3b9e47cde48b7ea8d52761ead52e424",
+      "source": "https://polyhaven.com/a/clarens_night_01",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "old_planks_02",
+      "channel": "Diffuse",
+      "path": "old_planks_02_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old_planks_02_diff_1k.jpg",
+      "md5": "c3f0cbe96566c8c0001e325475065fd4",
+      "source": "https://polyhaven.com/a/old_planks_02",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "old_planks_02",
+      "channel": "nor_gl",
+      "path": "old_planks_02_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old_planks_02_nor_gl_1k.jpg",
+      "md5": "1b410991d4a8c427fd7141a2f2ee2283",
+      "source": "https://polyhaven.com/a/old_planks_02",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "white_plaster_rough_01",
+      "channel": "Diffuse",
+      "path": "white_plaster_rough_01_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg",
+      "md5": "c0964b0628920619f0364f19f2d9973d",
+      "source": "https://polyhaven.com/a/white_plaster_rough_01",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "white_plaster_rough_01",
+      "channel": "nor_gl",
+      "path": "white_plaster_rough_01_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_1k.jpg",
+      "md5": "a45f7354cab5014e5167e63ddbf9c571",
+      "source": "https://polyhaven.com/a/white_plaster_rough_01",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "grey_roof_tiles",
+      "channel": "Diffuse",
+      "path": "grey_roof_tiles_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_roof_tiles/grey_roof_tiles_diff_1k.jpg",
+      "md5": "9a0d2c1ca66e79972c7c35cefa238cf7",
+      "source": "https://polyhaven.com/a/grey_roof_tiles",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "grey_roof_tiles",
+      "channel": "nor_gl",
+      "path": "grey_roof_tiles_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_roof_tiles/grey_roof_tiles_nor_gl_1k.jpg",
+      "md5": "95003919cdb2fcb2f499594bdf0ee827",
+      "source": "https://polyhaven.com/a/grey_roof_tiles",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "grey_stone_path",
+      "channel": "Diffuse",
+      "path": "grey_stone_path_Diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_stone_path/grey_stone_path_diff_1k.jpg",
+      "md5": "587730d9d8cee8d49819cee606cfeff0",
+      "source": "https://polyhaven.com/a/grey_stone_path",
+      "license": "CC0 1.0"
+    },
+    {
+      "asset": "grey_stone_path",
+      "channel": "nor_gl",
+      "path": "grey_stone_path_nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_stone_path/grey_stone_path_nor_gl_1k.jpg",
+      "md5": "8a25acc911e56867569b5f473857e187",
+      "source": "https://polyhaven.com/a/grey_stone_path",
+      "license": "CC0 1.0"
+    }
+  ],
+  "generated_files": [
+    {
+      "name": "stage-real-albedo.webp",
+      "sha256": "4a0f652272bd7d45c675df5dca1e3d43cd67278b8817a8d502904d8aa1b0b0d7",
+      "bytes": 2368130
+    },
+    {
+      "name": "stage-real-normal.webp",
+      "sha256": "a7e211ca0090edfa6dbcf856674e5df48d3ed7b530f4fd9b411dbeafc2280b57",
+      "bytes": 2459254
+    },
+    {
+      "name": "stage-sky-day.webp",
+      "sha256": "7565ec8f65b7a0174d8d51ba4ea46377f62020987a30ef6ad0a49d678e83ac69",
+      "bytes": 482856
+    },
+    {
+      "name": "stage-sky-dusk.webp",
+      "sha256": "31de905ff72abb8f49861b4abd1388cb4b29ff63578a958d5c989439cf8529bb",
+      "bytes": 438506
+    },
+    {
+      "name": "stage-sky-night.webp",
+      "sha256": "e0ab917af6da206f11736a3888c4d5e7ab5b47e552d094ddd7b32cd9e97fc584",
+      "bytes": 355102
+    }
+  ],
+  "stage_geometry": "existing user-owned Blender HD staging geometry, no human models"
+}

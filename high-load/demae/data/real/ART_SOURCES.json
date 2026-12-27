@@ -1,0 +1,295 @@
+{
+  "license": "CC0 1.0 (photographed asset files only)",
+  "attribution": [
+    "Poly Haven: https://polyhaven.com/license",
+    "ambientCG: https://docs.ambientcg.com/license/"
+  ],
+  "processing": "CC0 photographs converted to local WebP; HDRI used tonemapped panorama; normal maps interpreted as linear data. No remote assets requested at runtime.",
+  "assets": [
+    {
+      "asset": "old_planks_02",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/old_planks_02",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old_planks_02_diff_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "c3f0cbe96566c8c0001e325475065fd4",
+      "runtime": "wood-town.webp",
+      "runtimeSHA256": "8d825be06037da9a12f652ff0be35ee2d0c9b55ffbba1945f0ad4b2a96cce779",
+      "bytes": 120244,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "old_planks_02",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/old_planks_02",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old_planks_02_nor_gl_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "1b410991d4a8c427fd7141a2f2ee2283",
+      "runtime": "wood-town-normal.webp",
+      "runtimeSHA256": "c213ec9c081a86c2ec733d8fabdb206049e8abc23818d99f7fa2b8f538e87db5",
+      "bytes": 169546,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "white_plaster_rough_01",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/white_plaster_rough_01",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_diff_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "c0964b0628920619f0364f19f2d9973d",
+      "runtime": "plaster-town.webp",
+      "runtimeSHA256": "4a8076dc790376883b10a4b60284db5eacf1787e143d0cc4733aa97f7f958682",
+      "bytes": 391722,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "white_plaster_rough_01",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/white_plaster_rough_01",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_rough_01/white_plaster_rough_01_nor_gl_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "a45f7354cab5014e5167e63ddbf9c571",
+      "runtime": "plaster-town-normal.webp",
+      "runtimeSHA256": "3e024509375b947afd1ac276c3013d2b5d37cbf703b67e030dbc6d27ac04a78b",
+      "bytes": 102036,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "grey_roof_tiles",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/grey_roof_tiles",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_roof_tiles/grey_roof_tiles_diff_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "9a0d2c1ca66e79972c7c35cefa238cf7",
+      "runtime": "roof-town.webp",
+      "runtimeSHA256": "9a7607e98427852661180954447b8ce84ecf0ee5b4e84b5222344a0ea23655a8",
+      "bytes": 300800,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "grey_roof_tiles",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/grey_roof_tiles",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_roof_tiles/grey_roof_tiles_nor_gl_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "95003919cdb2fcb2f499594bdf0ee827",
+      "runtime": "roof-town-normal.webp",
+      "runtimeSHA256": "fff17bfe67ba635368a916c70257027449e1eb6ca8350d065f7f483aad7375fe",
+      "bytes": 153550,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "aerial_rocks_02",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/aerial_rocks_02",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_rocks_02/aerial_rocks_02_diff_2k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "f493fa9b31911f8a30ecd1d41cbc6f3d",
+      "runtime": "rock.webp",
+      "runtimeSHA256": "5376f12ec9bd782b1c15196cf6c7babded493ada6d78409f161cfec593645abe",
+      "bytes": 1760880,
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "aerial_rocks_02",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/aerial_rocks_02",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_nor_gl_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "66fcad0f6a7c2ac99bc978685195420b",
+      "runtime": "rock-normal.webp",
+      "runtimeSHA256": "14127052c6788710352f9e66d896df38f8d0459acab4b56305fcac158204050f",
+      "bytes": 492014,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "forest_floor",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/forest_floor",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_diff_2k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "a93f845fca105e6cabc82853161ff7b6",
+      "runtime": "forest.webp",
+      "runtimeSHA256": "7c955b2d13cda6a33cf9d55192390d8cea802c6b9b9ed2b69a6254f4a563f114",
+      "bytes": 2383998,
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "forest_floor",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/forest_floor",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_floor/forest_floor_nor_gl_2k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "41e49ec58f74a749e325f59290266e9d",
+      "runtime": "forest-normal.webp",
+      "runtimeSHA256": "1f710736e68e05a1607ffd3476eb30c663976c49664dca0be2ef64e9e0c1ce4c",
+      "bytes": 2223328,
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "pine_bark",
+      "channel": "Diffuse",
+      "source": "https://polyhaven.com/a/pine_bark",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_diff_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "7bb38cccfc647aeaf2f5b6488c815e75",
+      "runtime": "bark.webp",
+      "runtimeSHA256": "2b7f01d097f8dc769964fa1533d00226aaf8c39df0e77cdb32adac798de22020",
+      "bytes": 309456,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "pine_bark",
+      "channel": "nor_gl",
+      "source": "https://polyhaven.com/a/pine_bark",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pine_bark/pine_bark_nor_gl_1k.jpg",
+      "license": "CC0 1.0",
+      "sourceMD5": "7b971070fc986e517b5d2795cec0f4e0",
+      "runtime": "bark-normal.webp",
+      "runtimeSHA256": "8eebb905cf167bc2bc184a324b0fbd8acc5bdef9dcd2c33b3bc87872a3f54fcb",
+      "bytes": 463880,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "autumn_hill_view",
+      "channel": "hdri",
+      "source": "https://polyhaven.com/a/autumn_hill_view",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autumn_hill_view_2k.hdr",
+      "license": "CC0 1.0",
+      "sourceMD5": "70b9094c977767d1055d38be00b5c6fd",
+      "runtime": "sky-day.webp",
+      "runtimeSHA256": "7565ec8f65b7a0174d8d51ba4ea46377f62020987a30ef6ad0a49d678e83ac69",
+      "bytes": 482856,
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "asset": "kiara_9_dusk",
+      "channel": "hdri",
+      "source": "https://polyhaven.com/a/kiara_9_dusk",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/kiara_9_dusk_2k.hdr",
+      "license": "CC0 1.0",
+      "sourceMD5": "64a3b0a2549312dde0707eb4ed2907fd",
+      "runtime": "sky-dusk.webp",
+      "runtimeSHA256": "31de905ff72abb8f49861b4abd1388cb4b29ff63578a958d5c989439cf8529bb",
+      "bytes": 438506,
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "asset": "clarens_night_01",
+      "channel": "hdri",
+      "source": "https://polyhaven.com/a/clarens_night_01",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/clarens_night_01_2k.hdr",
+      "license": "CC0 1.0",
+      "sourceMD5": "a3b9e47cde48b7ea8d52761ead52e424",
+      "runtime": "sky-night.webp",
+      "runtimeSHA256": "e0ab917af6da206f11736a3888c4d5e7ab5b47e552d094ddd7b32cd9e97fc584",
+      "bytes": 355102,
+      "size": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "asset": "pavement_04",
+      "channel": "Diffuse",
+      "license": "CC0 1.0",
+      "source": "https://polyhaven.com/a/pavement_04",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_04/pavement_04_diff_2k.jpg",
+      "sourceMD5": "7c5800babfbb7a0276e9a61736239e81",
+      "runtime": "street-paving.webp",
+      "runtimeSHA256": "933c50ba2deadd0e53c79665b3bb91a4a5b3dd8dc169bd66d65b5e0b521ec8e6",
+      "bytes": 1689650,
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "pavement_04",
+      "channel": "nor_gl",
+      "license": "CC0 1.0",
+      "source": "https://polyhaven.com/a/pavement_04",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/pavement_04/pavement_04_nor_gl_2k.jpg",
+      "sourceMD5": "b30761d53461027050ba359763ee89af",
+      "runtime": "street-paving-normal.webp",
+      "runtimeSHA256": "53f8eda30ad32c305df5ee66e5b1165246f8c0961ca7bb9264d61a4db27f92e5",
+      "bytes": 345312,
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "asset": "Wicker010A",
+      "channel": "_Color",
+      "license": "CC0 1.0",
+      "source": "https://ambientcg.com/view?id=Wicker010A",
+      "url": "https://ambientcg.com/get?file=Wicker010A_1K-JPG.zip",
+      "sourceSHA256": "ec24fb31d41b896146cc59d6163a0e4352ffd991ef05737a04a28a73743db57a",
+      "runtime": "basket.webp",
+      "runtimeSHA256": "24a2d85dd8147cf381470c9d9021dad7af50165ba3d36becd61f6cc63733e6a2",
+      "bytes": 100036,
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "asset": "Wicker010A",
+      "channel": "_NormalGL",
+      "license": "CC0 1.0",
+      "source": "https://ambientcg.com/view?id=Wicker010A",
+      "url": "https://ambientcg.com/get?file=Wicker010A_1K-JPG.zip",
+      "sourceSHA256": "16664e0cbba8d09c9375edd16fc0952a392c426800e6fa721048638f6f3d1b8f",
+      "runtime": "basket-normal.webp",
+      "runtimeSHA256": "d0553a3dcd00bd0daa57fe803eb20abc64c749d267d8d4470ec5e5011c7f908e",
+      "bytes": 209792,
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}
