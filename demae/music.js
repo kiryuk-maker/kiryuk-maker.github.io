@@ -1,49 +1,11 @@
 // 出前ダッシュの曲。音源ファイルは使わず、三味線・箏・笛・太鼓・鉦の音を読み込み時に計算で作り、譜面どおりに並べて鳴らす
 // 場面：title（タイトルと結果）／道中 A B C（昼）／N O（夜）／F（祭り）。A の旋律をタイトルではゆっくり弾く
-const SR = 32000, hz = (n) => 440 * 2 ** ((n - 69) / 12);
-let sd = 1; const R = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 * 2 - 1; };
+import { loadBank, hz } from '../kit/inst.js?v=20261227f';
 
-// ===== 楽器の波形 =====
-const norm = (y, p = 0.9) => { let m = 0; for (const v of y) m = Math.max(m, Math.abs(v)); for (let i = 0; i < y.length; i++) y[i] *= p / (m || 1); const f = Math.min(400, y.length); for (let i = 0; i < f; i++) y[y.length - 1 - i] *= i / f; return y; };
-export function string(n, sec, { t60 = 1, damp = 0.3, soft = 0.3, pos = 0.12, buzz = 0, slap = 0, body = 0 }) { // はじいた弦（弦の往復をまねる計算）
-  const f = hz(n), L = Math.floor(SR * sec), y = new Float32Array(L), P = SR / f - damp; let M = Math.floor(P - 0.1); const fr = P - M, c = (1 - fr) / (1 + fr), g = 10 ** (-3 / (f * t60));
-  const N = Math.round(SR / f), x = new Float32Array(N); let lp = 0; for (let i = 0; i < N; i++) { lp += (R() - lp) * (1 - soft); x[i] = lp; } const k = Math.max(1, Math.round(N * pos)); const e = x.map((v, i) => v - x[(i - k + N) % N]); let mean = 0; for (const v of e) mean += v / N;
-  let v1 = 0, w1 = 0; for (let i = 0; i < L; i++) { const a = i >= M ? y[i - M] : 0, b = i > M ? y[i - M - 1] : 0, v = (1 - damp) * a + damp * b, w = c * v + v1 - c * w1; v1 = v; w1 = w; y[i] = (i < N ? e[i] - mean : 0) + g * w; }
-  norm(y); if (buzz) for (let i = 0; i < L; i++) y[i] = Math.tanh(y[i] * (1 + buzz)) / (1 + buzz * 0.4);
-  let q = 0; for (let i = 0; i < Math.min(L, SR * 0.12); i++) { const t = i / SR; q += (R() - q) * 0.35; y[i] += slap * (q * 1.6 * Math.exp(-t / 0.009) + Math.sin(6.283 * 230 * t) * 0.5 * Math.exp(-t / 0.03)); }
-  if (body) for (let i = 0; i < L; i++) { const t = i / SR; y[i] += body * Math.sin(6.283 * f * t) * Math.min(1, t / 0.004) * Math.exp(-t / (t60 * 0.3)); }
-  return norm(y);
-}
-export function flute(n) { // 篠笛：息の音と、少し遅れて付くゆれ
-  const f = hz(n), L = Math.floor(SR * 2.4), y = new Float32Array(L); let p = 0, b1 = 0, b2 = 0; const w = 2 * Math.sin(Math.PI * Math.min(0.16, f * 2 / SR));
-  for (let i = 0; i < L; i++) { const t = i / SR, vib = Math.min(1, Math.max(0, (t - 0.18) / 0.3)), s = Math.sin(6.283 * 5.4 * t); p += 6.28318 * f * (1 - 0.03 * Math.exp(-t / 0.018) + 0.0045 * vib * s) / SR; b1 += w * b2; b2 += w * (R() - b1 - 0.5 * b2); y[i] = (Math.sin(p) + 0.34 * Math.sin(2 * p + 0.4) + 0.13 * Math.sin(3 * p) + 0.05 * Math.sin(4 * p)) * (1 + 0.1 * vib * s) + b2 * (0.05 + 0.22 * Math.exp(-t / 0.03)); }
-  return norm(y);
-}
-const perc = (sec, fn) => { const y = new Float32Array(Math.floor(SR * sec)); let l = 0, ph = 0; for (let i = 0; i < y.length; i++) { const t = i / SR, n = R(); l += (n - l) * 0.12; y[i] = fn(t, n, l, (f) => (ph += 6.28318 * f / SR)); } return norm(y); };
-const ring = (t, a) => { let v = 0; for (const [f, g, d] of a) v += g * Math.sin(6.28318 * f * t) * Math.exp(-t / d); return v; };
-const DRUM = {
-  don: () => perc(0.7, (t, n, l, ph) => Math.tanh(1.8 * (Math.sin(ph(68 + 75 * Math.exp(-t / 0.028))) * Math.exp(-t / 0.17) + 0.35 * Math.sin(6.283 * 176 * t) * Math.exp(-t / 0.06) + l * 1.6 * Math.exp(-t / 0.012)))),
-  shime: () => perc(0.22, (t, n, l) => ring(t, [[412, 1, 0.035], [655, 0.6, 0.028], [990, 0.3, 0.016]]) + n * 0.55 * Math.exp(-t / 0.011)),
-  ka: () => perc(0.12, (t, n) => ring(t, [[930, 1, 0.016], [1510, 0.7, 0.011], [2480, 0.3, 0.006]]) + n * 0.25 * Math.exp(-t / 0.003)),
-  chan: () => perc(0.6, (t, n) => ring(t, [[2090, 1, 0.13], [3170, 0.8, 0.1], [4710, 0.6, 0.07], [6480, 0.4, 0.05]]) + n * 0.4 * Math.exp(-t / 0.004)),
-  chi: () => perc(0.12, (t, n) => ring(t, [[2130, 1, 0.018], [3260, 0.8, 0.015], [4790, 0.6, 0.011]]) + n * 0.4 * Math.exp(-t / 0.003)),
-  suzu: () => { let h = 0; return perc(0.5, (t, n) => { const e = (Math.exp(-t / 0.05) + 0.6 * Math.exp(-Math.abs(t - 0.09) / 0.03) + 0.35 * Math.exp(-Math.abs(t - 0.19) / 0.04)); const hp = n - h; h = n; return e * (hp * 0.25 + ring(t, [[5230, 0.5, 9], [6710, 0.4, 9], [8120, 0.3, 9]])); }); },
-  sha: () => { let h = 0; return perc(0.09, (t, n) => { const v = n - h; h = n; return v * Math.min(1, t / 0.008) * Math.exp(-t / 0.018); }); },
-};
-const TONE = {
-  sha3: [57, 90, (n) => string(n, 1.0, { t60: 0.95, damp: 0.16, soft: 0.12, pos: 0.09, buzz: 1.3, slap: 0.5 })],
-  koto: [54, 90, (n) => string(n, 2.0, { t60: 2.4, damp: 0.3, soft: 0.35, pos: 0.18, slap: 0.08 })],
-  bass: [33, 48, (n) => string(n, 1.1, { t60: 1.3, damp: 0.45, soft: 0.5, pos: 0.2, buzz: 0.5, body: 0.7 })],
-  fue: [69, 93, flute],
-};
-let bank = null;
-export async function build() { // 重くならないよう少しずつ作る
-  if (bank) return bank; const b = {}; let t = performance.now(); const rest = async () => { if (performance.now() - t > 10) { await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); }); t = performance.now(); } };
-  const buf = (d) => { const q = new AudioBuffer({ length: d.length, sampleRate: SR, numberOfChannels: 1 }); q.copyToChannel(d, 0); return q; };
-  for (const k in DRUM) { b[k] = buf(DRUM[k]()); await rest(); }
-  for (const k in TONE) { const [lo, hi, f] = TONE[k]; b[k] = []; for (let n = lo; n <= hi; n += 3) { b[k].push([n, buf(f(n))]); await rest(); } }
-  return bank = b;
-}
+// ===== 楽器（kit/inst.js） =====
+const RANGE = { sha3: [57, 90], koto: [54, 90], bass: [33, 48], fue: [69, 93] }, DR = ['don', 'shime', 'ka', 'chan', 'chi', 'suzu', 'sha'];
+let bank = null, making = null;
+export const build = () => making ||= loadBank([...DR.map((k) => [k, 0]), ...Object.entries(RANGE).flatMap(([k, [lo, hi]]) => { const o = []; for (let n = lo; n <= hi; n += 3) o.push([k, n]); return o; })]).then((b) => (bank = b));
 
 // ===== 譜面 =====  音名:長さ（8 分音符がいくつ分か）、- は休み。1 小節は 8
 const NM = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, midi = (s) => NM[s[0]] + (s.includes('#') ? 1 : 0) + 12 * (+s.at(-1) + 1);
@@ -76,7 +38,7 @@ export function makeMusic() {
   let ac = null, dest = null, song = null; const M = { log: null, get now() { return song && { mode: song.mode, sec: song.sec, bar: song.bar, bpm: song.bpm }; } };
   M.attach = (a, d) => { ac = a; dest = d; };
   const ch = (k) => song.ch[k] ||= (() => { const g = ac.createGain(), p = ac.createStereoPanner?.(); g.gain.value = MIX[k]; if (p) { p.pan.value = PAN[k]; g.connect(p).connect(song.out); } else g.connect(song.out); return g; })();
-  function hit(k, t, v = 1) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bank[k]; g.gain.value = v; s.connect(g).connect(ch(k)); s.start(t); if (M.log) M.log.push([t, k, 0, v]); }
+  function hit(k, t, v = 1) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = bank[k][0][1]; g.gain.value = v; s.connect(g).connect(ch(k)); s.start(t); if (M.log) M.log.push([t, k, 0, v]); }
   function play(k, n, t, dur, v = 1, rel = 0.12) {
     const b = bank[k], i = Math.max(0, Math.min(b.length - 1, Math.round((n - b[0][0]) / 3))), s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b[i][1]; s.playbackRate.value = 2 ** ((n - b[i][0]) / 12);
     if (k === 'fue') { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.035); } else g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + Math.max(0.04, dur)); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(0.04, dur) + rel); s.connect(g).connect(ch(k)); s.start(t); s.stop(t + Math.max(0.04, dur) + rel + 0.02); if (M.log) M.log.push([t, k, n, v]);

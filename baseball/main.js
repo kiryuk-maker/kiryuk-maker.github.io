@@ -1,11 +1,11 @@
 // BASEBALL：表は投手、裏は打者になって 3 回まで戦う。打球は守備が実際に追いかけ、間に合えばアウトになる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, personGeo, treeGeo, blob, rnd, glowSprite } from '../kit/vrkit.js?v=20261227e';
-import { makeFigure } from '../kit/figure.js?v=20261227e';
-import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, personGeo, treeGeo, blob, rnd, glowSprite } from '../kit/vrkit.js?v=20261227f';
+import { makeFigure } from '../kit/figure.js?v=20261227f';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227f';
 const HU = loadHumans(['ball_fielder', 'ball_pitcher', 'ball_batter', 'ball_catcher', 'ball_umpire']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
 const FANS = await fanGeos().catch(() => null);
 
-const K = createKit({ demo: 'baseball', list: '../vr-sports/', sound: { music: 'organ', amb: ['crowd', 'birds'], reverb: [1.6, 0.1], seed: 33 }, bg: 0xbfdcf0, fog: [70, 260], exposure: 1.0,
+const K = createKit({ demo: 'baseball', list: '../vr-sports/', sound: { song: 'baseball', music: 'organ', amb: ['crowd', 'birds'], reverb: [1.6, 0.1], seed: 33 }, bg: 0xbfdcf0, fog: [70, 260], exposure: 1.0,
   sky: { top: 0x2468c0, hor: 0xc4e2f4, ground: 0x7f9a58, exp: 0.55, sun: [-0.45, 0.72, 0.4], sunCol: 0xfff2d0, glow: 0.3, glowP: 10, disc: 1, discSize: 0.03, cloud: 1, cloudCov: 0.5, cloudScale: 0.5, cloudLit: 0xffffff, cloudDark: 0xa8bcd4, ridge: [0.1, 0.07, 0.03], ridgeCol: [0xa4c2d0, 0x8cb89c, 0x6a9a58], seed: 3.7 },
   skyOpt: { envIntensity: 0.9 }, light: { hemi: [0xe0f0ff, 0xb8b080, 1.3], sun: 0xfff2d8, int: 2.9, dir: [-0.45, 0.85, 0.4], box: 8, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.62, 0.7], deskLook: [0, 1.1, -7] });
 const { scene } = K, F = new V3(0, 0, -1), UP = new V3(0, 1, 0);

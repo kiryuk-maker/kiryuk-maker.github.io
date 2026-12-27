@@ -1,11 +1,11 @@
 // VR ミニゲーム共通部品：レンダラー・VR 開始・両手・頭・音（立体音響つき）・BGM・演出・文字
 import * as THREE from './vendor/three.module.js';
-import { bakeSky } from './sky.js?v=20261227e';
-import { makeDemo } from './demo.js?v=20261227e';
-import { makeAudio } from './audio.js?v=20261227e';
-import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261227e';
+import { bakeSky } from './sky.js?v=20261227f';
+import { makeDemo } from './demo.js?v=20261227f';
+import { makeAudio } from './audio.js?v=20261227f';
+import { gloveGeo, vmat, slab, makeTrail, SLOW_HMD, tuneSession } from './gfx.js?v=20261227f';
 export { THREE };
-export * from './gfx.js?v=20261227e';
+export * from './gfx.js?v=20261227f';
 
 export const V3 = THREE.Vector3;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -220,7 +220,7 @@ export function createKit(opt = {}) {
   K.frontOf = (dist, dy = 0, out = new V3()) => out.copy(K.head).addScaledVector(K.flatFwd, dist).setY(K.head.y + dy);
 
   // ===== 音 =====
-  const A = K.snd = makeAudio(opt.sound || {}); A.keep = () => K.xr;
+  const A = K.snd = makeAudio(opt.sound || {}); A.keep = () => K.xr; if (!/[?&]bot/.test(location.search)) A.auto();
   K.audio = A.open; K.ac = () => A.ac; K.tone = A.tone; K.noise = A.noise; K.panner = A.panner; K.fx = A.fx;
   K.setPannerPos = (p, v) => { if (!p) return; p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; };
   const up = new V3();
@@ -255,6 +255,7 @@ export function createKit(opt = {}) {
   K.onBeat = (fn) => B.fns.push(fn);
   function updateBeat() {
     const quarter = 60 / B.bpm;
+    if (!K.forceDt) A.calm(!B.on && (board.mesh.visible || !!K.menu?.())); // 開始前と結果の看板が出ているあいだはゆっくりした曲
     if (!B.on) { B.next = K.t + 0.15; B.origin = B.next; B.n = 0; B.pulse = 0; return; }
     const step = quarter / 2;
     while (B.next < K.t + 0.1) {
@@ -565,7 +566,7 @@ export function createKit(opt = {}) {
 
   // ===== 画面の開始ボタン =====
   K.bindOverlay = ({ vrNote, onStart, onEnd }) => {
-    const overlay = document.getElementById('overlay'), vrBtn = document.getElementById('vr');
+    const overlay = document.getElementById('overlay'), vrBtn = document.getElementById('vr'); K.menu = () => !overlay.classList.contains('hidden');
     const pcBtn = document.getElementById('pc'); pcBtn.disabled = false; if (pcBtn.dataset.t) pcBtn.textContent = pcBtn.dataset.t;
     pcBtn.addEventListener('click', () => { K.audio(); K.desk = true; overlay.classList.add('hidden'); onStart('pc'); });
     if (navigator.xr) {

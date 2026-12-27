@@ -1,9 +1,9 @@
 // 湯けむり出前ダッシュ：せいろを積んで温泉街を走り、待っている客に届ける
 import * as THREE from '../kit/vendor/three.module.js';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261227e';
-import { makeAudio } from '../kit/audio.js?v=20261227e';
-import { makeMusic, build as buildMusic } from './music.js?v=20261227e';
-import { U, bend, BEND, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from './world.js?v=20261227e';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227f';
+import { makeAudio } from '../kit/audio.js?v=20261227f';
+import { makeMusic, build as buildMusic } from './music.js?v=20261227f';
+import { U, bend, BEND, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from './world.js?v=20261227f';
 
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), BOT = Q.has('bot'), DEBUG = Q.has('debug'), rnd = (a = 1, b = 0) => b + (a - b) * Math.random(), pick = (a) => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V3 = THREE.Vector3, sm = (t) => t * t * (3 - 2 * t);
 const touch = matchMedia('(pointer: coarse)').matches || innerWidth < 600; document.body.classList.toggle('touch', touch);

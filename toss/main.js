@@ -1,7 +1,7 @@
 // TOSS：手でボールを握って投げ、遠近いろいろな的に当てる。腕の振りの速さと向きがそのまま球になる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob, yukataGeo } from '../kit/vrkit.js?v=20261227e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, treeGeo, tuftGeo, blob, yukataGeo } from '../kit/vrkit.js?v=20261227f';
 
-const K = createKit({ demo: 'toss', sound: { music: 'fair', amb: ['fair', 'crickets'], reverb: [0.8, 0.07], seed: 37 }, bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
+const K = createKit({ demo: 'toss', sound: { song: 'toss', music: 'fair', amb: ['fair', 'crickets'], reverb: [0.8, 0.07], seed: 37 }, bg: 0x6a4a6a, fog: [26, 110], exposure: 1.08,
   sky: { top: 0x1a2a66, hor: 0xe8906a, ground: 0x4a3a4a, exp: 0.42, sun: [-0.45, 0.1, -0.88], sunCol: 0xffb070, glow: 0.7, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.47, cloudScale: 0.6, cloudLit: 0xffa884, cloudDark: 0x54487a, ridge: [0.16, 0.1, 0.05], ridgeCol: [0x6a5a88, 0x46406a, 0x2a2c44], trees: 0.02, stars: 0.35, seed: 10.4 },
   skyOpt: { envIntensity: 0.9 },
   light: { hemi: [0xb8a8e0, 0x6a6048, 1.05], sun: 0xffc090, int: 2.6, dir: [-0.6, 0.62, -0.1], box: 10, at: [0, 0, -5], map: 1536 }, deskCam: [0, 1.6, 0], deskLook: [0, 1.75, -8] });

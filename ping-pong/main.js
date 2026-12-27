@@ -1,9 +1,9 @@
 // PING PONG：温泉宿の卓球台で 5 人の相手と 11 点の試合。ラケットの向き・振る速さ・こする向きで球筋が変わる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261227e';
-import { makeFigure, racketParts } from '../kit/figure.js?v=20261227e';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261227e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261227f';
+import { makeFigure, racketParts } from '../kit/figure.js?v=20261227f';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227f';
 
-const K = createKit({ demo: 'pingpong', list: '../vr-sports/', sound: { music: 'onsen', amb: ['water'], reverb: [0.7, 0.13], seed: 21 }, bg: 0x141a30, fog: [14, 60], exposure: 1.06,
+const K = createKit({ demo: 'pingpong', list: '../vr-sports/', sound: { song: 'pingpong', music: 'onsen', amb: ['water'], reverb: [0.7, 0.13], seed: 21 }, bg: 0x141a30, fog: [14, 60], exposure: 1.06,
   sky: { top: 0x0a1230, hor: 0x3a4a80, ground: 0x1a2236, exp: 0.55, sun: [0.7, 0.35, -0.3], stars: 0.7, cloud: 0.5, cloudCov: 0.45, cloudLit: 0x5a6a9a, cloudDark: 0x1a2240, seed: 8.1 },
   skyOpt: { envIntensity: 0.75, panels: [[-1.6, 3, -1.5], [1.6, 3, -1.5], [0, 3, 2]].map((p) => ({ p, w: 2.4, h: 1.2, c: 0xffdca8, i: 6 })) },
   light: { hemi: [0xffe6c4, 0x6a4a34, 1.15], sun: 0xffe2b8, int: 1.9, dir: [0.18, 1, 0.22], box: 3.4, at: [0, 0, -1.8], map: 1024 }, deskCam: [0, 1.62, 0.35], deskLook: [0, 0.95, -2.2] });

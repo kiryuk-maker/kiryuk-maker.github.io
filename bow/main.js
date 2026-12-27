@@ -1,7 +1,7 @@
 // SKY ARCHER：片手で弓を持ち、もう片方の手で弦を引いて放つ。引いた長さで矢の速さが決まる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261227e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, blob, rnd, islandGeo, cloudGeo, treeGeo, rockGeo, tuftGeo, sweep, stretch, energyMat, beamMesh } from '../kit/vrkit.js?v=20261227f';
 
-const K = createKit({ demo: 'bow', sound: { music: 'sky', amb: ['wind', 'birds'], reverb: [1.1, 0.08], seed: 11 }, bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
+const K = createKit({ demo: 'bow', sound: { song: 'bow', music: 'sky', amb: ['wind', 'birds'], reverb: [1.1, 0.08], seed: 11 }, bg: 0xe9c9b4, fog: [45, 170], exposure: 1.0,
   sky: { top: 0x2a62b8, hor: 0xf2cfae, ground: 0xe6cfc6, exp: 0.5, sun: [-0.55, 0.3, -0.75], sunCol: 0xffd9a0, glow: 0.5, glowP: 7, disc: 1, discSize: 0.035, cloud: 0.95, cloudCov: 0.46, cloudScale: 0.7, cloudLit: 0xfff4e6, cloudDark: 0xa99bb8, seed: 8.3 },
   skyOpt: { envIntensity: 0.85 },
   light: { hemi: [0xcfe2ff, 0xd8b49c, 1.0], sun: 0xffe0b4, int: 3.0, dir: [-0.5, 0.62, -0.25], box: 6, at: [0, 0, -1] }, deskCam: [0, 1.6, 0], deskLook: [0, 2.2, -10] });

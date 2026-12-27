@@ -1,11 +1,11 @@
 // ICE HOCKEY：攻め（パスを受けてシュート）と守り（キーパー）を交代する 3 ピリオドの試合
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227e';
-import { makeFigure } from '../kit/figure.js?v=20261227e';
-import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227e';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227f';
+import { makeFigure } from '../kit/figure.js?v=20261227f';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227f';
 const HU = loadHumans(['ice_skaterA', 'ice_skaterB', 'ice_goalie']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
 const FANS = await fanGeos().catch(() => null);
 
-const K = createKit({ demo: 'hockey', list: '../vr-sports/', sound: { music: 'rink', amb: ['crowd'], reverb: [2.1, 0.17], seed: 17 }, bg: 0x0a1020, fog: [30, 95], exposure: 1.05,
+const K = createKit({ demo: 'hockey', list: '../vr-sports/', sound: { song: 'hockey', music: 'rink', amb: ['crowd'], reverb: [2.1, 0.17], seed: 17 }, bg: 0x0a1020, fog: [30, 95], exposure: 1.05,
   sky: { top: 0x04060e, hor: 0x101a30, ground: 0x0a1020, exp: 0.4, sun: [0.1, 1, 0.2], stars: 0, city: 0, seed: 2.2 },
   skyOpt: { envIntensity: 0.9, panels: [[-5, 7, -5], [5, 7, -5], [-5, 7, 4], [5, 7, 4], [0, 8, -1]].map((p) => ({ p, w: 3.4, h: 1.6, c: 0xeaf4ff, i: 8 })) },
   light: { hemi: [0xdcecff, 0x9ab8d8, 1.15], sun: 0xf4faff, int: 2.1, dir: [0.16, 1, 0.24], box: 9, at: [0, 0, -4.5], map: 1536 }, deskCam: [0, 1.62, 0.5], deskLook: [0, 0.85, -5] });

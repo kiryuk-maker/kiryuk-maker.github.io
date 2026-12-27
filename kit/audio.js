@@ -1,5 +1,6 @@
 // 音の共通部品：残響・環境音・楽器・BGM・素材ごとの効果音。音源ファイルは使わず、その場で合成する
 // 使い方：const A = makeAudio({ music, amb, reverb }); 最初の操作で A.open() を呼ぶ
+import { makeSong } from './songs.js?v=20261227f';
 const PENTA = [0, 2, 4, 7, 9], MINOR = [0, 3, 5, 7, 10];
 const rnd = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12); // n: MIDI 番号
 
@@ -19,10 +20,11 @@ const STYLES = {
   farm: { root: 43, prog: [0, 5, 0, 7], drums: 0.6, bass: 'triangle', lead: 'pluck', pad: 0.15, oom: true },
 };
 
-export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], seed = 7 } = {}) {
+export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], seed = 7, song = null } = {}) {
+  const SONG = song ? makeSong(song) : null; SONG?.load(); // 曲は kit/songs.js。できるまでは下の自動生成の伴奏でつなぐ
   let ac = null, master, sfx, mus, duck, ambBus, wet, noiseBuf, brownBuf; const ambT = [];
   const S = STYLES[music] || STYLES.synth, SC = S.minor ? MINOR : PENTA;
-  const A = { style: S, get ac() { return ac; }, get master() { return sfx; }, get bus() { return mus; }, quiet: false };
+  const A = { style: S, get ac() { return ac; }, get master() { return sfx; }, get bus() { return mus; }, song: SONG, quiet: false };
   const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function ir(sec) { // 残響：時間とともに高い音から消える
     const n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate);
@@ -41,7 +43,7 @@ export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], see
       const mk = (f) => { const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); f(d); return b; };
       noiseBuf = mk((d) => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; });
       brownBuf = mk((d) => { let v = 0; for (let i = 0; i < d.length; i++) { v = (v + (Math.random() * 2 - 1) * 0.04) * 0.996; d[i] = v * 3.2; } for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[d.length - 4000 + i] * (1 - k); } });
-      for (const a of amb) AMB[a]?.();
+      SONG?.attach(ac, mus); for (const a of amb) AMB[a]?.();
       ambBus.gain.setTargetAtTime(1, ac.currentTime, 1.2);
     }
     if (ac.state === 'suspended') ac.resume();
@@ -111,7 +113,7 @@ export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], see
   const deg = (d) => SC[((d % 5) + 5) % 5] + 12 * Math.floor(d / 5);
   // i: 8 分音符の通し番号, when: 何秒後に鳴らすか, step: 8 分音符の長さ, lv: 盛り上がり 0〜4
   A.beat = (i, when, step, lv) => {
-    if (!ac) return; const t = ac.currentTime + Math.max(0, when), bar = Math.floor(i / 8), s = i % 8, root = S.root + S.prog[bar % 4], fever = lv >= 4, third = S.minor ? (S.prog[bar % 4] === 0 || S.prog[bar % 4] === 5 ? 3 : 4) : (S.prog[bar % 4] === 9 ? 3 : 4);
+    if (!ac) return; if (SONG?.ready) { SONG.beat(i, ac.currentTime + Math.max(0, when), step, lv); return; } const t = ac.currentTime + Math.max(0, when), bar = Math.floor(i / 8), s = i % 8, root = S.root + S.prog[bar % 4], fever = lv >= 4, third = S.minor ? (S.prog[bar % 4] === 0 || S.prog[bar % 4] === 5 ? 3 : 4) : (S.prog[bar % 4] === 9 ? 3 : 4);
     if (s === 0 && S.pad) for (const n of [0, 7, 12 + third, 19]) note(hz(root + 12 + n), t, step * 7.5, S.lead === 'organ' ? 'triangle' : 'sawtooth', 0.011 * S.pad, { a: step * 1.2, cut: 900 + lv * 350, det: 6 });
     if (D > 0.3 || fever) { if (fever ? s % 2 === 0 : S.sync ? s === 0 || s === 3 || s === 6 : s % 4 === 0 || (lv >= 2 && s === 6 && bar % 2)) kick(t, fever ? 1.05 : 1); if (lv >= 1 && s % 4 === 2) snare(t, lv >= 2 ? 1 : 0.6); }
     if (lv >= 1 && (D > 0.3 || fever)) { hit(t, s % 2 ? 0.06 : 0.025, s % 2 ? 0.055 : 0.035, 7600); if (lv >= 3) hit(t + step / 2, 0.02, 0.025, 9000); }
@@ -121,6 +123,11 @@ export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], see
     if (lv >= 2 && !S.oom) { const ar = [0, 7, 12, 12 + third, 19, 12 + third, 12, 7]; for (const k of lv >= 3 ? [0, 0.5] : [0]) { const q = (i * (lv >= 3 ? 2 : 1) + (k ? 1 : 0)) % 8; note(hz(root + 24 + ar[q]), t + k * step, step * 0.35, 'square', 0.013, { cut: 2600 + lv * 500 }); } }
     const m = (bar >> 1) % 4 === 2 ? mB : mA, d = m[i % 16]; if (d !== null && (lv >= 2 || S.drums < 0.3)) LEAD[S.lead](hz(S.root + 24 + deg(d)), t, step * (S.drums < 0.3 ? 2.2 : 1.1), fever ? 1.25 : 0.95);
   };
+
+  // 開始前と結果画面のゆっくりした曲。毎フレーム、鳴らすかどうかを渡す
+  let rest = 0; A.calm = (on) => { if (!ac || !SONG) return; if (!on) { rest = ac.currentTime + 1.6; SONG.calm(false); } else if (ac.currentTime > rest) SONG.calm(true); };
+  // 一覧から来たときは最初から鳴る。ブラウザが止めているときは、最初に触ったときから
+  A.auto = () => { A.open(); const f = () => { A.open(); if (ac.state === 'running') for (const e of ['pointerup', 'click', 'keydown']) removeEventListener(e, f, true); }; for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, f, true); };
 
   // ----- 環境音 -----
   const loop = (buf, f, q, type, vol, { lfo = 0, rate = 0.1, pan = 0, to = ambBus } = {}) => {

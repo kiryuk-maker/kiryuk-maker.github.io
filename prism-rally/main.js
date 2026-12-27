@@ -1,9 +1,9 @@
 import * as THREE from '../kit/vendor/three.module.js';
-import { bakeSky } from '../kit/sky.js?v=20261227e';
-import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261227e';
-import { makeAudio } from '../kit/audio.js?v=20261227e';
-import { makeDemo } from '../kit/demo.js?v=20261227e';
-import { glowSprite } from '../kit/vrkit.js?v=20261227e';
+import { bakeSky } from '../kit/sky.js?v=20261227f';
+import { Model, vmat, texMat, roundBox, lathe, planarUV, instances, rnd, energyMat, blob, makeTrail, slab, tex, SLOW_HMD, tuneSession } from '../kit/gfx.js?v=20261227f';
+import { makeAudio } from '../kit/audio.js?v=20261227f';
+import { makeDemo } from '../kit/demo.js?v=20261227f';
+import { glowSprite } from '../kit/vrkit.js?v=20261227f';
 
 // ===== 定数 =====
 const Q = new URLSearchParams(location.search);
@@ -356,7 +356,7 @@ function updatePops(dt) {
 }
 
 // ===== 音 =====
-const snd = makeAudio({ music: 'synth', amb: ['city', 'wind'], reverb: [1.5, 0.16], seed: 41 }); snd.keep = () => renderer.xr.isPresenting;
+const snd = makeAudio({ song: 'prism', music: 'synth', amb: ['city', 'wind'], reverb: [1.5, 0.16], seed: 41 }); snd.keep = () => renderer.xr.isPresenting; if (!/[?&]bot/.test(location.search)) snd.auto();
 const audio = snd.open, tone = snd.tone, noise = snd.noise, fx = snd.fx;
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33, 36];
 const note = (i) => 2 ** ((PENTA[i % PENTA.length] + 12 * Math.floor(i / PENTA.length)) / 12);
@@ -381,7 +381,7 @@ let nextBeat = 0, beatN = 0, beatPulse = 0;
 function updateMusic(dt) {
   beatPulse = Math.max(0, beatPulse - dt * 4);
   const ac = snd.ac, playing = ac && !forceDt && (game.state === 'live' || game.state === 'serve' || game.state === 'clear');
-  if (!playing) { nextBeat = 0; return; }
+  if (!forceDt) snd.calm(!playing); if (!playing) { nextBeat = 0; beatN = 0; return; }
   const fever = game.feverT > 0, m = mult();
   const bpm = fever ? 156 : 112 + m * 3;
   const step = 60 / bpm / 2;                       // 8分音符
@@ -862,5 +862,5 @@ vrBtn.addEventListener('click', async () => {
   } catch (e) { alert('VR を開始できませんでした: ' + e.message); }
 });
 
-if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, fillGauge, dbg, game, ball, grid: () => grid, vr: (i) => vrPaddles[i].curC, scene, renderer, camera, startGame, buildWave, remaining };
+if (Q.has('debug')) window.__pr = { run: (sec) => { forceDt = 1 / 60; for (let i = 0; i < sec * 60; i++) loop(); forceDt = 0; clock.getDelta(); renderer.render(scene, camera); }, snd, fillGauge, dbg, game, ball, grid: () => grid, vr: (i) => vrPaddles[i].curC, scene, renderer, camera, startGame, buildWave, remaining };
 if (BOT) { deskMode = true; overlay.classList.add('hidden'); }
