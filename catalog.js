@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'kaikei', category: 'browser-games', url: '/kaikei/', thumb: 'kaikei', added: '2026-12-28',
+    title: '一万七千四百円、足りない', color: '#e0705c',
+    desc: '文化祭の片付け中、焼きうどん屋の会計が合わない。担任が来る七時までにクラスメイト 3 人の話を聞き、金の行方を探すノベルゲーム。結末は 5 種類。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 周 10〜15 分'] },
   { id: 'yuyado', category: 'browser-games', url: '/yuyado/', thumb: 'yuyado', best: 'vrmini.yuyado', rank: 'vrmini.rank.yuyado', added: '2026-12-28',
     title: '妖怪湯宿 ゆけむり大繁盛', color: '#6fe3dc',
     desc: '3 つの湯船の栓を開け閉めして温度を合わせ、好みの違う妖怪たちを満足させる温泉宿のパズル。まとめて帰すほど高得点。',
