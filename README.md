@@ -15,5 +15,6 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC�
 - `yozakura/` … スマホ・PC 向けリズムゲーム「夜桜ステージ」（VR 不要）。`chart.js` が `kit/songs.js` の旋律から譜面を作り、`dance.js` が拍ごとの姿勢、`lane.js` がレーンの描画。舞台は Blender で作って光を焼き込んだ `data/stage.bin`（描画は `demae/world.js` と共通）。主役は `kit/chara/an_7`
 - `hyakki/` … スマホ・PC 向け 2D ハクスラ「百鬼くだり」（VR 不要）。`data.js` が敵・装備・技の数値、`map.js` が階層の生成、`game.js` が戦闘、`render.js` が描画。絵は `img/`（画像生成で作成）、`sheets.js` が絵の寸法
 - `touge/` … スマホ・PC 向けレース「湯けむり峠グランプリ」（VR 不要）。`track.js` がコースの計算（逆回りも同じデータ）、`sim.js` が走りと相手の運転、`world.js` が景色の描画、`car.js` が車、`fx.js` がけむり・火花・跡、`snd.js` が音。景色と車は Blender で作り、影は `data/lm_*.webp` に焼いてある
+- `yuyado/` … スマホ・PC 向けの湯温パズル「妖怪湯宿 ゆけむり大繁盛」（VR 不要、ライブラリなし）。`sim.js` が規則（node でも動く）、`game.js` が画面と入力、`sound.js` が音。企画と絵は GPT、実装は Claude
 - 曲 … `kit/songs.js` にゲームごとの譜面、`kit/inst.js` に楽器の波形を作る計算（別スレッドで作る）。音源ファイルは使っていない。`makeAudio({ song: '名前' })` で鳴る
 - `resonance-grid/` … スマホ・PC 向け RESONANCE GRID の配布用 Web ビルド（VR 不要）

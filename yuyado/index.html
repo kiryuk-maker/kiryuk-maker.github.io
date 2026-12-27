@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="robots" content="noindex">
+<title>妖怪湯宿 ゆけむり大繁盛</title>
+<style>
+:root{color-scheme:dark;--ink:#121630;--pan:#1c2146;--pan2:#2a3060;--ln:#4d5690;--tx:#fbf1e0;--mu:#b5b9d8;--red:#d9482f;--gold:#ffd06a;--aqua:#6fe3dc;--min:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0b0e22;color:var(--tx);font:15px/1.6 "Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;background:var(--pan2);border:1px solid var(--ln);border-radius:8px;padding:9px 18px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--gold)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.go{background:var(--red);border-color:#ff9a78;font-weight:700}
+.hide{display:none!important}
+#hud{position:fixed;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:14px;pointer-events:none;text-shadow:0 1px 3px #000}
+#nt{font:700 18px/1.1 var(--min);white-space:nowrap}#nt i{display:block;width:92px;height:5px;margin-top:5px;background:#0009;border-radius:3px;overflow:hidden}#nt i b{display:block;height:100%;background:var(--gold);transform-origin:left}
+#rep{font-size:19px;letter-spacing:1px;white-space:nowrap;color:#ff9a5a}#rep s{text-decoration:none;opacity:.25}#rep small{font-size:12px;color:var(--tx);margin-right:4px}
+#sc{margin-left:auto;font:700 25px/1 var(--min);font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap}#sc small{font-size:14px;color:var(--tx)}
+#hud button{pointer-events:auto;padding:0;width:44px;font-weight:700}
+#ctl button{position:fixed;transform:translate(-50%,-50%);padding:0;font-weight:700;line-height:1.1;box-shadow:0 3px 0 #0007}#ctl button:active{transform:translate(-50%,calc(-50% + 2px));box-shadow:none}
+#ctl kbd{display:none}body.pc #ctl kbd{display:block;font:700 11px/1 sans-serif;opacity:.8;margin-top:2px}
+.h{background:#c4442c;border-color:#ff9a78}.k{background:#2b6fb0;border-color:#8fd0ff}.h.no,.k.no{filter:saturate(.3) brightness(.7)}
+.v{border-radius:50%!important;background:#5a3c22;border:3px solid #a87a48;color:#f0d8b0}.v.on{background:#1f9c95;border-color:#a5fff6;color:#fff}
+#cash{font-size:18px;border-radius:12px;background:#3a3550}#cash.on{background:linear-gradient(#ffcf5e,#e8862c);color:#3a1a08;border-color:#fff0b8}#cash.three{animation:pl .5s infinite alternate}@keyframes pl{to{box-shadow:0 0 26px 8px #ffd06a}}
+#pw{position:fixed;transform:translate(-50%,-50%);display:flex;gap:4px;align-items:center;font-size:12px;pointer-events:none;text-shadow:0 1px 2px #000;white-space:nowrap}#pw i{width:13px;height:13px;border-radius:50%;background:#0009;border:1.5px solid #ffd9a0;overflow:hidden;display:block}#pw i b{display:block;height:100%;background:#ffb04a;transform-origin:left}
+#ban{position:fixed;left:0;right:0;top:30%;text-align:center;font:700 clamp(34px,7vw,64px)/1.25 var(--min);text-shadow:0 3px 18px #000,0 0 3px #000;opacity:0;pointer-events:none}#ban small{display:block;font-size:.36em;color:var(--gold)}#ban.on{animation:bn 2.2s both}@keyframes bn{0%{opacity:0;transform:scale(1.25)}12%,72%{opacity:1;transform:none}100%{opacity:0}}
+#ban.g{color:var(--gold)}
+#tip{position:fixed;left:50%;transform:translateX(-50%);background:#121630f0;border:2px solid var(--gold);border-radius:10px;padding:10px 14px;width:min(560px,94vw);display:flex;gap:12px;align-items:center;z-index:4}#tip p{flex:1}#tip button{padding:4px 12px;font-size:13px;flex:none}
+#title{position:fixed;inset:0;z-index:8;display:flex;align-items:center;padding:0 6vw;background:#0b0e22 url(img/title.webp) 72% 50%/cover}#title:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b0e22e0,#0b0e2270 46%,#0b0e2200 66%)}
+#title>div{position:relative;max-width:480px}#title h1{font:700 clamp(40px,min(7.4vw,15vh),88px)/1.08 var(--min);text-shadow:0 4px 24px #000}#title h1 small{display:block;font-size:.42em;color:var(--gold);margin-top:.25em}#title p{margin:12px 0 18px}
+.lv{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.lv button.on{background:var(--gold);color:#2a1708;border-color:#fff;font-weight:700}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .go{font-size:18px;padding:11px 32px}
+#home{position:absolute!important;left:14px;top:10px;color:var(--tx);z-index:1;padding:8px 0}
+@media(orientation:portrait){#title{align-items:flex-end;padding:0 6vw max(6vh,20px);background-position:78% 0;background-size:auto 66%;background-repeat:no-repeat}#title:before{background:linear-gradient(#0b0e2200 30%,#0b0e22 62%)}}
+.dim{position:fixed;inset:0;background:#070918c4;display:grid;place-items:center;z-index:10;padding:10px;overflow:auto}
+.win{background:var(--pan);border:1px solid var(--ln);border-radius:12px;width:min(860px,100%);padding:18px 20px;box-shadow:0 18px 60px #000}.win h2{font:700 24px/1.3 var(--min);margin-bottom:10px}.win h3{font:700 16px var(--min);margin:14px 0 6px;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.cards button{padding:10px;display:flex;flex-direction:column;align-items:center;line-height:1.45;font-size:14px}.cards b{font:700 18px var(--min)}.ic{width:110px;height:100px;background:url(img/icons.webp) 0 0/500% 300%}
+.fc{width:70px;height:66px;background:url(img/yokai.webp) 0 0/400% 1000%;flex:none}.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.gl>div{display:flex;gap:10px;align-items:center;background:#121630;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45}.gl b{font-size:15px}.gl u{text-decoration:none;color:var(--gold);margin-left:6px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.cards button{flex-direction:row;text-align:left;gap:10px}.cards .ic{width:72px;height:66px;flex:none}.cards b{display:block}.win{padding:14px}#nt{font-size:15px}#hud{gap:9px}#sc{font-size:20px}#rep{font-size:15px;letter-spacing:0}#rep small{display:none}#nt i{width:64px}}
+@media(max-height:480px){.win{padding:10px 14px}.ic{width:70px;height:60px}.win h2{font-size:19px;margin-bottom:4px}}
+.big{font:700 52px/1.1 var(--min);color:var(--gold)}.res{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.rk{font:700 92px/1 var(--min);color:#fff;text-shadow:0 0 24px var(--gold)}dl{display:grid;grid-template-columns:auto auto;gap:2px 20px}dd{text-align:right;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.keys kbd{background:var(--pan2);border-radius:4px;padding:1px 7px;font:700 12px sans-serif}label{display:flex;gap:12px;align-items:center;margin:6px 0}label span{width:70px}input{accent-color:var(--gold);width:200px}
+ul{padding-left:1.2em}
+@media(prefers-reduced-motion:reduce){#cash.three{animation:none;outline:3px solid var(--gold)}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="game" class="hide">
+ <div id="hud"><div id="nt"><span></span><i><b></b></i></div><div id="rep"></div><div id="sc"></div><button id="pz" aria-label="一時停止">Ⅱ</button></div>
+ <div id="ctl"></div><div id="pw"></div><div id="ban"></div><div id="tip" class="hide"><p></p><button>とばす</button></div>
+</div>
+<div id="title"><a id="home" href="../browser-games/">← ホーム</a><div><h1>妖怪湯宿<small>ゆけむり大繁盛</small></h1><p>3 つの湯の栓を開け閉めして温度を合わせ、妖怪たちを極楽へ。</p><div class="lv"></div><p id="bs"></p><div class="row"><button class="go" id="st">宿を開ける</button><button id="bk">客の名簿</button><button id="hp">遊び方</button></div></div></div>
+<div id="dlg" class="dim hide"></div>
+<script src="sim.js?v=20261228a"></script><script src="sound.js?v=20261228a"></script><script src="game.js?v=20261228a"></script>
+</body></html>

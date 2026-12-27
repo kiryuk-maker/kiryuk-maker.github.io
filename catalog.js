@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'yuyado', category: 'browser-games', url: '/yuyado/', thumb: 'yuyado', best: 'vrmini.yuyado', rank: 'vrmini.rank.yuyado', added: '2026-12-28',
+    title: '妖怪湯宿 ゆけむり大繁盛', color: '#6fe3dc',
+    desc: '3 つの湯船の栓を開け閉めして温度を合わせ、好みの違う妖怪たちを満足させる温泉宿のパズル。まとめて帰すほど高得点。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 回 6 分ほど'] },
   { id: 'hyakki', category: 'browser-games', url: '/hyakki/', thumb: 'hyakki', added: '2026-12-27',
     title: '百鬼くだり', color: '#d8392f',
     desc: '古井戸の底へ下りて妖怪を斬る見下ろし型アクション。刀・大太刀・槍・弓・霊札の 5 種の武器と 8 つの技。拾った装備で強くなり、5 階ごとに主が待つ。',
