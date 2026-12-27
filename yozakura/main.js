@@ -1,12 +1,12 @@
 // 夜桜ステージ：旋律に合わせて 4 本のレーンを押すリズムゲーム。背景は Blender で作った舞台、踊り手は 3D のキャラクター
 import * as THREE from '../kit/vendor/three.module.js';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261227g';
-import { makeSong, LV } from '../kit/songs.js?v=20261227g';
-import { loadBank } from '../kit/inst.js?v=20261227g';
-import { U, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from '../demae/world.js?v=20261227g';
-import { LIST, DIFF, BARS, LEVEL, sect, chart, stars, songLen } from './chart.js?v=20261227g';
-import { pose, plan } from './dance.js?v=20261227g';
-import { makeLane, ASP } from './lane.js?v=20261227g';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227h';
+import { makeSong, LV } from '../kit/songs.js?v=20261227h';
+import { loadBank } from '../kit/inst.js?v=20261227h';
+import { U, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from '../demae/world.js?v=20261227h';
+import { LIST, DIFF, BARS, LEVEL, sect, chart, stars, songLen } from './chart.js?v=20261227h';
+import { pose, plan } from './dance.js?v=20261227h';
+import { makeLane, ASP } from './lane.js?v=20261227h';
 
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), DEBUG = Q.has('debug'), BOT = Q.has('bot'), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), fmt = (n) => Math.round(n).toLocaleString('ja-JP');
 const store = { get: (k, d) => { try { return localStorage.getItem('yozakura.' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('yozakura.' + k, v); } catch { /* 保存できない設定でも遊べる */ } } };

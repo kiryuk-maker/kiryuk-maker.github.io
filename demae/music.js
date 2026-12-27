@@ -1,6 +1,6 @@
 // 出前ダッシュの曲。音源ファイルは使わず、三味線・箏・笛・太鼓・鉦の音を読み込み時に計算で作り、譜面どおりに並べて鳴らす
 // 場面：title（タイトルと結果）／道中 A B C（昼）／N O（夜）／F（祭り）。A の旋律をタイトルではゆっくり弾く
-import { loadBank, hz } from '../kit/inst.js?v=20261227g';
+import { loadBank, hz } from '../kit/inst.js?v=20261227h';
 
 // ===== 楽器（kit/inst.js） =====
 const RANGE = { sha3: [57, 90], koto: [54, 90], bass: [33, 48], fue: [69, 93] }, DR = ['don', 'shime', 'ka', 'chan', 'chi', 'suzu', 'sha'];

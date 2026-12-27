@@ -1,7 +1,7 @@
 // BASEBALL：表は投手、裏は打者になって 3 回まで戦う。打球は守備が実際に追いかけ、間に合えばアウトになる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, personGeo, treeGeo, blob, rnd, glowSprite } from '../kit/vrkit.js?v=20261227g';
-import { makeFigure } from '../kit/figure.js?v=20261227g';
-import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227g';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, personGeo, treeGeo, blob, rnd, glowSprite } from '../kit/vrkit.js?v=20261227h';
+import { makeFigure } from '../kit/figure.js?v=20261227h';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227h';
 const HU = loadHumans(['ball_fielder', 'ball_pitcher', 'ball_batter', 'ball_catcher', 'ball_umpire']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
 const FANS = await fanGeos().catch(() => null);
 

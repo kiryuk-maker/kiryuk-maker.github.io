@@ -13,5 +13,6 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC�
 - `/eye-training-vr/` … 目のトレーニング（別リポジトリ kiryuk-maker/eye-training-vr の Pages）
 - `demae/` … スマホ・PC 向け「湯けむり出前ダッシュ」（VR 不要）。街並みと小物は Blender 5.2 で組み、太陽・空・提灯の光を別々に焼き込んで `data/*.bin` に入れたもの（`world.js` が時刻に合わせて混ぜる）。曲は `music.js`（楽器の波形も計算で作る）。主人公は `kit/chara/an_6`
 - `yozakura/` … スマホ・PC 向けリズムゲーム「夜桜ステージ」（VR 不要）。`chart.js` が `kit/songs.js` の旋律から譜面を作り、`dance.js` が拍ごとの姿勢、`lane.js` がレーンの描画。舞台は Blender で作って光を焼き込んだ `data/stage.bin`（描画は `demae/world.js` と共通）。主役は `kit/chara/an_7`
+- `touge/` … スマホ・PC 向けレース「湯けむり峠グランプリ」（VR 不要）。`track.js` がコースの計算（逆回りも同じデータ）、`sim.js` が走りと相手の運転、`world.js` が景色の描画、`car.js` が車、`fx.js` がけむり・火花・跡、`snd.js` が音。景色と車は Blender で作り、影は `data/lm_*.webp` に焼いてある
 - 曲 … `kit/songs.js` にゲームごとの譜面、`kit/inst.js` に楽器の波形を作る計算（別スレッドで作る）。音源ファイルは使っていない。`makeAudio({ song: '名前' })` で鳴る
 - `resonance-grid/` … スマホ・PC 向け RESONANCE GRID の配布用 Web ビルド（VR 不要）

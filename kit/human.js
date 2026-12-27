@@ -1,7 +1,7 @@
 // 選手・対戦相手のモデル（Blender で作った体・服・道具を骨で動かす）。姿勢の決め方は figure.js と同じ P / solve()
 // 使い方：await loadHumans(['ball_fielder']); const f = makeHuman({ model: 'ball_fielder', c1, c2, c3, skin }); f.P を書いて f.solve()
 import * as THREE from './vendor/three.module.js';
-import { joint, Model } from './gfx.js?v=20261227g';
+import { joint, Model } from './gfx.js?v=20261227h';
 
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, UP = new V3(0, 1, 0), S = Math.sin, C = Math.cos, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const B = {}; ['pelvis', 'sp1', 'sp2', 'sp3', 'neck', 'head', ...['L', 'R'].flatMap((a) => ['cl', 'ua', 'fa', 'ha', 'th', 'sh', 'ft', 'to'].map((b) => b + a))].forEach((n, i) => { B[n] = i; });

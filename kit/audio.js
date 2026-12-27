@@ -1,6 +1,6 @@
 // 音の共通部品：残響・環境音・楽器・BGM・素材ごとの効果音。音源ファイルは使わず、その場で合成する
 // 使い方：const A = makeAudio({ music, amb, reverb }); 最初の操作で A.open() を呼ぶ
-import { makeSong } from './songs.js?v=20261227g';
+import { makeSong } from './songs.js?v=20261227h';
 const PENTA = [0, 2, 4, 7, 9], MINOR = [0, 3, 5, 7, 10];
 const rnd = (a, b) => a + Math.random() * (b - a), hz = (n) => 440 * 2 ** ((n - 69) / 12); // n: MIDI 番号
 

@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'touge', category: 'browser-games', url: '/touge/', thumb: 'touge', best: 'vrmini.touge', time: true, added: '2026-12-27',
+    title: '湯けむり峠グランプリ', color: '#ff6a4a',
+    desc: '紅葉の峠を 6 台で競うレース。曲がり角でドリフトして加速をため、直線で一気に放す。昼・夕方・夜、右回りと左回りを選べる。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 回 2 分'] },
   { id: 'yozakura', category: 'browser-games', url: '/yozakura/', thumb: 'yozakura', best: 'vrmini.yozakura', rank: 'vrmini.rank.yozakura', added: '2026-12-27',
     title: '夜桜ステージ', color: '#ff7fb0',
     desc: '流れてくる花を曲に合わせて押すリズムゲーム。15 曲、難しさは 3 段階。踊り手は 5 人から選べる。',

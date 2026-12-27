@@ -1,5 +1,5 @@
 // 曲の一覧と、旋律から譜面を作る部分。音の高さの動きがそのままレーンの動きになる
-import { parse } from '../kit/songs.js?v=20261227g';
+import { parse } from '../kit/songs.js?v=20261227h';
 export const LIST = [ // 曲名・速さ・背景の時刻（1 夕焼け〜2 夜〜3 明け方）
   { id: 'pingpong', name: 'ゆのまち小唄', kind: '三味線と笛', bpm: 116, sky: 2 }, { id: 'toss', name: '投げ縁日', kind: '祭囃子', bpm: 134, sky: 2 }, { id: 'light', name: 'あかりをなぞって', kind: 'オルゴール', bpm: 96, sky: 2 }, { id: 'baseball', name: '外野席マーチ', kind: 'オルガン', bpm: 132, sky: 1 }, { id: 'pose', name: '決めポーズ・ディスコ', kind: 'ストリングス', bpm: 118, sky: 2 },
   { id: 'egg', name: 'たまご運びのうた', kind: 'バンジョー', bpm: 132, sky: 1 }, { id: 'bow', name: '風をよむ弓', kind: '篠笛とハープ', bpm: 112, sky: 3 }, { id: 'star', name: '星をむすぶ', kind: 'エレピ', bpm: 92, sky: 2 }, { id: 'prism', name: 'プリズムの階段', kind: 'レトロゲーム風', bpm: 132, sky: 2 }, { id: 'homerun', name: '柵越えファンファーレ', kind: 'ブラス', bpm: 126, sky: 1 },

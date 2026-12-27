@@ -1,6 +1,6 @@
 // PUNCH POP：拍に合わせて飛んでくる玉を、色の合う手で殴って割る。こぶしの速さが判定に入る
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, tex, roundBox, lathe, planarUV, instances, rnd, lumpy, beamMesh, personGeo, blob } from '../kit/vrkit.js?v=20261227g';
-import { fanGeos, fanStick } from '../kit/human.js?v=20261227g';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, setBest, glowSprite, Model, vmat, texMat, tex, roundBox, lathe, planarUV, instances, rnd, lumpy, beamMesh, personGeo, blob } from '../kit/vrkit.js?v=20261227h';
+import { fanGeos, fanStick } from '../kit/human.js?v=20261227h';
 const FANS = await fanGeos().catch(() => null), crowdGeo = (c, k) => (FANS ? fanStick(FANS, k, c) : personGeo(c));
 
 const K = createKit({ demo: 'punch', sound: { song: 'punch', music: 'funk', amb: ['crowd'], reverb: [1.3, 0.12], seed: 29 }, bg: 0x1a0c34, fog: [14, 46], exposure: 1.1,

@@ -1,6 +1,6 @@
 // ゲームごとの曲と演奏。譜面は「音名:長さ」（長さは 8 分音符いくつ分か、- は休み、1 小節 = 8）、ch は小節ごとの和音（/ で半分ずつ）
 // lead 主旋律, dbl 盛り上がると重なる楽器 [名前, 音程のずらし], comp 伴奏 [名前, 弾き方], bass [名前, 弾き方], pad 長くのばす和音, drum 太鼓の型, calm 開始前と結果画面 { lead, comp, bpm }
-import { loadBank } from './inst.js?v=20261227g';
+import { loadBank } from './inst.js?v=20261227h';
 
 export const SONGS = {
   baseball: { lead: 'organ', dbl: ['brass', -12], comp: ['ep', 'oom'], bass: ['bass', 'root5'], drum: 'march', calm: { lead: 'ep', comp: 'gtr', bpm: 84 },
