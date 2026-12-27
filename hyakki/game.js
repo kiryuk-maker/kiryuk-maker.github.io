@@ -1,12 +1,16 @@
 'use strict';
 // ===== 本体 =====
 const Q = new URLSearchParams(location.search);
-const SAVE = 'hyakki.v1';
+const SAVE = 'hyakki.v1', BAG = 48, BOX = 200;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], maxD: 1, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, shake: 1, dmgNum: 1 } });
+const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], box: [], savedAt: 0, maxD: 1, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, shake: 1, dmgNum: 1 } });
 let S = newSave();
-function save() { if (GM.state === 'title') return; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { } }
-function load() { try { const j = JSON.parse(localStorage.getItem(SAVE)); if (j && j.v === 1) { const n = newSave(); S = Object.assign(n, j, { opt: Object.assign(n.opt, j.opt) }); return true; } } catch (e) { } return false; }
+function save() {
+  if (GM.state === 'title') return false; const t = S.savedAt; S.savedAt = Date.now(); GM.saveT = 0;
+  try { localStorage.setItem(SAVE, JSON.stringify(S)); GM.saveNg = 0; UI.saved(); return true; }
+  catch (e) { S.savedAt = t; if (!GM.saveNg) { GM.saveNg = 1; UI.toast('保存できなかった。設定の「ファイルに書き出す」で残せる', '#ff9a8a'); } return false; }
+}
+function load() { try { const j = JSON.parse(localStorage.getItem(SAVE)); if (j && j.v === 1) { const n = newSave(); S = Object.assign(n, j, { opt: Object.assign(n.opt, j.opt) }); for (const i of [...S.bag, ...S.box, ...Object.values(S.eq)]) if (i && i.id > itemSeq) itemSeq = i.id; return true; } } catch (e) { } return false; }
 
 const inp = { mx: 0, my: 0, atk: false, aim: 0, aimX: 0, aimY: 0, sk: [0, 0, 0, 0], tap: [0, 0, 0, 0], atkT: 0, dash: 0, pot: 0, use: 0, mode: 'key', mouseX: 0, mouseY: 0 };
 const P = { x: 0, y: 0, r: 14, hp: 100, max: 100, ki: 0, st: {} };
@@ -51,7 +55,7 @@ function enter(d) {
   refresh(); P.hp = P.max;
   if (d === 0) {
     props.push({ k: 'well', x: 13 * TS, y: 8.6 * TS, r: 34, use: 'well', lb: '古井戸：迷宮へ下りる' }, { k: 'house', x: 7.6 * TS, y: 8.2 * TS, r: 76 }, { k: 'house', x: 18.4 * TS, y: 8.2 * TS, r: 76 },
-      { k: 'smith', x: 7.9 * TS, y: 10.4 * TS, r: 14, use: 'smith', lb: '鍛冶屋 源さん：装備を強くする' }, { k: 'trader', x: 18.1 * TS, y: 10.4 * TS, r: 14, use: 'trader', lb: '行商人 おつる：くじを引く' }, { k: 'torii', x: 13 * TS, y: 18.6 * TS, r: 0, ghost: 1 });
+      { k: 'smith', x: 7.9 * TS, y: 10.4 * TS, r: 14, use: 'smith', lb: '鍛冶屋 源さん：装備を強くする' }, { k: 'trader', x: 18.1 * TS, y: 10.4 * TS, r: 14, use: 'trader', lb: '行商人 おつる：くじを引く' }, { k: 'fuse', x: 7.6 * TS, y: 15.4 * TS, r: 24, use: 'fuse', lb: '合成屋 九兵衛：同じ格 9 個を上の格にする' }, { k: 'kura', x: 18 * TS, y: 15.8 * TS, r: 44, use: 'box', lb: '倉庫：品を預ける・出す' }, { k: 'torii', x: 13 * TS, y: 18.6 * TS, r: 0, ghost: 1 });
     for (const [x, y] of [[10.6, 9.4], [15.4, 9.4], [6, 14], [20, 14], [10.6, 16], [15.4, 16]]) props.push({ k: 'lamp', x: x * TS, y: y * TS, r: 8, lit: 1 });
     Snd.music('village');
   } else {
@@ -157,8 +161,9 @@ function take(l) {
   if (l.k === 'heart') { heal(P.max * 0.15); Snd.play('pot'); return true; }
   const it = l.it;
   if (!S.eq[it.slot]) { S.eq[it.slot] = it; refresh(); Snd.play('equip'); UI.toast(`${it.n} を身につけた`, RAR[it.rar].c); return true; }
-  if (it.rar < S.opt.auto) { const v = salvage(it); S.shard += v.shard; S.gold += v.gold; text(P.x, P.y - 50, `玉鋼 +${v.shard}`, '#a8e4ff', 13); return true; }
-  if (S.bag.length >= 48) { if (!GM.fullT || GM.t - GM.fullT > 4) { GM.fullT = GM.t; UI.toast('持ち物がいっぱい。分解して空けられる', '#ff9a8a'); } return false; }
+  if (it.rar < S.opt.auto && weak(it)) { const v = salvage(it); S.shard += v.shard; S.gold += v.gold; text(P.x, P.y - 50, `玉鋼 +${v.shard}`, '#a8e4ff', 13); return true; }
+  if (S.bag.length >= BAG && it.rar > 1 && S.box.length < BOX) { S.box.push(it); Snd.play('ui'); UI.toast(`持ち物がいっぱい。${it.n} は倉庫へ送った`, RAR[it.rar].c); return true; }
+  if (S.bag.length >= BAG) { if (!GM.fullT || GM.t - GM.fullT > 4) { GM.fullT = GM.t; UI.toast('持ち物がいっぱい。分解して空けられる', '#ff9a8a'); } return false; }
   it.nw = 1; S.bag.push(it); Snd.play('ui'); UI.pick(it); return true;
 }
 function heal(v, quiet) { const b = P.hp; P.hp = Math.min(P.max, P.hp + v); if (!quiet && P.hp - b >= 1) text(P.x, P.y - 56, '+' + fmt(P.hp - b), '#7dffb0', 17); }
@@ -375,7 +380,7 @@ function usable() {
 }
 function use(p) {
   switch (p.use) {
-    case 'well': UI.open('depth'); break; case 'smith': UI.open('smith'); break; case 'trader': UI.open('trader'); break;
+    case 'well': UI.open('depth'); break; case 'smith': UI.open('smith'); break; case 'trader': UI.open('trader'); break; case 'box': UI.open('box'); break; case 'fuse': UI.open('fuse'); break;
     case 'down': if (!GM.leave) { GM.leave = { t: 0.7, d: GM.d + 1 }; Snd.play('down'); UI.fade(); } break;
     case 'chest': p.used = 1; p.k = 'chestO'; Snd.play('equip'); dropGold(p.x, p.y, 8, 2); for (let i = ri(1, 3); i > 0; i--) dropItem(p.x, p.y, rollItem(GM.d, { mf: P.st.mf, bonus: 0.7 })); burst(p.x, p.y, 20, ['#ffd36b', '#fff'], 200); break;
     case 'curse': { p.used = 1; Snd.play('boss'); shake(8); const n = 9 + Math.min(7, GM.d >> 1); GM.curse = { p, n: 0 }; for (let i = 0; i < n * 3 && GM.curse.n < n; i++) { const g = rnd(TAU), r = rnd(120, 260), x = p.x + Math.cos(g) * r, y = p.y + Math.sin(g) * r * 0.8; if (GM.fl.solid(x, y) || !GM.fl.los(p.x, p.y, x, y)) continue; const e = addMob(pick(GM.fl.z.mobs), x, y, -2); e.st = 'chase'; e.born = 0.5 + rnd(0.6); e.cursed = 1; GM.curse.n++; burst(x, y, 8, ['#8a4ac8', '#2a1040'], 140); } if (GM.curse.n) UI.toast(`妖怪が ${GM.curse.n} 体あらわれた。全部倒すと箱が開く`, '#c79bff'); else { p.used = 0; GM.curse = null; } break; }

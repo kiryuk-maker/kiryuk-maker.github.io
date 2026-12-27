@@ -126,7 +126,7 @@ function affVal(k, il, mul = 1) {
 }
 function rollItem(il, o = {}) {
   let rar = o.rar ?? rollRarity(o.mf, o.bonus), leg = null, slot = o.slot, w = o.w;
-  if (rar === 3 && il >= 12 && Math.random() < 0.14) rar = 4;
+  if (rar === 3 && !o.fix && il >= 12 && Math.random() < 0.14) rar = 4;
   if (rar >= 3) {
     const pool = Object.keys(LEG).filter(k => (!slot || LEG[k].slot === slot) && (!w || LEG[k].w === w));
     leg = pick(pool); slot = LEG[leg].slot; w = LEG[leg].w;

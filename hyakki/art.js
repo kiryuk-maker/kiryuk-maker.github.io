@@ -190,12 +190,13 @@ const PROPS = {
   smith: { box: [-26, -66, 52, 70], f(g) { pa(g, '#4a3a34', 'M-13 -28 L13 -28 L15 -2 L-15 -2Z'); pa(g, '#8a5a3a', 'M-9 -26 L9 -26 L8 -6 L-8 -6Z'); ln(g, '#d99a70', 7, 'M-13 -26 L-18 -14 M13 -26 L19 -18'); ln(g, '#6a4a30', 3, 'M19 -10 L19 -34'); pa(g, '#8d95a3', 'M12 -40 h14 v8 h-14Z'); el(g, '#e0a47c', 0, -40, 12, 11); pa(g, '#e8e2d6', 'M-10 -38 C-10 -22 10 -22 11 -38 C6 -33 -5 -33 -10 -38Z'); pa(g, '#c43a32', 'M-13 -44 C-11 -56 11 -56 13 -44 L13 -41 L-13 -41Z'); el(g, '#1a1018', -3.4, -38.6, 1.5, 2); el(g, '#1a1018', 5.4, -38.6, 1.5, 2); } },
   trader: { box: [-26, -66, 52, 70], f(g) { pa(g, '#4e8a72', 'M-11 -30 L11 -30 L15 -2 L-15 -2Z'); pa(g, '#ffd36b', 'M-12 -20 h24 v6 h-24Z'); pa(g, '#f5e2b8', 'M-5 -30 L1 -22 L7 -30Z'); pa(g, '#5fa287', 'M-11 -29 L-20 -14 L-12 -12Z M11 -29 L20 -14 L12 -12Z'); el(g, '#4a2f28', 0, -44, 13.6, 13); el(g, '#fbe0c6', 1, -41, 10.6, 10); pa(g, '#5a3a30', 'M-13 -42 C-14 -60 14 -60 14 -42 C10 -46 7 -49 4 -50 C0 -46 -7 -44 -13 -42Z'); el(g, '#4a2f28', 0, -59, 6.4, 5.4); ln(g, '#ff7a94', 2.6, 'M-7 -56 L8 -58'); for (const x of [-3, 6]) { el(g, '#2a4a40', x, -40.4, 1.9, 2.7); el(g, '#fff', x - 0.5, -41.6, 0.7); } el(g, '#f3a99a', -6, -37, 2, 1.2); el(g, '#f3a99a', 9, -37, 1.8, 1.2); ln(g, '#b8645a', 1, 'M0 -35 Q2 -33.4 4 -35'); } },
 };
+PROPS.kura = PROPS.chest; PROPS.fuse = PROPS.trader;  // 絵が読めるまでの代わり
 const MOBS = { kooni: ['mob_a', 0, 62], kappa: ['mob_a', 1, 62], kasa: ['mob_a', 2, 66], hone: ['mob_a', 3, 73], onibi: ['mob_b', 0, 46], chochin: ['mob_b', 1, 68], nuri: ['mob_b', 2, 89], kumo: ['mob_b', 3, 82], gama: ['boss', 0, 124], kyubi: ['boss', 1, 128], shuten: ['boss', 2, 150] };
 const Art = {
   // 画像のシート（読み込めるまでは下の手描きの絵を使う）
   im: {}, cut: {},
   // 絵を読む。アイコンも先に読んでおく
-  load() { for (const n of [...Object.keys(SHEETS), 'items', 'ground', 'walls']) { const i = new Image(); i.onload = () => { this.im[n] = i; if ((n === 'ground' || n === 'walls') && GM.fl) GM.fl.chunks.clear(); if (n === 'items') this.pre = ['head', 'body', 'hands', 'feet', 'ring', 'charm', ...Object.keys(WT)].flatMap(k => [0, 1, 2].map(t => Object.assign(new Image(), { src: `img/ic/${k}_${t}.webp` }))); }; i.src = 'img/' + n + '.webp'; } },
+  load() { for (const n of [...Object.keys(SHEETS), 'items', 'ground', 'walls']) { const i = new Image(); i.onload = () => { this.im[n] = i; if ((n === 'ground' || n === 'walls') && GM.fl) GM.fl.chunks.clear(); if (n === 'items') this.pre = ['head', 'body', 'hands', 'feet', 'ring', 'charm', ...Object.keys(WT)].flatMap(k => [0, 1, 2].map(t => Object.assign(new Image(), { src: `img/ic/${k}_${t}.webp` }))); }; i.src = 'img/' + n + '.webp?v=1228'; } },
   // シートの一部を、画面で使う大きさに縮めた絵と白い影にして返す。z:1 画素のゲーム内での大きさ
   bake(im, sx, sy, sw, sh, z, warm) {
     const want = Math.min(1, z * GM.zoom * GM.dpr * 1.15); let a = mk(sw, sh), q = 1; a.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
