@@ -3,7 +3,7 @@
 const Q = new URLSearchParams(location.search);
 const SAVE = 'hyakki.v1', BAG = 48, BOX = 200;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], box: [], savedAt: 0, maxD: 1, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, shake: 1, dmgNum: 1 } });
+const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], box: [], savedAt: 0, maxD: 1, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, aa: 1, bz: 1, lum: null, shake: 1, dmgNum: 1 } });
 let S = newSave();
 function save() {
   if (GM.state === 'title') return false; const t = S.savedAt; S.savedAt = Date.now(); GM.saveT = 0;
@@ -264,7 +264,7 @@ function player(dt) {
   // 通常攻撃
   if (P.sl) { P.sl.t += dt; if (P.sl.t > 0.2) P.sl = null; }
   if (P.atk > 0) { P.atk -= dt; if (!P.done && P.atk < P.atkL * 0.72) { P.done = 1; swing(); P.sure = 0; P.combo = (P.combo + 1) % 3; P.comboT = 0.9; } }
-  else if ((inp.atk || inp.atkT > 0) && P.dash <= 0 && GM.d) { if (P.comboT <= 0) P.combo = 0; P.atkL = P.atk = 1 / (s.spd * (P.asura > 0 ? 1.3 : 1)); P.done = 0; }
+  else if ((inp.atk || inp.atkT > 0 || (inp.mode === 'touch' && S.opt.aa && near(P.x, P.y, WT[s.w].proj ? 440 : WT[s.w].range, 1))) && P.dash <= 0 && GM.d) { if (P.comboT <= 0) P.combo = 0; P.atkL = P.atk = 1 / (s.spd * (P.asura > 0 ? 1.3 : 1)); P.done = 0; }
 }
 // ----- 敵 -----
 function wake(e) { if (e.st !== 'idle') return; e.st = 'chase'; for (const o of mobs) if (o.room === e.room && o.st === 'idle' && Math.hypot(o.x - e.x, o.y - e.y) < 420) { o.st = 'chase'; o.cd = rnd(0.3, 1.2); } }

@@ -40,10 +40,17 @@ function bagTools() {
 }
 const AUTO = ['しない', '並を分解', '良まで分解', '稀まで分解'];
 
+// 横持ちのスマホ：左に説明とボタン、右に品（別々に動く）
+const short = () => innerHeight <= 480 && innerWidth > innerHeight;
+const pane = (a, b) => `<div class="sp"><div class="L">${a}</div><div class="R">${b}</div></div>`;
+// 全画面（使える端末だけ）
+const canFull = () => inp.mode === 'touch' && !!document.documentElement.requestFullscreen;
+async function full() { try { if (document.fullscreenElement) { await document.exitFullscreen(); return; } await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) { } }
+
 // ----- 倉庫 -----
 function boxV() {
   const it = UI.sel, inB = it && S.box.includes(it), L = it && store(it);
-  return `${detail(it, L ? `<div class="row"><button class="go" data-a="mv">${inB ? '持ち物へ出す' : '倉庫へ預ける'}</button><button data-a="eq">着ける</button>${scrapB(it)}<button data-a="lock">${it.lk ? '錠を外す' : '錠をかける'}</button></div>` : '')}<div class="two"><div><div class="row" style="margin:0 0 8px"><b>持ち物</b><span class="mu">${S.bag.length} / ${BAG}</span><button data-a="mvall:0">全部預ける</button><button data-a="mvall:2">稀以上を預ける</button></div><div class="bag">${S.bag.map(i => cell(i)).join('')}</div></div><div><div class="row" style="margin:0 0 8px"><b>倉庫</b><span class="mu">${S.box.length} / ${BOX}</span><button data-a="sortb">並べ替え</button>${undoB()}</div><div class="bag">${S.box.map(i => cell(i)).join('') || '<p class="mu" style="grid-column:1/-1">まだ何も預けていない。</p>'}</div></div></div>`;
+  return pane(`${detail(it, L ? `<div class="row"><button class="go" data-a="mv">${inB ? '持ち物へ出す' : '倉庫へ預ける'}</button><button data-a="eq">着ける</button>${scrapB(it)}<button data-a="lock">${it.lk ? '錠を外す' : '錠をかける'}</button></div>` : '')}`, `<div class="two"><div><div class="row" style="margin:0 0 8px"><b>持ち物</b><span class="mu">${S.bag.length} / ${BAG}</span><button data-a="mvall:0">全部預ける</button><button data-a="mvall:2">稀以上を預ける</button></div><div class="bag">${S.bag.map(i => cell(i)).join('')}</div></div><div><div class="row" style="margin:0 0 8px"><b>倉庫</b><span class="mu">${S.box.length} / ${BOX}</span><button data-a="sortb">並べ替え</button>${undoB()}</div><div class="bag">${S.box.map(i => cell(i)).join('') || '<p class="mu" style="grid-column:1/-1">まだ何も預けていない。</p>'}</div></div></div>`);
 }
 function move(it) {
   const a = store(it); if (!a) return; const b = a === S.bag ? S.box : S.bag; if (b.length >= (b === S.bag ? BAG : BOX)) { Snd.play('no'); UI.toast(b === S.bag ? '持ち物がいっぱい' : '倉庫がいっぱい', '#ff9a8a'); return; }
@@ -63,9 +70,9 @@ function fuse(L) {
 function fuseV() {
   const r = UI.fr, L = fuseL(r), pk = L.filter(i => UI.fz.has(i.id)), sp = spare(r).length, o = FUSE[r], rest = 100 - o.reduce((a, q) => a + q[1] * 100, 0), one = pk.length === 9 && pk.every(i => i.slot === pk[0].slot), last = UI.sel && UI.sel === UI.made && store(UI.sel);
   const odds = [[r + 1, rest], ...o.slice().reverse().map(q => [q[0], q[1] * 100])].map(([q, p]) => `<b style="color:${RAR[q].c}">${RAR[q].n} ${+p.toFixed(1)}%</b>`).join('　');
-  return `<p class="mu" style="margin-bottom:8px">「同じ格の品を九つ、釜へ入れな。必ず一つ上の格になって出てくる。運が良けりゃ、もっと上だ」</p>${last ? detail(UI.sel, '<div class="row"><button class="go" data-a="eq">着ける</button><button data-a="lock">' + (UI.sel.lk ? '錠を外す' : '錠をかける') + '</button></div>') : ''}<div class="row" style="margin:0 0 8px">${[0, 1, 2, 3].map(q => `<button data-a="fr:${q}" class="${q === r ? 'on' : ''}" style="border-color:${RAR[q].c}">${RAR[q].n} ${fuseL(q).length}</button>`).join('')}</div>
-<div class="det" style="min-height:0;--c:${RAR[r].c}"><p>${RAR[r].n} 9 個 → ${odds}</p><p class="mu">位は 9 個の平均。9 個とも同じ部位なら、その部位の品になる（武器は種類もそろえると同じ種類）。持ち物と倉庫の両方から使える。錠の品と装備中の品は出ない。</p><div class="row"><b>${pk.length} / 9</b>${one ? `<span class="up2">${SLOTS[pk[0].slot]}で確定</span>` : ''}<button data-a="fauto" ${sp ? '' : 'disabled'}>弱い順に選ぶ</button><button data-a="fclr" ${pk.length ? '' : 'disabled'}>印を消す</button><button class="go" data-a="fuse" ${pk.length === 9 ? '' : 'disabled'}>${UI.sureK === 'fuse' ? '伝説 9 個を使う。もう一度押すと合成' : '合成する'}</button>${r < 2 ? `<button data-a="fall" ${sp >= 9 ? '' : 'disabled'}>余りを全部合成（${Math.floor(sp / 9)} 回）</button>` : ''}</div></div>
-<div class="bag">${L.map(i => cell(i, 0, S.box.includes(i) ? '倉庫' : '')).join('') || `<p class="mu" style="grid-column:1/-1">${RAR[r].n}の品がない。</p>`}</div>`;
+  const tabs = `<div class="row" style="margin:0 0 8px">${[0, 1, 2, 3].map(q => `<button data-a="fr:${q}" class="${q === r ? 'on' : ''}" style="border-color:${RAR[q].c}">${RAR[q].n} ${fuseL(q).length}</button>`).join('')}</div>`;
+  return pane(`<p class="mu fl" style="margin-bottom:8px">「同じ格の品を九つ、釜へ入れな。必ず一つ上の格になって出てくる。運が良けりゃ、もっと上だ」</p>${last ? detail(UI.sel, '<div class="row"><button class="go" data-a="eq">着ける</button><button data-a="lock">' + (UI.sel.lk ? '錠を外す' : '錠をかける') + '</button></div>') : ''}${short() ? '' : tabs}
+<div class="det" style="min-height:0;--c:${RAR[r].c}"><p>${RAR[r].n} 9 個 → ${odds}</p><p class="mu">位は 9 個の平均。9 個とも同じ部位なら、その部位の品になる（武器は種類もそろえると同じ種類）。持ち物と倉庫の両方から使える。錠の品と装備中の品は出ない。</p><div class="row"><b>${pk.length} / 9</b>${one ? `<span class="up2">${SLOTS[pk[0].slot]}で確定</span>` : ''}<button data-a="fauto" ${sp ? '' : 'disabled'}>弱い順に選ぶ</button><button data-a="fclr" ${pk.length ? '' : 'disabled'}>印を消す</button><button class="go" data-a="fuse" ${pk.length === 9 ? '' : 'disabled'}>${UI.sureK === 'fuse' ? '伝説 9 個を使う。もう一度押すと合成' : '合成する'}</button>${r < 2 ? `<button data-a="fall" ${sp >= 9 ? '' : 'disabled'}>余りを全部合成（${Math.floor(sp / 9)} 回）</button>` : ''}</div></div>`, `${short() ? tabs : ''}<div class="bag">${L.map(i => cell(i, 0, S.box.includes(i) ? '倉庫' : '')).join('') || `<p class="mu" style="grid-column:1/-1">${RAR[r].n}の品がない。</p>`}</div>`);
 }
 
 // ----- 記録 -----
@@ -117,7 +124,7 @@ function actK(c, x) {
     case 'fuse': { const L = fuseL(UI.fr).filter(i => UI.fz.has(i.id)); if (L.length !== 9 || (UI.fr > 2 && !sure('fuse'))) break; UI.fz.clear(); const n = UI.sel = UI.made = fuse(L); Snd.play('drop' + Math.min(3, n.rar)); UI.toast(`${RAR[n.rar].n}「${n.n}」ができた`, RAR[n.rar].c); break; }
     case 'fall': { if (UI.fr > 1) break; const got = [0, 0, 0, 0, 0]; let best = null, L; UI.fz.clear(); while ((L = spare(UI.fr)).length >= 9) { const n = fuse(L.slice(0, 9)); got[n.rar]++; if (!best || n.rar > best.rar) best = n; } if (!best) break; UI.sel = UI.made = best; Snd.play('drop' + Math.min(3, best.rar)); UI.toast('合成：' + got.map((n, r) => n ? `${RAR[r].n} ${n}` : '').filter(Boolean).join('・'), RAR[best.rar].c); break; }
     case 'save': if (save()) { Snd.play('equip'); UI.toast('保存した', '#7dffb0'); } break; case 'exp': exportSave(); break;
-    case 'imp': importSave(); return true;
+    case 'imp': importSave(); return true; case 'full': full(); return true;
     case 'impgo': if (!UI.imp) break; S = UI.imp; UI.imp = null; undoL.length = 0; UI.sel = null; start(false); return true;
     default: return false;
   }
