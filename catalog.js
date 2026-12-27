@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'hyakki', category: 'browser-games', url: '/hyakki/', thumb: 'hyakki', added: '2026-12-27',
+    title: '百鬼くだり', color: '#d8392f',
+    desc: '古井戸の底へ下りて妖怪を斬る見下ろし型アクション。刀・大太刀・槍・弓・霊札の 5 種の武器と 8 つの技。拾った装備で強くなり、5 階ごとに主が待つ。',
+    tags: ['スマホ', 'PC', 'VR 不要', '続きから遊べる'] },
   { id: 'touge', category: 'browser-games', url: '/touge/', thumb: 'touge', best: 'vrmini.touge', time: true, added: '2026-12-27',
     title: '湯けむり峠グランプリ', color: '#ff6a4a',
     desc: '紅葉の峠を 6 台で競うレース。曲がり角でドリフトして加速をため、直線で一気に放す。昼・夕方・夜、右回りと左回りを選べる。',
