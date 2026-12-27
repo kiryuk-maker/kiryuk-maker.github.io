@@ -1,6 +1,6 @@
 // ゲームごとの曲と演奏。譜面は「音名:長さ」（長さは 8 分音符いくつ分か、- は休み、1 小節 = 8）、ch は小節ごとの和音（/ で半分ずつ）
 // lead 主旋律, dbl 盛り上がると重なる楽器 [名前, 音程のずらし], comp 伴奏 [名前, 弾き方], bass [名前, 弾き方], pad 長くのばす和音, drum 太鼓の型, calm 開始前と結果画面 { lead, comp, bpm }
-import { loadBank } from './inst.js?v=20261227f';
+import { loadBank } from './inst.js?v=20261227g';
 
 export const SONGS = {
   baseball: { lead: 'organ', dbl: ['brass', -12], comp: ['ep', 'oom'], bass: ['bass', 'root5'], drum: 'march', calm: { lead: 'ep', comp: 'gtr', bpm: 84 },
@@ -94,7 +94,7 @@ export function needs(P) { // 必要な楽器と音の高さ（3 半音おきに
 }
 export function makeSong(name) {
   const P = parse(name); let ac = null, dest = null, bank = null, buses = {}, calm = null; const M = { log: null, P, get ready() { return !!bank; }, get calming() { return !!calm; } };
-  M.load = () => M.loading ||= loadBank(needs(P)).then((b) => (bank = b)); M.attach = (a, d) => { ac = a; dest = d; };
+  M.load = () => M.loading ||= loadBank(needs(P)).then((b) => (bank = b)); M.attach = (a, d) => { ac = a; dest = d; buses = {}; }; M.bus = (k) => bus('play', k);
   const bus = (g, k) => { const B = buses[g] ||= { out: (() => { const o = ac.createGain(); o.gain.value = g === 'calm' ? 0.8 : 0.85; o.connect(dest); return o; })() }; return B[k] ||= (() => { const n = ac.createGain(), p = ac.createStereoPanner?.(); n.gain.value = LV[k] * (P.mix?.[k] ?? 1); if (p) { p.pan.value = PAN[k] || 0; n.connect(p).connect(B.out); } else n.connect(B.out); return n; })(); };
   function play(g, role, k, n, t, dur, v) {
     const b = bank[k]; if (!b) return; let e = b[0]; if (n) for (const q of b) if (Math.abs(q[0] - n) < Math.abs(e[0] - n)) e = q; const s = ac.createBufferSource(), a = ac.createGain(); s.buffer = e[1]; if (n) s.playbackRate.value = 2 ** ((n - e[0]) / 12); v *= e[2] * (role === 'lead' && (SUS.has(k) || k === 'ep') ? 0.62 : 1); // のびる音は大きく聞こえるので控えめに

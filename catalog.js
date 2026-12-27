@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'yozakura', category: 'browser-games', url: '/yozakura/', thumb: 'yozakura', best: 'vrmini.yozakura', rank: 'vrmini.rank.yozakura', added: '2026-12-27',
+    title: '夜桜ステージ', color: '#ff7fb0',
+    desc: '流れてくる花を曲に合わせて押すリズムゲーム。15 曲、難しさは 3 段階。踊り手は 5 人から選べる。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 曲 1 分ほど'] },
   { id: 'demae', category: 'browser-games', url: '/demae/', thumb: 'demae', best: 'vrmini.demae', rank: 'vrmini.rank.demae', added: '2026-12-27',
     title: '湯けむり出前ダッシュ', color: '#ff9a4a',
     desc: 'せいろを積んで温泉街を走り、待っている客に届ける。まとめて届けるほど高得点、積みすぎると揺れてこぼれる。',

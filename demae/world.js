@@ -24,8 +24,8 @@ float d=max(0.,-vW.z);float f=smoothstep(uFar*.18,uFar,d);c=mix(c,uFog,f*f*(3.-2
 }`;
 const cache = {};
 export const worldMat = (inst = false) => cache[+inst] ||= new THREE.ShaderMaterial({ uniforms: U, vertexShader: VS, fragmentShader: FS, defines: inst ? { INST: 1 } : {}, side: THREE.DoubleSide });
-export async function loadBin(name) {
-  const r = await fetch(url(name + '.bin')); if (!r.ok) throw new Error(name + ' ' + r.status); const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h = new Uint32Array(buf, 0, 2), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, h[1]))), o0 = 8 + h[1];
+export async function loadBin(name, src = url(name + '.bin')) { // src: ほかのゲームの置き場所
+  const r = await fetch(src); if (!r.ok) throw new Error(name + ' ' + r.status); const buf = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), h = new Uint32Array(buf, 0, 2), meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, h[1]))), o0 = 8 + h[1];
   const geos = meta.parts.map((P) => {
     const n = P.n, d = new DataView(buf, o0 + P.o, n * 20), pos = new Float32Array(n * 3), le = new Uint8Array(n * 4), uv = new Float32Array(n * 2), lit = new Uint8Array(n * 4), tint = new Uint8Array(n * 4), b = new Uint8Array(buf, o0 + P.o, n * 20), s = [0, 1, 2].map((k) => (P.hi[k] - P.lo[k]) / 65535);
     for (let i = 0; i < n; i++) { const q = i * 20, x = P.lo[0] + d.getUint16(q, true) * s[0], y = P.lo[1] + d.getUint16(q + 2, true) * s[1], z = P.lo[2] + d.getUint16(q + 4, true) * s[2]; pos[i * 3] = x; pos[i * 3 + 1] = z; pos[i * 3 + 2] = -y; le[i * 4] = b[q + 6]; le[i * 4 + 1] = b[q + 7]; uv[i * 2] = d.getInt16(q + 8, true) / 1024; uv[i * 2 + 1] = d.getInt16(q + 10, true) / 1024; for (let k = 0; k < 3; k++) { lit[i * 4 + k] = b[q + 12 + k]; tint[i * 4 + k] = b[q + 16 + k]; } }
