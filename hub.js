@@ -24,7 +24,6 @@ if (!catId) {
   const latest = [...ITEMS].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 3);
   root.innerHTML = `
     <header><h1>${esc(SITE)}</h1><p class="lead">スマホ・PC・Meta Quest のブラウザで遊べる作品の置き場</p></header>
-    <a href="./hd/" class="cat" style="--c:#ffd23a;margin-bottom:22px;padding:18px 24px"><div class="cat-title">Blender HD edition</div><p>3Dゲーム全18作品の高画質版。通常版とは別の設定・記録で遊べます。</p><div class="count">HD版を遊ぶ →</div></a>
     <h2>カテゴリー</h2>
     <div class="cats">${CATEGORIES.map((c) => {
       const n = ITEMS.filter((i) => i.category === c.id).length;
