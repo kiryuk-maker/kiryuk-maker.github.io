@@ -1,8 +1,9 @@
 // 湯けむり出前ダッシュ：せいろを積んで温泉街を走り、待っている客に届ける
 import * as THREE from '../kit/vendor/three.module.js';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261227d';
-import { makeAudio } from '../kit/audio.js?v=20261227d';
-import { U, bend, BEND, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from './world.js?v=20261227d';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227e';
+import { makeAudio } from '../kit/audio.js?v=20261227e';
+import { makeMusic, build as buildMusic } from './music.js?v=20261227e';
+import { U, bend, BEND, worldMat, loadBin, loadTex, glowMesh, skyMesh, setTime, chTint } from './world.js?v=20261227e';
 
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), BOT = Q.has('bot'), DEBUG = Q.has('debug'), rnd = (a = 1, b = 0) => b + (a - b) * Math.random(), pick = (a) => a[Math.floor(Math.random() * a.length)], clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, V3 = THREE.Vector3, sm = (t) => t * t * (3 - 2 * t);
 const touch = matchMedia('(pointer: coarse)').matches || innerWidth < 600; document.body.classList.toggle('touch', touch);
@@ -120,18 +121,21 @@ function deliver(q) {
   for (let i = 0; i < Math.min(n, 10); i++) A.fx.chime(i, 0.55, null, 0.05 + i * 0.05); A.fx.wood(0.4); if (n >= 5) A.fx.cheer(0.35 + n * 0.03, 1.5); spark(new V3(q.x * 0.8, 1.2, -1), 10 + n * 4, 0xffd15c, { v: 3 + n * 0.3, up: 5, size: 0.1, life: 0.9 }); $('score').classList.remove('up'); void $('score').offsetWidth; $('score').classList.add('up'); if (n >= 5) G.shake = 0.2;
 }
 
-function start() { A.open(); if (A.ac) setMute(); reset(); G.mode = 'run'; G.pause = false; G.v = 7; document.body.classList.add('play'); $('result').hidden = $('paused').hidden = true; document.activeElement?.blur?.(); A.jingle.start(); hero.face(0); call('出前、まいります！'); beat.on = true; beat.next = G.t + 0.2; $('mul').textContent = ''; loadGuests(); }
-function finish() { G.mode = 'over'; G.endT = G.t; beat.on = false; A.jingle.over(); G.hs = 0.25; }
+function start() { wake(); reset(); G.mode = 'run'; G.pause = false; G.v = 7; document.body.classList.add('play'); $('result').hidden = $('paused').hidden = true; document.activeElement?.blur?.(); A.jingle.start(); hero.face(0); call('出前、まいります！'); music.play('run', 0.75, 0.95); $('mul').textContent = ''; loadGuests(); }
+function finish() { G.mode = 'over'; G.endT = G.t; music.stop(0.2); A.jingle.over(); G.hs = 0.25; }
 const RANK = [[100000, '特'], [50000, '優'], [22000, '良'], [8000, '可'], [0, '並']];
-function result() { G.mode = 'result'; document.body.classList.add('end'); const s = Math.round(G.score), b = +store.get('vrmini.demae', 0), nb = s > b; if (nb && !BOT) store.set('vrmini.demae', s); const r = RANK.find((q) => s >= q[0])[1]; if (nb && !BOT) store.set('vrmini.rank.demae', r); $('rank').textContent = r; $('rt').textContent = 'おつかれさま'; $('rs').textContent = fmt(s); $('rb').textContent = nb ? '自己ベスト更新！' : `自己ベスト ${fmt(b)}`; $('r1').textContent = `${G.del} 枚`; $('r2').textContent = `${G.big} 枚`; $('r3').textContent = `${fmt(G.dist)} m`; $('r4').textContent = `${G.close} 回`; $('result').hidden = false; document.body.classList.remove('fever'); if (nb) A.jingle.record(); }
-function title() { G.mode = 'title'; reset(); G.n = innerWidth < innerHeight ? 5 : 7; G.v = 0; beat.on = false; document.body.classList.remove('play'); $('result').hidden = $('paused').hidden = true; const b = +store.get('vrmini.demae', 0); $('best').textContent = b ? `自己ベスト ${fmt(b)}　評価 ${store.get('vrmini.rank.demae', '並')}` : ''; hero?.face(0); }
+function result() { G.mode = 'result'; document.body.classList.add('end'); const s = Math.round(G.score), b = +store.get('vrmini.demae', 0), nb = s > b; if (nb && !BOT) store.set('vrmini.demae', s); const r = RANK.find((q) => s >= q[0])[1]; if (nb && !BOT) store.set('vrmini.rank.demae', r); $('rank').textContent = r; $('rt').textContent = 'おつかれさま'; $('rs').textContent = fmt(s); $('rb').textContent = nb ? '自己ベスト更新！' : `自己ベスト ${fmt(b)}`; $('r1').textContent = `${G.del} 枚`; $('r2').textContent = `${G.big} 枚`; $('r3').textContent = `${fmt(G.dist)} m`; $('r4').textContent = `${G.close} 回`; $('result').hidden = false; document.body.classList.remove('fever'); if (nb) A.jingle.record(); music.play('title', nb ? 2.2 : 0.5, 1.2); }
+function title() { G.mode = 'title'; reset(); G.n = innerWidth < innerHeight ? 5 : 7; G.v = 0; music.play('title', 0.3, 1.5); document.body.classList.remove('play'); $('result').hidden = $('paused').hidden = true; const b = +store.get('vrmini.demae', 0); $('best').textContent = b ? `自己ベスト ${fmt(b)}　評価 ${store.get('vrmini.rank.demae', '並')}` : ''; hero?.face(0); }
 function pause(p) { if (G.mode !== 'run') return; G.pause = p; $('paused').hidden = !p; if (p) A.ac?.suspend?.(); else { A.ac?.resume?.(); last = performance.now(); } }
 function setMute() { $('snd').textContent = mute ? '音 オフ' : '音 オン'; if (A.ac) A.volume(mute ? 0 : 1); }
 $('go').onclick = $('again').onclick = start; $('back').onclick = $('quit').onclick = () => { A.ac?.resume?.(); title(); }; $('pause').onclick = () => pause(true); $('resume').onclick = () => pause(false); $('snd').onclick = () => { mute = !mute; store.set('vrmini.demae.mute', mute ? '1' : '0'); setMute(); }; document.addEventListener('visibilitychange', () => { if (document.hidden && !BOT) pause(true); });
 
-// ===== BGM の拍 =====
-const beat = { on: false, n: 0, next: 0 };
-function updBeat() { if (!beat.on) return; const step = 60 / (124 + G.v * 1.6 + (G.fever > 0 ? 14 : 0)) / 2; while (beat.next < G.t + 0.1) { if (!fast) A.beat(beat.n, beat.next - G.t, step, G.fever > 0 ? 4 : clamp(1 + G.dist / 500, 1, 2.4)); beat.n++; beat.next += step; } }
+// ===== 曲 =====
+const music = makeMusic(); let wired = false; buildMusic();
+function wake() { const ac = A.open(); if (!wired && ac) { wired = true; music.attach(ac, A.bus); setMute(); } } // 音はブラウザの決まりで最初の操作から鳴る
+const first = () => { if (!G.pause) wake(); if (A.ac?.state === 'running') for (const e of ['pointerup', 'click', 'keydown']) removeEventListener(e, first, true); }; for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, first, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && G.pause) A.ac?.suspend?.(); });
+const mst = {}; function updMusic() { mst.v = G.v; mst.night = U.uNight.value; mst.fever = G.fever; mst.n = G.n; mst.dist = G.dist; music.tick(mst); }
 
 // ===== 自動プレイ（確認用） =====
 function bot() {
@@ -168,7 +172,7 @@ function step(dt) {
   let kn = 0; const ka = kobA.array; for (let i = G.kob.length - 1; i >= 0; i--) { const k = G.kob[i], z = -(k.s - D); if (z > 5) { G.kob.splice(i, 1); continue; } if (run && Math.abs(z) < 0.7 + G.v * 0.02 && Math.abs(G.x - k.x) < mag && Math.abs(k.y - G.y - 0.75) < (G.fever > 0 ? 3 : 1.15)) { G.kob.splice(i, 1); add(50); G.kc = G.t - (G.kt || 0) < 0.4 ? (G.kc || 0) + 1 : 0; G.kt = G.t; A.fx.chime(5 + G.kc % 10, 0.32); gauge(0.010); spark(new V3(G.x, k.y, 0), 3, 0xffd15c, { v: 2, up: 2, size: 0.06, life: 0.35 }); continue; } if (kn < KN && z > -70) { const o = kn++ * 4; ka[o] = k.x; ka[o + 1] = k.y; ka[o + 2] = z; ka[o + 3] = G.t * 3.4 + k.s * 0.35; } } kobG.instanceCount = kn; kobA.needsUpdate = true; if (kobM) kobM.visible = kn > 0;
   // 客
   for (const q of guests) { if (!q.busy) continue; const z = -(q.s - D), b = bend(z); q.f.g.position.set(q.x + b[0], b[1], z); q.sh.position.set(q.x, 0.012, z); q.ring.position.set((q.side - 1) * LX, 0.03, z); q.flag.position.set(q.x + Math.sign(q.x) * 0.55, 0.08, z - 0.5); q.f.g.position.y += 0.08; q.f.g.visible = z > -62; q.ring.visible = !q.done; if (q.f.g.visible) { const f = q.f, P = f.P, w = Math.sin(G.t * 9 + q.k); f.low.visible = !low && z > -13; f.stand(G.t + q.k); if (!q.done) { P.R.set(0.36 + w * 0.10, 1.78, -0.12); P.roll = w * 0.03; P.hip.y += Math.abs(Math.sin(G.t * 5 + q.k)) * 0.03; } else if (q.done === 1) { P.L.set(-0.17, 0.98, -0.40); P.R.set(0.17, 0.98, -0.40); P.headPitch = 0.05; } else { P.headPitch = -0.25; } f.solve(); tint(f); } if (run && !q.done && z > -0.6 && Math.abs(G.x - (q.side - 1) * LX) < 1.15) deliver(q); if (z > NEAR - 5) { q.busy = false; q.f.g.visible = q.ring.visible = q.flag.visible = q.sh.visible = false; if (!q.done && G.n) { G.combo = 0; $('mul').textContent = ''; } } }
-  pose(dt, vx, run, over); updFly(dt); updParts(dt); pet.material.uniforms.uD.value = D; camera(dt); updPops(dt); updBeat(); if (!fast) A.tick(dt, cam.position); hud(dt);
+  pose(dt, vx, run, over); updFly(dt); updParts(dt); pet.material.uniforms.uD.value = D; camera(dt); updPops(dt); if (!fast) A.tick(dt, cam.position); hud(dt);
 }
 let ph = 0; function pose(dt, vx, run, over) {
   if (!hero) return; const f = hero, P = f.P; ph += dt * (7.5 + G.v * 0.34); const k = clamp(G.v / 11, 0, 1);
@@ -197,15 +201,15 @@ let hs = ''; function hud() {
 // ===== 大きさ・重さの調整 =====
 function size() { R.setPixelRatio(PR); R.setSize(innerWidth, innerHeight, false); } addEventListener('resize', size);
 let ft = 0, fn = 0; function tune(dt) { if (document.hidden || dt > 0.2) return; ft += dt; if (++fn < 90) return; const a = ft / fn; ft = fn = 0; if (a > 1 / 42 && PR > 0.8) { PR = Math.max(0.75, PR * 0.82); size(); if (PR < 1.1 && !low) { low = true; U.uFar.value = 80; hero.low.visible = false; } } }
-function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); const raw = (now - last) / 1000; last = now; if (G.pause || G.hold) return; step(dt); R.render(S, cam); if (G.mode === 'run') tune(raw); }
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0.016); const raw = (now - last) / 1000; last = now; if (G.pause || G.hold) return; step(dt); updMusic(); R.render(S, cam); if (G.mode === 'run') tune(raw); }
 let gl = null; function loadGuests() { return gl ||= (async () => { for (const [i, o] of GUEST.entries()) { try { await loadHumans([o.model]); } catch { continue; } const f = makeHuman({ ...o, shadow: false }), q = { f, ring: new THREE.Mesh(ringG, ringM), flag: prop('maru'), sh: shadow(0.42), k: i * 2, busy: false }; q.ring.scale.set(1.0, 1, 1.0); q.ring.frustumCulled = false; q.ring.renderOrder = 6; f.g.visible = q.ring.visible = q.flag.visible = q.sh.visible = false; S.add(f.g, q.ring, q.flag, q.sh); guests.push(q); } })(); }
 async function boot() {
   size(); let n = 0; const N = 9, tick = (p) => p.then((r) => { $('go').textContent = `読み込み中 ${Math.round(++n / N * 100)}%`; return r; });
   const [, pr] = await Promise.all([tick(loadTex(R, false)), tick(loadBin('props')), tick(loadHumans(['an_6'])), ...['s1', 's2', 's3', 'ry', 'br', 'tr'].map((k) => tick(loadBin(k).then((r) => { M[k] = r; })))]);
   pr.meta.names.forEach((k, i) => { PG[k] = pr.geos[i]; PGL[k] = pr.meta.glow[i]; }); const kg = PG.koban; for (const a of ['position', 'uv', 'aLE', 'aLit', 'aTint']) kobG.setAttribute(a, kg.getAttribute(a)); kobG.setIndex(kg.index); kobG.setAttribute('iPos', kobA); kobM = new THREE.Mesh(kobG, worldMat(true)); kobM.frustumCulled = false; S.add(kobM);
   hero = makeHuman({ ...HERO, shadow: false }); S.add(hero.g); bon = prop('bon'); bon.scale.setScalar(0.86); S.add(bon); for (let i = 0; i < 20; i++) { const m = prop('seiro'); m.scale.setScalar(SK); m.visible = false; S.add(m); stackM.push(m); }
-  setMute(); title(); G.snap = 1; step(0.016); hero.settle(1); $('go').disabled = false; $('go').textContent = '走る'; if (!touch) $('go').focus({ preventScroll: true }); document.body.classList.remove('load'); requestAnimationFrame((t) => { last = t; frame(t); }); loadGuests(); if (BOT) { await gl; start(); }
+  setMute(); title(); G.snap = 1; step(0.016); hero.settle(1); $('go').disabled = false; $('go').textContent = '走る'; if (!touch) $('go').focus({ preventScroll: true }); document.body.classList.remove('load'); requestAnimationFrame((t) => { last = t; frame(t); }); loadGuests(); if (BOT) { await gl; start(); } else wake(); /* 一覧から来たときはそのまま鳴る。鳴らせないブラウザでは最初に触ったときから */
 }
 // 確認用：早送りと撮影
-G.api = { act, start, title, step, cam, R, S, guests, hero: () => hero, run(sec) { fast = true; const n = Math.round(sec * 60); for (let i = 0; i < n; i++) step(1 / 60); fast = false; hero.settle(0.3); R.render(S, cam); return { mode: G.mode, d: Math.round(G.dist), s: Math.round(G.score), n: G.n, life: G.life, v: +G.v.toFixed(1), del: G.del, big: G.big, close: G.close }; }, draw() { R.render(S, cam); } };
+G.api = { act, start, title, step, cam, R, S, guests, hero: () => hero, run(sec) { fast = true; const n = Math.round(sec * 60); for (let i = 0; i < n; i++) step(1 / 60); fast = false; hero.settle(0.3); R.render(S, cam); return { mode: G.mode, d: Math.round(G.dist), s: Math.round(G.score), n: G.n, life: G.life, v: +G.v.toFixed(1), del: G.del, big: G.big, close: G.close }; }, draw() { R.render(S, cam); }, music, A };
 boot().catch((e) => { console.error(e); $('go').textContent = '読み込めませんでした'; });

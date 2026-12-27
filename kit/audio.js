@@ -22,7 +22,7 @@ const STYLES = {
 export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], seed = 7 } = {}) {
   let ac = null, master, sfx, mus, duck, ambBus, wet, noiseBuf, brownBuf; const ambT = [];
   const S = STYLES[music] || STYLES.synth, SC = S.minor ? MINOR : PENTA;
-  const A = { style: S, get ac() { return ac; }, get master() { return sfx; }, quiet: false };
+  const A = { style: S, get ac() { return ac; }, get master() { return sfx; }, get bus() { return mus; }, quiet: false };
   const G = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
   function ir(sec) { // 残響：時間とともに高い音から消える
     const n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate);
@@ -83,7 +83,7 @@ export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], see
     egg: (v = 1, d) => { A.hiss({ dur: 0.04, vol: 0.5 * v, f: 3600, q: 1.2, dest: d }); A.hiss({ dur: 0.03, vol: 0.35 * v, when: 0.035, f: 5200, dest: d }); A.tone(210, 0.12, 'sine', 0.2 * v, 0.03, 0.5, d); },
     twang: (v = 1, d) => { for (const [f, a] of [[196, 0.28], [294, 0.14], [588, 0.07]]) A.tone(f, 0.32, 'triangle', a * v, 0, 0.92, d); A.hiss({ dur: 0.22, vol: 0.28 * v, f: 2600, to: 600, q: 0.8, dest: d }); },
     swish: (v = 1, d) => A.hiss({ dur: 0.2, vol: 0.3 * v, f: 500, to: 2400, q: 1.1, a: 0.07, dest: d }),
-    chime: (n = 0, v = 1, d = null, w = 0) => { const f = hz(S.root + 36 + SC[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)); A.tone(f, 0.7, 'sine', 0.16 * v, w, 0, d); A.tone(f * 2.01, 0.4, 'sine', 0.06 * v, w, 0, d); A.tone(f * 3.98, 0.15, 'sine', 0.035 * v, w, 0, d); },
+    chime: (n = 0, v = 1, d = null, w = 0) => { const f = hz(S.root + 36 + SC[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)); A.tone(f, 0.7, 'sine', 0.16 * v, w, 0, d); A.tone(f * 2.01, 0.4, 'sine', 0.06 * v, w, 0, d); if (f < 4000) A.tone(f * 3.98, 0.15, 'sine', 0.035 * v, w, 0, d); },
     cheer: (v = 1, sec = 2.6) => { for (const [f, q, k] of [[700, 0.7, 1], [1500, 0.9, 0.7], [2600, 1.2, 0.35]]) A.hiss({ dur: sec, vol: 0.2 * v * k, f, to: f * 1.15, q, a: 0.35 }); for (let i = 0; i < 9 * v; i++) { const f = rnd(700, 1500), w = rnd(0.1, sec * 0.6); A.tone(f, rnd(0.2, 0.5), 'sine', 0.018, w, rnd(1.1, 1.6)); } for (let i = 0; i < 40 * v; i++) A.hiss({ dur: 0.02, vol: rnd(0.02, 0.07), when: rnd(0.2, sec), f: rnd(1300, 2600), q: 0.7 }); },
     splash: (v = 1, d) => { A.hiss({ dur: 0.35, vol: 0.25 * v, f: 2400, to: 700, dest: d }); A.tone(300, 0.2, 'sine', 0.12 * v, 0.04, 2.2, d); },
   };
