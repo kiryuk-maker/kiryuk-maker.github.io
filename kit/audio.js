@@ -65,6 +65,7 @@ export function makeAudio({ music = 'synth', amb = [], reverb = [1.4, 0.16], see
   };
   A.noise = (dur = 0.04, vol = 0.06, when = 0, hp = 6000, dest = null) => A.hiss({ dur, vol, when, f: hp, type: 'highpass', q: 0.5, dest });
   A.panner = () => { if (!ac) return null; const p = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1.2, rolloffFactor: 0.9 }); p.connect(sfx); return p; };
+  A.volume = (v) => { if (ac) master.gain.setTargetAtTime(1.5 * v, ac.currentTime, 0.03); }; // 全体の音量（0 で消音）
   A.duck = (k = 0.45, t = 0.5) => { if (!ac) return; const g = duck.gain, n = ac.currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(k, n, 0.02); g.setTargetAtTime(1, n + t, 0.25); };
   // 鳴っている向き（立体音響）の短い音のための置き場所
   A.at = (p, life = 1.5) => { const n = A.panner(); if (!n) return null; n.positionX.value = p.x; n.positionY.value = p.y; n.positionZ.value = p.z; setTimeout(() => n.disconnect(), life * 1000 + 300); return n; };

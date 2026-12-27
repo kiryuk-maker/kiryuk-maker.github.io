@@ -1,7 +1,7 @@
 // PING PONG：温泉宿の卓球台で 5 人の相手と 11 点の試合。ラケットの向き・振る速さ・こする向きで球筋が変わる
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261227c';
-import { makeFigure, racketParts } from '../kit/figure.js?v=20261227c';
-import { loadHumans, makeHuman } from '../kit/human.js?v=20261227c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, texMat, roundBox, lathe, planarUV, instances, treeGeo, rockGeo, yukataGeo, blob, rnd, lumpy } from '../kit/vrkit.js?v=20261227d';
+import { makeFigure, racketParts } from '../kit/figure.js?v=20261227d';
+import { loadHumans, makeHuman } from '../kit/human.js?v=20261227d';
 
 const K = createKit({ demo: 'pingpong', list: '../vr-sports/', sound: { music: 'onsen', amb: ['water'], reverb: [0.7, 0.13], seed: 21 }, bg: 0x141a30, fog: [14, 60], exposure: 1.06,
   sky: { top: 0x0a1230, hor: 0x3a4a80, ground: 0x1a2236, exp: 0.55, sun: [0.7, 0.35, -0.3], stars: 0.7, cloud: 0.5, cloudCov: 0.45, cloudLit: 0x5a6a9a, cloudDark: 0x1a2240, seed: 8.1 },

@@ -16,6 +16,10 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'demae', category: 'browser-games', url: '/demae/', thumb: 'demae', best: 'vrmini.demae', rank: 'vrmini.rank.demae', added: '2026-12-27',
+    title: '湯けむり出前ダッシュ', color: '#ff9a4a',
+    desc: 'せいろを積んで温泉街を走り、待っている客に届ける。まとめて届けるほど高得点、積みすぎると揺れてこぼれる。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 回 1〜3 分'] },
   { id: 'resonance-grid', category: 'browser-games', url: '/resonance-grid/', thumb: 'resonance-grid', added: '2026-12-20',
     title: 'RESONANCE GRID', color: '#63e2d6',
     desc: 'カプセルから仲間を集め、街を探索し、マス目の盤面で戦うモンスター収集 RPG。物語は選択次第で分岐します。',

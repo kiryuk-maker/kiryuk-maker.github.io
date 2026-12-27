@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a1c2c">
+<title>湯けむり出前ダッシュ</title>
+<link rel="stylesheet" href="./style.css?v=20261227d">
+</head>
+<body class="load">
+<canvas id="cv"></canvas>
+<div id="fx"></div>
+<div id="hud">
+  <div class="tl"><div id="score">0</div><div id="sub"><span id="dist">0 m</span><span id="mul"></span></div></div>
+  <div class="tr"><div id="life"></div><button id="pause" aria-label="一時停止">Ⅱ</button></div>
+  <div id="fev"><i></i><b>祭り</b></div>
+  <div id="stack"><b>0</b><small>枚</small></div>
+  <div id="hint"></div><div id="call"></div>
+</div>
+<div id="pops"></div>
+<section id="title" class="panel">
+  <h1><small>湯けむり</small>出前ダッシュ</h1>
+  <div class="foot">
+    <p id="best"></p>
+    <button id="go" class="big" disabled>読み込み中</button>
+    <dl class="how">
+      <div><dt class="pc">← →</dt><dt class="sp">左右にスワイプ</dt><dd>よける</dd></div>
+      <div><dt class="pc">↑</dt><dt class="sp">上にスワイプ</dt><dd>跳ぶ</dd></div>
+      <div><dt class="pc">↓</dt><dt class="sp">下にスワイプ</dt><dd>くぐる</dd></div>
+    </dl>
+    <p class="tip">せいろは一度にたくさん届けるほど高得点。積みすぎると揺れて落ちる。</p>
+    <p class="links"><button id="snd">音 オン</button><a href="../browser-games/">ゲーム一覧へ</a></p>
+  </div>
+</section>
+<section id="paused" class="panel mid" hidden><h2>一時停止中</h2><button id="resume" class="big">続ける</button><button id="quit" class="sub">タイトルに戻る</button></section>
+<section id="result" class="panel mid" hidden>
+  <div class="card"><div id="rank">A</div><h2 id="rt">おつかれさま</h2><div id="rs">0</div><p id="rb"></p>
+  <table><tr><th>届けたせいろ</th><td id="r1"></td></tr><tr><th>一度に届けた最多</th><td id="r2"></td></tr><tr><th>走った距離</th><td id="r3"></td></tr><tr><th>ギリギリ回避</th><td id="r4"></td></tr></table>
+  <button id="again" class="big">もう一度走る</button><button id="back" class="sub">タイトルに戻る</button></div>
+</section>
+<script type="module" src="./main.js?v=20261227d"></script>
+</body>
+</html>

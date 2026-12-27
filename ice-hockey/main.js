@@ -1,7 +1,7 @@
 // ICE HOCKEY：攻め（パスを受けてシュート）と守り（キーパー）を交代する 3 ピリオドの試合
-import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227c';
-import { makeFigure } from '../kit/figure.js?v=20261227c';
-import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227c';
+import { createKit, THREE, V3, clamp, lerp, rand, pick, COL, CSS, BOT, DEBUG, best, glowSprite, canvasPlane, FONT, Model, vmat, roundBox, lathe, planarUV, instances, personGeo, beamMesh, blob, rnd, stretch } from '../kit/vrkit.js?v=20261227d';
+import { makeFigure } from '../kit/figure.js?v=20261227d';
+import { loadHumans, makeHuman, fanGeos, crowdBySector } from '../kit/human.js?v=20261227d';
 const HU = loadHumans(['ice_skaterA', 'ice_skaterB', 'ice_goalie']).then(() => true, (e) => { console.warn(e); return false; }); // 読めないときは簡単な人形で動かす
 const FANS = await fanGeos().catch(() => null);
 
