@@ -1,9 +1,9 @@
 # VR あそび場
 
-GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC・Quest のブラウザで開いて遊ぶ作品を、ホーム → カテゴリー → 作品 の階層で並べる。
+GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC・Quest のブラウザで開いて遊ぶ作品を、ホーム 1 ページに並べる。「スマホ・PC」と「VR」で切り替え、種類ごとの棚に分ける。
 
-- `catalog.js` … カテゴリーと作品の一覧。作品を足すときはここに追記し、カテゴリーを足すときはフォルダー（`<id>/index.html`、`data-cat="<id>"`）も作る
-- `hub.js` / `hub.css` … ホームとカテゴリーのページを描く
+- `catalog.js` … 棚（GROUPS）と作品（ITEMS）の一覧。作品を足すときはここに追記する。並び順はこのファイルの順
+- `hub.js` / `hub.css` … ホームを描く。`browser-games/`・`vr-games/`・`vr-mini/`・`vr-sports/`・`vr-training/` は以前の分類ページで、各ゲームの「戻る」が指しているため、ホームの該当する側へ送るだけのページとして残してある
 - `prism-rally/` … PRISM RALLY 本体（このリポジトリ内）
 - `kit/` … ミニゲーム共通部品（`vrkit.js`：VR 開始・両手・頭・立体音響・BGM・演出。`gfx.js`：手続き型テクスチャ・一体モデル・水・発光素材・手袋や木などのモデル。`sky.js`：空の焼き付けと環境反射。`audio.js`：残響・環境音・BGM・効果音の合成。`demo.js`：看板の横で操作を見せるお手本の人形。`page.css`：説明画面）。画像・音・3D モデルの素材ファイルは使わず、すべてコードで作っている
 - `thumbs/` … 一覧に出す見出し画像（640×360 WebP）
