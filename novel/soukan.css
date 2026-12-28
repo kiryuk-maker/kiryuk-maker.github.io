@@ -1,0 +1,27 @@
+/* 相関図の骨組み（会計・骨壺・橋・この子）。色・形・飾りは各作品の soukan.html で決める */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;overflow-x:hidden;background:var(--back);color:var(--ink);font:400 16px/1.75 var(--font);line-break:strict}
+a,button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+header{position:relative}h1{margin:0;font-size:clamp(25px,3.6vw,40px);line-height:1.35}h1 small{display:block;font-size:.46em;letter-spacing:.24em}
+.mn{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.mn>*{display:inline-grid;place-items:center;min-height:46px;padding:6px 18px;text-decoration:none}.mn button:disabled{cursor:default}
+.lead{max-width:1120px;margin:0 auto;padding:10px 16px 0;font-size:15px}.lead b{font-weight:inherit}
+#wrap{position:relative;margin:14px auto 0;overflow:hidden}#map{position:absolute;left:0;top:0;transform-origin:0 0}#map>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.p{position:absolute;padding:0;border:0;background:none;color:var(--ink);transform:translate(-50%,-50%) rotate(var(--r,0deg));text-align:center;line-height:1.35;transition:opacity .2s,filter .2s}
+.p span{display:block;height:100%}.p i{display:block;font-style:normal;background-repeat:no-repeat}.p u{display:block;text-decoration:none}.p b{display:block;font-size:18px}.p small{display:block;font-size:13px}
+.off{opacity:.22}.p.on{z-index:4}
+.ln,.lu{fill:none;stroke-linecap:round;stroke-linejoin:round}.lu{stroke:none}.ln{stroke:var(--line);stroke-width:2.4}.ln.t{stroke:var(--red)}.ln.hi{stroke-width:4}.mk{fill:var(--line)}.mk.t{fill:var(--red)}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:pre;text-align:center;font-size:14.5px;line-height:1.35;padding:1px 7px 2px;pointer-events:none}
+.lb.ar{transform:translate(9px,-50%);text-align:left}.lb.al{transform:translate(calc(-100% - 9px),-50%);text-align:right}.lb.at{transform:translate(-50%,calc(-100% - 7px))}.lb.ab{transform:translate(-50%,7px)}
+/* 押した人の説明 */
+#info{position:fixed;z-index:9;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(820px,calc(100vw - 20px));max-height:min(46vh,360px);display:flex;flex-direction:column}#info[hidden]{display:none}
+#info h2{position:absolute;left:16px;top:-21px;margin:0;font-size:18px;line-height:1.5;padding:5px 18px}#info h2 small{font-size:13px;margin-left:10px;font-weight:400}
+#x{position:absolute;right:12px;top:-23px;min-width:46px;min-height:46px;padding:0 14px}
+#sc{overflow:auto;padding:28px 24px 16px;scrollbar-width:thin;overscroll-behavior:contain}#sc p{margin:0 0 8px}#sc em{font-style:normal;color:var(--red)}
+ul{list-style:none;margin:0;padding:0}#sc li button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:8px 4px;min-height:44px}#sc li b,.sec li b{margin-right:.8em}#sc li b.r,.sec li b.r{color:var(--red)}
+body.sel{padding-bottom:min(46vh,360px)}
+.sec{max-width:1120px;margin:30px auto 0;padding:0 16px}.sec h2{font-size:20px;margin:0 0 4px;padding-bottom:4px}.sec li{padding:7px 0;border-bottom:1px solid var(--rule)}.sec li a{margin-right:.8em;text-underline-offset:5px;display:inline-block;padding:6px 0}#ls{columns:2;column-gap:40px}#ls li{break-inside:avoid}
+footer{height:60px}
+@media(min-width:900px){#info{max-height:min(40vh,300px)}body.sel{padding-bottom:min(40vh,300px)}}
+@media(max-width:700px){#ls{columns:1}#sc{padding:26px 18px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>相関図｜一万七千四百円、足りない</title><link rel="stylesheet" href="../novel/soukan.css">
+<style>
+/* 文化祭の教室の黒板。人は紙の切り抜き、関係はチョーク。白はいつも、赤は結末でわかること */
+:root{--back:#171614;--pap:#f1ead6;--ink:#2b2a28;--rule:#a9bfae;--red:#b23a2e;--line:#f4f1e2;--font:"UD デジタル 教科書体 NP-R","UD Digi Kyokasho NP-R","Klee","YuKyokasho","Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif}
+header{min-height:clamp(330px,34vw,440px);background:#171614 var(--title) 62% 0/cover;display:flex;align-items:center;padding:24px max(5vw,16px)}
+header>div{background:var(--pap);padding:22px 28px;box-shadow:0 3px 0 #8d8571,0 14px 34px #0007;transform:rotate(-.6deg);max-width:470px}h1 span{display:inline-block}h1{font-weight:400;border-bottom:3px double var(--red);padding-bottom:8px}h1 small{color:var(--red)}
+.mn>*{border:1px solid var(--ink);background:var(--pap);color:var(--ink)}.mn>:hover{background:#fffbea}#sw{background:var(--red);border-color:var(--red);color:#fff}#sw:hover{background:#c9493b}#sw:disabled{background:#d8cfb6;border-color:#8b836f;color:#4f4a3f}
+.lead{color:#f1ead6}.lead b.r{color:#ff9d92}
+/* 黒板 */
+.bd{position:absolute;border:12px solid;border-color:#b07b4c #8a5a35 #7a4e2c #a06c40;border-radius:3px;box-shadow:inset 0 0 0 2px #0005,inset 0 8px 34px #0006,0 8px 18px #000a;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 600' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .02' numOctaves='4' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .42 -.15'/%3E%3C/filter%3E%3Crect width='900' height='600' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/100% 100%,linear-gradient(175deg,#2d5c49,#214a3a 55%,#23503f)}
+.tr{position:absolute;height:16px;background:linear-gradient(#b98252,#7c5231);box-shadow:0 5px 8px #0008}.tr u{position:absolute;bottom:14px;height:9px;border-radius:2px;background:#f6f3e6;box-shadow:inset 0 -3px 0 #0002}.tr u.e{height:21px;width:72px;border-radius:3px 3px 0 0;background:linear-gradient(#3f5f8c 60%,#d9d2be 60%)}
+/* 人は切り抜き。名前は帳簿の紙 */
+.p i{margin:0 auto;filter:drop-shadow(2px 0 #fffdf4) drop-shadow(-2px 0 #fffdf4) drop-shadow(0 -2px #fffdf4) drop-shadow(0 4px 4px #0007)}
+.p u{position:relative;margin:0 4px;text-align:left;background:var(--pap);border-left:9px solid var(--c);padding:3px 8px 5px 10px;box-shadow:0 4px 5px #0006}.p b{font-weight:400;font-size:20px;line-height:1.3}.p small{font-size:13.5px;color:#4f4a40}
+.p u:after{content:"";position:absolute;right:9px;top:7px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9f8e,var(--red) 55%,#7d2018);box-shadow:1px 2px 2px #0006}
+.cT{--c:#4a4642}.cK{--c:#a8443a}.cN{--c:#33425f}.cM{--c:#3c5a48}.cS{--c:#7b6a45}
+.cT i{border:6px solid #fffdf4;filter:drop-shadow(0 4px 4px #0007)}
+@media(hover:hover){.p:hover{filter:brightness(1.08)}}.p.on i{filter:drop-shadow(3px 0 #ffd86b) drop-shadow(-3px 0 #ffd86b) drop-shadow(0 -3px #ffd86b)}.p.on u{background:#fff6c9}
+.ln{stroke-width:3.4}.ln.t{stroke:#ff8d80}.mk.t{fill:#ff8d80}.ln.hi{stroke-width:5.4}
+.lb{color:#f8f5e8;font-size:16px;background:radial-gradient(closest-side,#25513f 62%,#25513f00);padding:4px 14px}.lb.t{color:#ffa296}
+/* 黒板のまんなかの計算 */
+.sum{position:absolute;transform:translate(-50%,0);color:#f8f5e8;text-align:center;white-space:nowrap}.sum p{margin:0;font-size:19px;line-height:1.5}.sum big{display:block;font-size:50px;line-height:1.25;letter-spacing:.02em;color:#ffe08a}.sum table{border-collapse:collapse;margin:auto;font-size:18px}.sum td{padding:3px 0;text-align:left}.sum td:last-child{text-align:right;padding-left:26px;font-variant-numeric:tabular-nums}.sum td:first-child{color:#cfe0d3;padding-right:14px;font-size:15px}.sum .s td{border-top:2px solid #f8f5e8;font-size:24px;color:#ffe08a}.sum .r td{color:#ffa296}
+.nar .p b{font-size:18px}.nar .p small{font-size:12.5px;padding-right:2px}.nar .lb{font-size:14.5px;padding:3px 9px}.nar .sum table{font-size:16.5px}
+/* 説明と一覧は帳簿 */
+#info,.sec{background:linear-gradient(90deg,#0000 31px,#c98f86 31px,#c98f86 32px,#0000 32px),var(--pap)}#info{box-shadow:0 3px 0 #8d8571,0 14px 40px #000c}#info h2{background:var(--grn,#3c5a48);color:#fff;font-weight:400}#x{border:1px solid var(--ink);background:var(--pap)}#x:hover{background:#fffbea}#sc{padding-left:46px}
+.sec{padding:18px 24px 22px 48px;color:var(--ink);box-shadow:0 3px 0 #8d8571}.sec h2{font-weight:400;border-bottom:3px double var(--red)}.sec li b{font-weight:400;color:#3c5a48}.sec li a{color:var(--red)}
+@media(max-width:1152px){.sec{margin-left:14px;margin-right:14px}}
+@media(max-width:700px){header{min-height:0;padding:min(58vw,300px) 14px 0;background-size:auto min(66vw,340px);background-position:60% 0;background-repeat:no-repeat}header>div{padding:18px 20px;max-width:none;width:100%}.sec{padding:16px 14px 18px 44px}}
+</style></head><body><script>
+window.SOUKAN = {
+  key: 'kaikei.v1', clear: 1, open: [1], title: '<span>一万七千四百円、</span><span>足りない</span>', lock: '結末1を見ると、答えの図が開きます', size: [[1120, 900, 1.12], [360, 1330, 1.7]], rough: 'chalk', tilt: [0, -1.5, 1.2, .9, -1],
+  lead: f => f ? '人を押すと、その人の線だけが残って説明が出ます。白いチョークはふつうの関係、<b class="r">赤いチョーク</b>は結末でわかる関係。' : '人を押すと、その人の線だけが残って説明が出ます。',
+  P: {
+    T: { n: '戸倉', r: '会計', c: 'cT', img: ['title', 545, 462, 620], w: [560, 336, 290, 218, 166], s: [180, 512, 206, 176, 124], t: '二年三組の焼きうどん屋の会計。文化祭が終わって二十分、金庫の金が、帳簿より一万七千四百円足りないことに気づく。', x: '最後の五千円は、自分のジャージのポケットに入っていた。朝、両替してきた百円玉、五十枚。' },
+    K: { n: '梶尾', r: '文化祭委員', c: 'cK', img: ['kajio_1', 110, 52, 580], w: [186, 246, 208, 250, 194], s: [92, 270, 156, 192, 142], t: '二年三組の文化祭委員。会計は七時まで、と戸倉に何度も言う。会計を二人ずつにしようと言っていたのも、この人。', x: '看板の脚につまずいて服をよごした子に、洋品店でトレーナーを買った。言えば看板が下げられる。三好がひとりで描いた看板なので、言わずにいた。' },
+    M: { n: '三好', r: '美術部、看板と食券', c: 'cM', img: ['miyoshi_1', 110, 125, 580], w: [934, 246, 208, 250, 194], s: [268, 270, 156, 192, 142], t: '美術部。店の看板をひとりで描いて、食券に一枚ずつ番号を打った。二日目の朝だけ、受付にすわった。', x: '看板の値段が、まだ二百円のままだった。そのまま四十一枚売って、あとから二を三に描きたした。帳簿では「朝割り」になった。' },
+    N: { n: '沼田', r: '調理係', c: 'cN', img: ['numata_1', 79, 12, 580], w: [186, 664, 208, 250, 194], s: [92, 792, 156, 192, 142], t: '焼きうどんを焼いた人。家は駅前の沼田食堂。終わってからも、ずっと鉄板を洗っている。', x: '階段で、蒸しうどんを四十玉落とした。金庫から六千円を借りて、麺とキャベツを買いなおした。言おうとは、思っていた。' },
+    S: { n: '真鍋', r: '担任', c: 'cS', img: ['manabe_1', 135, 18, 580], w: [934, 664, 208, 250, 194], s: [268, 792, 156, 192, 142], t: '二年三組の担任。七時ちょうどに、金と帳簿を取りに来る。最後の食券、四百十二番を買った。', x: '初日に一杯、食券なしで食べていた。帳簿が合ったあとで、百円玉を三枚置いていった。それで三百円多くなった。' },
+  },
+  L: [
+    ['K', 'T', '会計を\n急がせる', '「先生、七時に来るからね。会計、七時。わかってる？」', 0, 1, { at: 'b', o: [-4, 4] }, { x: 26, at: 'l', o: [6, 4] }],
+    ['M', 'T', '受付を\n代わった', '二日目の朝、戸倉が両替に行っているあいだ。', 0, 1, { at: 'b', o: [4, 4] }, { x: -26, at: 'r', o: [-6, 4] }],
+    ['N', 'T', '「麺あまってる\nけど食う？」', 'おなじ焼きうどん屋。あとで、と言われた。', 0, 1, { at: 'l', o: [-13, -6] }, { x: 26, at: 'l', o: [4, -6] }],
+    ['S', 'T', '七時に\n取りに来る', '売上は、クラスごとに担任が集める。', 0, 1, { at: 'r', o: [13, -6] }, { x: -26, at: 'r', o: [-4, -6] }],
+    ['K', 'N', '金庫をさわる\nのを見た', '二日目の昼前。本人は「さわったかも」と言う。', 0, 1, { at: 'l' }, { far: 2, x: -54 }],
+    ['K', 'M', '看板を下げさせたくなくて、黙っていた', '看板の脚で客の服がよごれた。先生に話せば、三好がひとりで描いた看板を外すことになる。', 1, 1, { y: -62, at: 't' }, { from: [100, 176], to: [262, 172], b: [0, -30], at: 't' }],
+    ['N', 'S', '食券なしで一杯出した', '初日に「いいっすよ」と言って。本人はおぼえていない。', 1, 1, { y: 74, b: [0, 24], at: 'b' }, { from: [104, 892], to: [252, 894], b: [0, 28], at: 'b' }],
+  ],
+  other: [
+    ['hashi', '橋はまだ落ちていない', '真鍋、戸倉。台風の晩、体育館から電話をかけてくる。'],
+    ['konoko', 'この子は町にいません', '三好。観光ポスターの絵を見て、おかしいところを言う。'],
+    ['rokkan', '六巻目を見ましたか', '三好、沼田。閉館する映画館に来ている。'],
+    ['juubyou', '十秒だけ、あいています', '五人とも。つぎの年の大みそかの話。'],
+  ],
+  deco: ({ nar, full, W, H }) => {
+    const x = nar ? 3 : 6, y = nar ? 34 : 34, w = W - x * 2, h = H - y - 40, col = ['#d0604f', '#e6b750', '#58a07b', '#6d92c4', '#e09aac'];
+    const swag = (x1, x2, y0, sag) => { const n = Math.round((x2 - x1) / 15); return [...Array(n + 1)].map((_, i) => { const u = i / n, cx = x1 + (x2 - x1) * u, cy = y0 + sag * 4 * u * (1 - u), a = Math.atan2(sag * 4 * (1 - 2 * u), x2 - x1) * 180 / Math.PI; return `<ellipse cx="${cx}" cy="${cy}" rx="11" ry="${i % 2 ? 3.4 : 8.5}" transform="rotate(${a} ${cx} ${cy})" fill="none" stroke="${col[i * 3 % 5]}" stroke-width="5"/>`; }).join(''); };
+    const row = (a, n, b, c = '') => `<tr${c}><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
+    const sum = full ? `<table>${row('追加の麺とキャベツ', '沼田', '5,320')}${row('朝割り　41枚', '三好', '4,100')}${row('来客対応費', '梶尾', '2,980')}${row('両替した百円玉', '戸倉', '5,000')}${row('ちょうど', '', '17,400', ' class="s"')}${row('一杯ぶん、多い', '真鍋', '＋300', ' class="r"')}</table>` : `<p>帳簿より<big>17,400円</big>足りない</p><p>？</p>`;
+    return {
+      back: `<div class="bd" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div><div class="tr" style="left:${x + 14}px;top:${y + h - 4}px;width:${w - 28}px"><u style="left:${nar ? 20 : 60}px;width:44px"></u><u style="left:${nar ? 70 : 112}px;width:26px;background:#ffb0a6"></u><u style="left:${nar ? 102 : 146}px;width:34px;background:#ffe08a"></u><u class="e" style="right:${nar ? 24 : 80}px"></u></div><div class="sum" style="left:${W / 2}px;top:${nar ? (full ? 990 : 1010) : (full ? 478 : 510)}px">${sum}</div>`,
+      defs: `<filter id="chalk" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4 2.9" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>`,
+      svg: nar ? swag(20, 180, 50, 26) + swag(180, 340, 50, 26) : swag(30, 390, 50, 38) + swag(390, 730, 50, 34) + swag(730, 1090, 50, 38),
+    };
+  },
+};
+</script><script src="../novel/soukan.js"></script></body></html>

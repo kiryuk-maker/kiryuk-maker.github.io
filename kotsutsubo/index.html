@@ -13,7 +13,7 @@
 #nm{left:78px;background:var(--pap);border:2px solid #7c776d;border-radius:3px;color:var(--red)}.wJ #nm{color:var(--teal)}
 #ch button{background:var(--pap);border:2px solid #7c776d;border-radius:4px 22px 22px 4px}#ch i{color:var(--red);border-right:2px dotted #b9ad95}#ch button:hover,#ch button:focus-visible{background:#fff;border-color:var(--red)}
 #card{padding-top:34px}h1{border-bottom:2px solid var(--ink);padding-bottom:10px;letter-spacing:.04em}
-.mn button{border:2px solid #7c776d;border-radius:3px}.mn button:hover{background:#fff}.mn .go{background:var(--red);color:#fff;border-color:var(--red)}.mn .go:hover{background:#c5644c}
+.mn button,.mn a{border:2px solid #7c776d;border-radius:3px}.mn a{color:inherit;text-decoration:none;padding:7px 18px;min-height:46px}.mn button:hover,.mn a:hover{background:#fff}.mn .go{background:var(--red);color:#fff;border-color:var(--red)}.mn .go:hover{background:#c5644c}
 #el{border-top:2px dotted #b9ad95}#el li{border-bottom:2px dotted #dccfb4}#el .g small{color:#fff;background:var(--teal);padding:0 8px;border-radius:2px}
 #ov h2{border-bottom:2px solid var(--ink);padding-left:12px}#ov .x{border:2px solid #7c776d;border-radius:3px;background:var(--pap);top:14px;right:24px}h3{color:var(--teal)}
 .tags{list-style:none;padding:0;display:grid;gap:9px}.tags li{background:#fff;border:1.5px solid #a79d88;border-radius:3px 16px 16px 3px;padding:8px 18px 8px 34px;position:relative}.tags li:before{content:"";position:absolute;left:12px;top:19px;width:10px;height:10px;border-radius:50%;background:#e2b9a5;box-shadow:inset 0 0 0 3px #8b8272}
@@ -25,7 +25,7 @@
 <div id="bar"><button id="note" data-a="memo">台帳</button><button data-a="log">履歴</button><button id="undo" data-a="undo">選択へ戻る</button><button id="auto" data-a="auto">自動</button><button id="skip" data-a="skip">既読とばし</button><button data-a="conf">設定</button></div>
 <div id="ch"></div><div id="box"><div id="nm"></div><div id="tx"></div></div></div>
 <div id="title"><a id="hm" href="../">ホームへ</a><div id="card"><h1><span>骨壺は三両目</span></h1><p>小さな駅の忘れ物係に、骨壺が届いた。五時になったら警察へ渡す決まり。それまでに、持ち主が三人来た。</p>
-<div class="mn"><button class="go" id="cont" data-a="cont">続きから</button><button data-a="new">はじめから</button><button data-a="conf">設定</button></div><ol id="el"></ol></div></div>
+<div class="mn"><button class="go" id="cont" data-a="cont">続きから</button><button data-a="new">はじめから</button><button data-a="conf">設定</button><a href="soukan.html">相関図</a></div><ol id="el"></ol></div></div>
 <div id="end" class="hide"><div><div id="en"></div><div id="et"></div><p id="es"></p><div class="mn"><button class="go" data-a="redo">最後の選択へ戻る</button><button data-a="back">題名へ</button></div></div></div>
 <div id="ov" class="hide"><div role="dialog" aria-modal="true"><h2></h2><button class="x">閉じる</button><div id="oc"></div></div></div>
 <script src="config.js"></script><script src="story.js"></script><script src="voice.js"></script><script src="../novel/sound.js"></script><script src="../novel/engine.js"></script>

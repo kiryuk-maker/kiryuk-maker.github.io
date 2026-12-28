@@ -3,7 +3,7 @@
 export const SITE = 'あそび場';
 
 export const GROUPS = [
-  { id: 'novel', side: 'pc', title: 'ノベル', note: '同じ町の話。どれから読んでもよい' },
+  { id: 'novel', side: 'pc', title: 'ノベル', note: '同じ町の話。五作はどれからでも、「十秒だけ、あいています」は最後に', link: ['/soukan/', '駅のスタンプ帳'] },
   { id: 'action', side: 'pc', title: 'アクション・レース' },
   { id: 'think', side: 'pc', title: 'RPG・パズル・リズム' },
   { id: 'match', side: 'vr', title: '試合・打ち合い' },
@@ -36,6 +36,8 @@ export const ITEMS = [
     title: 'この子は町にいません', color: '#0b86c4', desc: 'AIで作った観光ポスターの女の子が、電車で来た', meta: '10〜15分・結末7' },
   { id: 'rokkan', group: 'novel', url: '/rokkan/', thumb: 'rokkan', added: '2026-12-28',
     title: '六巻目を見ましたか', color: '#a5321f', desc: '今夜で閉まる映画館。上映中に、最後の巻がないと気づく', meta: '15〜25分・結末6' },
+  { id: 'juubyou', group: 'novel', url: '/juubyou/', thumb: 'juubyou', added: '2026-12-28',
+    title: '十秒だけ、あいています', color: '#8d1f30', desc: '大みそか、年が明ける十秒前で町が止まる。五作の全員が出る', meta: '25〜35分・結末13' },
   { id: 'hyakki', group: 'action', url: '/hyakki/', thumb: 'hyakki', added: '2026-12-27',
     title: '百鬼くだり', color: '#d8392f', desc: '古井戸を下りて妖怪を斬る。装備を集めて強くなる', meta: '続きから遊べる' },
   { id: 'touge', group: 'action', url: '/touge/', thumb: 'touge', best: 'vrmini.touge', time: true, heavy: 'touge', added: '2026-12-27',

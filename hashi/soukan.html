@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>相関図｜橋はまだ落ちていない</title><link rel="stylesheet" href="../novel/soukan.css">
+<style>
+/* 劇画：雨の黒地に、斜めのコマ。電話の声はぎざぎざのふきだし。白い線はふつうの関係、朱の線は結末でわかる関係 */
+:root{--back:#0b0b0b;--ink:#fff;--rule:#0b0b0b;--red:#ff4a30;--dred:#c4230f;--line:#fff;--font:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif}
+body{font-weight:600}
+header{min-height:clamp(300px,34vw,440px);background:linear-gradient(#0b0b0b00 78%,#0b0b0b),var(--title) 70% 24%/cover;display:flex;align-items:center;padding:28px max(5vw,16px)}
+header>div{color:#fff;background:#0b0b0b;border:3px solid #fff;padding:20px 28px 26px}h1{font-weight:800;border-bottom:6px solid var(--red);padding-bottom:12px}h1 span{display:inline-block}h1 small{font-weight:600}
+.mn>*{border:2px solid #fff;background:#0b0b0b;color:#fff}.mn>:hover{background:#fff;color:#0b0b0b}#sw{background:var(--dred);border-color:var(--dred)}#sw:disabled{background:#0b0b0b;border-color:#8a8a8a;color:#d6d6d6}
+.rain{position:absolute;inset:0}.rain path{fill:none;stroke:#fff}.sfx{position:absolute;font-weight:800;line-height:.9;color:#1f1f1f;transform:rotate(-9deg) skewX(-12deg);white-space:pre;user-select:none}
+.p span{position:relative}.p i{position:relative;background:#0b0b0b;overflow:hidden}.p i em{position:absolute;inset:0;background-repeat:no-repeat}.p i .dk{filter:brightness(.42)}.p i .wh{background:radial-gradient(#0b0b0b 1.5px,#0000 1.8px) 0 0/7px 7px,#fff}.p i .wk{background:#fff}
+.p u{position:absolute;left:14px;bottom:0;background:#0b0b0b;color:#fff;border:3px solid #fff;padding:2px 14px 4px;text-align:left;white-space:nowrap}.p b{font-weight:800;font-size:20px;line-height:1.35}.p small{font-size:13px;font-weight:600;line-height:1.35}
+@media(hover:hover){.p:hover u{background:#fff;color:#0b0b0b}}.p.on u{background:#fff;color:#0b0b0b;border-color:var(--red)}.p.on .wk{background:var(--red)}
+/* 電話の声 */
+.p.tel i{background:#fff;color:#0b0b0b;display:grid;place-items:center;font-weight:800;font-size:18px;line-height:1.5;white-space:pre}.p.tel u{left:50%;transform:translateX(-50%)}
+/* はがき */
+.p.post i{background:#fff;color:#0b0b0b;border:0;text-align:left;padding:34px 16px 0;font-weight:800;font-size:18px;line-height:1.6;white-space:pre;transform:rotate(-2deg)}.p.post q{position:absolute;right:12px;top:10px;display:flex;gap:3px;quotes:none}.p.post q s{width:12px;height:16px;border:2px solid #c4230f}.p.post q s:nth-child(3){margin-right:4px}
+.p.br u{left:auto;right:26px}
+.ln{stroke-width:4}.ln.hi{stroke-width:6}.lu{stroke:#0b0b0b;stroke-width:11}
+.lb{background:#fff;color:#0b0b0b;border:2px solid #0b0b0b;font-weight:800;font-size:15px;padding:2px 7px 3px}.lb.t{background:var(--dred);color:#fff}
+.fig{position:absolute;background:#fff;color:#0b0b0b;border:3px solid #0b0b0b;outline:2px solid #fff;padding:8px 12px 4px;transform:rotate(-1deg)}.fig p{margin:0;font-weight:800;font-size:15px;line-height:1.4}.fig .cp{font-size:13px;color:#c4230f}.fig svg{display:block;width:100%;height:auto}.fig text{font:800 13px var(--font)}
+.hum{position:absolute;font-weight:800;font-size:64px;line-height:1;color:#fff;-webkit-text-stroke:10px #0b0b0b;paint-order:stroke fill;transform:rotate(-8deg) skewX(-14deg);pointer-events:none;white-space:nowrap}
+.nar .p b{font-size:16px}.nar .p small{font-size:11.5px}.nar .p u{left:8px;padding:1px 8px 2px;border-width:2px}.nar .p.tel i{font-size:14px;line-height:1.45}.nar .p.tel u{left:50%;padding:1px 6px 2px}.nar .p.tel b{font-size:14px}.nar .p.post i{font-size:15px;padding:28px 10px 0}.nar .p.br u{left:auto;right:14px}.nar .lb{font-size:14px;padding:1px 5px 2px}.nar .hum{font-size:44px;-webkit-text-stroke-width:8px}
+#info{background:#fff;color:#0b0b0b;border:4px solid #0b0b0b;outline:3px solid #fff}#info h2{background:#0b0b0b;color:#fff;border:3px solid #fff;font-weight:800}#x{background:#fff;border:2px solid #0b0b0b;outline:2px solid #fff}#x:hover{background:#0b0b0b;color:#fff}#sc em,#sc li b.r{color:var(--dred)}#sc li b{font-weight:800}
+.sec h2{font-weight:800;border-bottom:4px solid #fff}.sec li{border-bottom:1px solid #555}.sec li b{font-weight:800}.sec li a:hover{background:#fff;color:#0b0b0b}
+@media(max-width:700px){header{min-height:0;padding:min(58vw,300px) 14px 0;background:linear-gradient(#0b0b0b00 70%,#0b0b0b) 0 0/100% min(92vw,460px) no-repeat,var(--title) 88% 0/auto min(92vw,460px) no-repeat}header>div{width:100%;padding:16px 18px 20px}}
+</style></head><body><script>
+// 斜めのコマ。q = 左上・右上・右下・左下の角を、ふちからどれだけ内へ入れるか（x, y）
+const koma = (q, layers) => o => {
+  const { w, ih, pic } = o, s = [[1, 1], [-1, 1], [-1, -1], [1, -1]], e = o.nar ? 3 : 5, c = [[q[0], q[1]], [w - q[2], q[3]], [w - q[4], ih - q[5]], [q[6], ih - q[7]]], n = c.map((p, i) => [p[0] + s[i][0] * e, p[1] + s[i][1] * e]), pt = a => a.map(p => p[0] + 'px ' + p[1] + 'px').join(',');
+  return `<i style="height:${ih}px;clip-path:polygon(${pt(c)})">${layers(o).map(l => l.at ? `<em${l[4] ? ` class="${l[4]}"` : ''} style="${l[0] ? pic(l, w, ih) : ''}"></em>` : l).join('')}<em class="wk" style="clip-path:polygon(evenodd,${pt([...c, c[0], ...n, n[0]])})"></em></i>`;
+};
+// 電話の声のぎざぎざ
+const tel = (wide, nar) => ({ nar: v, ih }) => `<i style="height:${ih}px;clip-path:polygon(${[...Array(52)].map((_, i) => { const t = i / 52 * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = i % 2 ? .87 + (i * 7 % 5) * .008 : 1; return (50 + Math.sign(c) * Math.abs(c) ** .5 * 50 * f).toFixed(1) + '% ' + (50 + Math.sign(s) * Math.abs(s) ** .5 * 50 * f).toFixed(1) + '%'; }).join(',')})">${v ? nar : wide}</i>`;
+window.SOUKAN = {
+  key: 'hashi.v1', open: [3, 4, 5, 7], alt: 'img_ai', title: '<span>橋はまだ</span><span>落ちていない</span>', lock: '電話の主がわかる結末を見ると開きます', size: f => [[1120, 1550, 1.12], [360, f ? 2020 : 1800, 1.7]], rough: 'ink', hd: 20,
+  lead: f => f ? '人を押すと、その人の線だけが残って説明が出ます。<b class="r" style="color:var(--red)">朱の線</b>は、結末でわかる関係。' : '人を押すと、その人の線だけが残って説明が出ます。ぎざぎざは、放送中にかかってきた電話の声。',
+  P: {
+    M: { n: '真鍋', r: '体育館の先生', c: 'tel', h: tel('「多いぶんには、\nいいですよね」', '「多いぶん\nには、いい\nですよね」'), w: [180, 118, 290, 180, 128], s: [62, 92, 114, 154, 104], t: '避難所になった高校の先生。体育館があいていること、毛布とうどんがあることを、放送にのせてほしいと言う。' },
+    T: { n: '体育館の生徒', r: '毛布を数える係', c: 'tel', h: tel('「先生、多いのも\n合ってないってことです」', '「先生、多い\nのも合って\nないって\nことです」'), w: [560, 118, 320, 180, 128], s: [180, 92, 120, 154, 104], t: '毛布が四枚多いと言って、きかない。電話のうしろから声がする。' },
+    J: { n: '小黒駅の人', r: '傘を六十二本貸す', c: 'tel', h: tel('「返ってきたこと、\nないんですけどね」', '「返って\nきたこと、\nないんです\nけどね」'), w: [940, 118, 290, 180, 128], s: [298, 92, 114, 154, 104], t: '止まった電車の人が六人、駅に泊まる。忘れ物の傘を貸し出すと言い、返ってきたことはないとも言う。' },
+    E: { n: '江尻', r: '放送の技術', h: koma([0, 14, 0, 0, 12, 0, 6, 10], () => [['bg_control', 640, 60, 700, 'dk'], ['ejiri_1', 111, 37, 580]]), w: [140, 500, 236, 330, 312], s: [94, 352, 148, 214, 200], t: 'マイクと曲と電話の線を受けもつ。先週から口ひげ。番組を聞く人は、和久井しかいないと思っている。' },
+    W: { n: '和久井', r: 'エフエムおぐろの声', h: koma([10, 0, 0, 16, 14, 0, 0, 12], () => [['title', 690, 40, 846]]), w: [560, 500, 400, 400, 380], s: [180, 672, 300, 274, 258], t: '台風の夜、ひとりで番組を続ける。一時になったら、橋を渡れという原稿を読むことになっている。三年まえの空振りの晩も、読んだのは和久井だった。' },
+    K: { n: '木津', r: '役場の防災係', h: koma([0, 0, 4, 14, 0, 8, 12, 0], () => [[, , , , 'wh'], ['kizu_1', 107, 90, 580]]), w: [980, 500, 236, 330, 312], s: [266, 352, 148, 214, 200], t: '裏山がもたないので、一時に上小黒の六十二世帯を避難させる。三年まえは空振りだった。あれから二回、迷って出さなかった。', x: '夕方の窓口に、橋を止めろと言う人が来た。県の判定は二で、電話は十本鳴っていて、帰ってもらった。八十一番の番号札の人だった。' },
+    F: { n: '和久井の父', r: 'はがきは「匿名希望」', c: 'post', h: ({ nar, ih }) => `<i style="height:${ih}px"><q>${'<s></s>'.repeat(7)}</q>${nar ? 'ラジオなのに、\nひげの話を\nするな' : 'ラジオなのに、\nひげの話をするな'}</i>`, w: [150, 900, 250, 210, 152], s: [96, 1012, 152, 170, 122], t: '川むこうの上小黒の人。今夜は駅のこちら側の、和久井のアパートで寝ている。橋を渡るとき、橋がうるさいな、と言った。' },
+    O: { n: '大河内', r: '常連の「三番ピーマン」', h: koma([8, 0, 0, 12, 0, 0, 14, 8], () => [['bg_bridge', 760, 100, 640, 'dk'], ['okochi_1', 40, 6, 660]]), w: [560, 950, 260, 300, 282], s: [180, 1332, 190, 240, 226], t: 'パンの配送をしている。八百個積んだまま、上小黒の橋の手前で足止め。橋を、いま目の前で見ている。' },
+    D: { n: '電話の男', r: '名前は言わない', n2: '志村', r2: '橋を二十年見てきた', h: koma([0, 10, 0, 0, 8, 14, 0, 0], ({ full }) => full ? [['bg_lobby', 330, 0, 900, 'dk'], ['shimura_1', 66, 0, 600]] : [['bg_phone', 150, 0, 850]]), w: [970, 950, 250, 320, 300], s: [265, 1034, 150, 214, 200], t: '二十三時五十二分に電話をかけてきた。橋が落ちた、渡るなと言え。それだけ言って、名前は言わない。', x: '落ちそうだと言っても、二十年、誰も聞かなかった。落ちたと言えば渡らないと思って、この建物の一階の公衆電話からかけた。' },
+    R: { n: '小黒橋', r: 'まだ落ちていない', r2: '三番の橋脚だけ、砂利の上', c: 'br', h: koma([0, 0, 0, 12, 10, 0, 0, 14], ({ nar }) => [['bg_bridge', nar ? 500 : 0, nar ? 90 : 96, nar ? 1036 : 1536]]), w: [560, 1366, 1060, 320, 302], s: [180, 1658, 340, 262, 248], t: '上小黒と町をつなぐ、一本だけの橋。一時に、六十二世帯がここを渡ることになっている。', x: '昭和四十一年にかかった。一番と二番と四番の橋脚は岩の上。三番だけ砂利の上で、水が増えるたびに下が掘られる。' },
+  },
+  L: [
+    ['T', 'W', '放送に電話をかけてくる', '体育館と小黒駅から、放送中に一報が入る。', 0, 1, { from: [560, 240], to: [560, 303], at: 'r', o: [0, -4], also: 'MJ' }, { from: [180, 186], to: [180, 538], at: 'r', o: [0, -146], also: 'MJ', t: '放送に電話する' }],
+    ['T', 'M', '生徒と\n先生', '毛布の数のことで、ずっと言い合っている。', 0, 0, { from: [398, 90], to: [328, 90], at: 't' }, { far: 2, from: [100, 176], to: [82, 176] }],
+    ['E', 'W', '二人で\n放送', '夜の番組は、この二人だけ。', 0, 0, { at: 't' }, { from: [70, 462], to: [70, 538], at: 'r', t: '二人で放送' }],
+    ['K', 'W', '原稿を\n渡す', '一時に読む、避難指示の原稿。', 0, 1, { at: 't' }, { from: [290, 462], to: [290, 538], at: 'l', t: '原稿を渡す' }],
+    ['F', 'W', '親子', '父は、和久井の番組にはがきを書く。', 0, 0, { at: 'l' }, { from: [62, 926], to: [62, 812], at: 'r' }],
+    ['F', 'E', 'はがきで\nひげを叱る', '口ひげは先週から。', 0, 1, { from: [96, 794], to: [96, 668], at: 'r' }, { far: 2, via: 4 }],
+    ['O', 'W', '演歌を\n週に四回\nたのむ', '本名は大河内。番組では三番ピーマン。', 0, 1, { at: 'l' }, { from: [180, 1210], to: [180, 812], at: 'r', o: [0, 166], t: '演歌を\n週に四回' }],
+    ['D', 'W', '「橋が落ちた。\n渡るなと言え」', '名前も場所も言わずに切れた。電話のうしろで、何か鳴っている。', 2, 1, { at: 'l', o: [-2, 6] }, { from: [300, 926], to: [300, 812], at: 'l', t: '「渡るなと\n言え」' }],
+    ['D', 'W', 'うその電話を\nした', '落ちたと言えば、渡らん。落ちてからでは、放送はいらん。', 1, 1, { at: 'l', o: [-2, 6] }, { from: [300, 926], to: [300, 812], at: 'l', t: 'うその\n電話をした' }],
+    ['K', 'D', '窓口で\n帰した', '夕方、橋を止めろと言いに来た。番号札は、呼ばれないままだった。', 1, 1, { from: [1000, 668], to: [1000, 787], at: 'r' }, { far: 2, via: 356 }],
+    ['O', 'R', 'パンを積んで\n待っている', '上小黒の側の、橋の手前。鉄のところが、うなっていると言う。', 0, 1, { from: [560, 1103], to: [560, 1203], at: 'r' }, { from: [120, 1455], to: [120, 1524], at: 'r', t: 'パンを積んで\n待つ' }],
+    ['D', 'R', '二十年、\n点検した', '定年のあとも、頼まれていないのに、夏は毎年もぐって見た。', 1, 1, { from: [970, 1113], to: [970, 1203], at: 'r' }, { from: [320, 1144], to: [320, 1524], at: 'l', o: [0, 152] }],
+  ],
+  other: seen => [
+    ['kaikei', '一万七千四百円、足りない', '真鍋と、毛布を数えていた戸倉。文化祭の会計が合わない話。'],
+    ['kotsutsubo', '骨壺は三両目', '傘を貸していた庄司。駅の忘れ物係の一日。'],
+    ['konoko', 'この子は町にいません', (seen ? '和久井と志村' : '和久井') + '。観光ポスターの話。'],
+    ...(seen ? [['rokkan', '六巻目を見ましたか', '志村。閉館する映画館に来ている。']] : []),
+    ['juubyou', '十秒だけ、あいています', '九人とも。その年の大みそかの話。'],
+  ],
+  deco: ({ nar, full, W, H }) => {
+    let v = 7; const rnd = () => (v = v * 16807 % 2147483647) / 2147483647, by = nar ? 178 : 226, bx = nar ? [10, 350, 180] : [40, 1080, 560];
+    const drop = [...Array(nar ? 150 : 300)].map(() => { const x = rnd() * (W + 80) - 20, y = rnd() * H, l = 26 + rnd() * 80; return `<path d="M${x | 0} ${y | 0}l${-l * .22 | 0} ${l | 0}" stroke-width="${(.6 + rnd()).toFixed(1)}" opacity="${(.12 + rnd() * .34).toFixed(2)}"/>`; }).join('');
+    // 志村の点検記録の橋。三番だけ砂利の上
+    const pier = [80, 165, 250, 335], fig = `<svg viewBox="0 0 420 176" role="img" aria-label="橋を横から見た図。三番の橋脚の下が掘られている"><g fill="none" stroke="#0b0b0b" stroke-width="2.4" stroke-linejoin="round"><path d="M8 58H412M30 30H390M8 58L30 30L52 58L74 30L96 58L118 30L140 58L162 30L184 58L206 30L228 58L250 30L272 58L294 30L316 58L338 30L360 58L382 30L390 30L412 58" /><path d="M0 142C30 138 52 146 80 143S130 140 165 145C200 148 205 146 218 150C226 172 276 172 284 150C300 144 320 146 335 143S400 140 420 146"/></g>${pier.map((x, i) => `<path d="M${x - 9} 59H${x + 9}L${x + 12} ${i === 2 ? 158 : 144}H${x - 12}Z" fill="#fff" stroke="${i === 2 ? '#c4230f' : '#0b0b0b'}" stroke-width="2.6"/><text x="${x}" y="${i === 2 ? 20 : 20}" text-anchor="middle" fill="${i === 2 ? '#c4230f' : '#0b0b0b'}">${'一二三四'[i]}番</text>`).join('')}<path d="M0 90q9-7 18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0t18 0" fill="none" stroke="#0b0b0b" stroke-width="1.6"/><path d="M0 108H420" stroke="#c4230f" stroke-width="3"/><path d="M222 152q28 34 56 0" fill="none" stroke="#c4230f" stroke-width="3.4" stroke-dasharray="7 5"/></svg>`;
+    return {
+      back: `<svg class="rain" viewBox="0 0 ${W} ${H}">${drop}</svg>` + (nar ? '' : '<div class="sfx" style="left:40px;top:1022px;font-size:170px">ザ</div><div class="sfx" style="left:250px;top:1060px;font-size:120px">ァ</div><div class="sfx" style="left:712px;top:900px;font-size:130px">ァ</div>'),
+      defs: `<filter id="ink" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".09 .05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter>`,
+      svg: `<path d="M${bx[0]} ${by - 12}V${by}H${bx[1]}V${by - 12}M${bx[2]} ${by}v${nar ? 12 : 18}" fill="none" stroke="#fff" stroke-width="${nar ? 3 : 4}" filter="url(#ink)"/>`,
+      over: `<div class="hum" style="${nar ? 'left:20px;top:1540px' : 'left:' + (full ? 560 : 120) + 'px;top:1240px'}">ブーン</div>` + (full ? `<div class="fig" style="${nar ? 'left:10px;top:1812px;width:340px' : 'left:60px;top:1228px;width:440px'}"><p>志村の点検記録</p>${fig}<p class="cp">水が赤い線をこえたら、渡すな。23:30にこえた</p></div>` : ''),
+    };
+  },
+};
+</script><script src="../novel/soukan.js"></script></body></html>

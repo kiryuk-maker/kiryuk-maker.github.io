@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>相関図｜骨壺は三両目</title><link rel="stylesheet" href="../novel/soukan.css">
+<style>
+/* えんぴつと水彩。上は電車の三両目、下は忘れ物係の窓口。名前は荷札、関係はえんぴつの線、結末でわかることは赤えんぴつ */
+:root{--back:#efe8d8;--pap:#fbf6e9;--ink:#3b3a3f;--rule:#d8cbb0;--red:#a94a33;--teal:#4f7f7d;--line:#5f5a52;--font:"BIZ UDPGothic","Hiragino Maru Gothic ProN","HGMaruGothicMPRO","Noto Sans JP",sans-serif}
+header{min-height:clamp(290px,30vw,400px);background:linear-gradient(#efe8d800 62%,var(--back)),var(--title) 50% 46%/cover;display:flex;align-items:center;padding:26px max(5vw,16px)}
+header>div{position:relative;background:var(--pap);clip-path:polygon(24px 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%,0 24px);padding:44px 34px 24px;min-width:min(410px,100%)}
+header>div:before{content:"";position:absolute;left:50%;top:13px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#8b8272;box-shadow:0 0 0 6px #e2b9a5,inset 0 3px 0 #5d5648}
+h1{font-weight:400;letter-spacing:.04em;border-bottom:2px solid var(--ink);padding-bottom:8px}h1 small{color:var(--teal)}
+.mn>*{border:2px solid #7c776d;border-radius:3px;background:var(--pap);color:var(--ink)}.mn>:hover{background:#fff}#sw{background:var(--red);border-color:var(--red);color:#fff}#sw:hover{background:#c5644c}#sw:disabled{background:#e9dfc8;border-color:#b9ad95;color:#5b564c}
+/* 水彩の絵を紙ににじませる */
+.sc{position:absolute;background-repeat:no-repeat;-webkit-mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 4%,#000 88%,#0000);mask:linear-gradient(90deg,#0000,#000 3%,#000 97%,#0000),linear-gradient(#0000,#000 4%,#000 88%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
+.sc:after{content:"";position:absolute;inset:0;background:#fbf6e959}.alt .sc:after{background:#1c130a2e}
+.p i{margin:0 auto}
+.p u{position:relative;display:inline-block;min-width:calc(100% - 26px);background:#fffaf0;border:2px solid #8a8172;border-radius:3px 17px 17px 3px;padding:3px 14px 4px 29px;text-align:left;box-shadow:1px 3px 0 #7c776d2e}.p u:before{content:"";position:absolute;left:9px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#e2b9a5;box-shadow:inset 0 0 0 3px #8b8272}
+.p b{font-weight:400;font-size:18px;line-height:1.3}.p small{font-size:12.5px;line-height:1.35;color:#625d53;white-space:nowrap}
+.p.ph i{border:7px solid #fffdf6;border-radius:2px;box-shadow:0 0 0 1px #b9ad95,2px 4px 5px #6b5a3a47}.p.ph u{margin-top:-9px}
+.p.urn{display:grid;align-items:end}.p.urn span{height:auto}
+@media(hover:hover){.p:hover u{border-color:var(--red)}}.p.on u{background:#fff;border-color:var(--red);box-shadow:0 0 0 3px #b4523b40}.p.on i{filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px var(--red))}
+.ln{stroke-width:2.6}.ln.hi{stroke-width:4}.lu{stroke:#fffaf0c9;stroke-width:7}.alt .lu{stroke:#fffaf0;stroke-width:11}.alt .ln{stroke-width:3.8}.alt .mk{stroke:#fffaf0;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+.lb{font-size:15px;background:linear-gradient(90deg,#0000 0 3px,#f3dfae 3px calc(100% - 3px),#0000 0),repeating-linear-gradient(#f3dfae 0 3px,#0000 3px 5px);color:#46413a;padding:2px 12px 3px}.lb.t{background:linear-gradient(90deg,#0000 0 3px,#f6d3c4 3px calc(100% - 3px),#0000 0),repeating-linear-gradient(#f6d3c4 0 3px,#0000 3px 5px);color:#8c3420}
+.nb{position:absolute;text-align:center;font-size:14px;line-height:1.5}.nb i{display:block;border-radius:50%;border:6px solid #fffdf6;box-shadow:0 0 0 1px #b9ad95}.nb p{margin:4px 0 0;background:#fffaf0e6;padding:1px 6px}
+.br{position:absolute;background:var(--back);white-space:nowrap;transform:translate(-50%,-50%);padding:0 10px;font-size:15px}
+/* 楠の手紙。電車の路線の形 */
+.rt{position:absolute;margin:0;padding:0;list-style:none;display:flex}.rt h3{position:absolute;left:0;top:-46px;margin:0;font-weight:400;font-size:17px;color:var(--red)}.rt li{position:relative;flex:1;padding:26px 14px 0 0;font-size:14.5px;line-height:1.6}.rt li:before{content:"";position:absolute;left:0;top:0;right:0;height:9px;border:2px solid var(--ink);border-width:2px 0;background:repeating-linear-gradient(90deg,var(--ink) 0 22px,#fff 22px 44px)}.rt li:last-child:before{display:none}.rt li:after{content:"";position:absolute;left:-3px;top:-6px;width:21px;height:21px;border-radius:50%;background:#fff;border:4px solid var(--red)}.rt b{display:block;font-weight:400;font-size:19px;line-height:1.4;color:var(--teal)}.rt em{font-style:normal;color:var(--red)}
+.nar .rt{display:block}.nar .rt li{padding:0 0 20px 40px;min-height:84px}.nar .rt li:before{left:5px;top:0;bottom:0;right:auto;width:9px;height:auto;border-width:0 2px;background:repeating-linear-gradient(var(--ink) 0 14px,#fff 14px 28px)}.nar .rt li:after{left:-1px;top:2px}
+.nar .p b{font-size:16px}.nar .p small{font-size:11.5px}.nar .p u{padding:2px 8px 3px 22px;min-width:calc(100% - 6px)}.nar .p u:before{left:6px;width:9px;height:9px}.nar .lb{font-size:14px;padding:2px 8px 3px}.nar .nb{font-size:13px}
+#info{background:var(--pap);border:2px solid #7c776d;border-radius:4px 34px 4px 4px;box-shadow:0 8px 30px #5a4a3060}#info h2{font-weight:400;background:#fffaf0;border:2px solid #7c776d;border-radius:3px 20px 20px 3px;color:var(--teal);padding-left:22px}#x{border:2px solid #7c776d;border-radius:3px;background:var(--pap);right:30px}#x:hover{background:#fff}#sc li button{border-top:2px dotted #cdbf9f}
+.sec h2{font-weight:400;border-bottom:2px solid var(--ink)}.sec li{border-bottom:2px dotted #cdbf9f}.sec li b,#sc li b{font-weight:400;color:var(--teal)}.sec li a{color:var(--teal)}
+@media(max-width:700px){header{min-height:0;padding:min(46vw,240px) 14px 0;background-size:auto,auto min(66vw,330px);background-position:0 0,50% 0;background-repeat:no-repeat}header>div{width:100%;padding:42px 22px 20px}}
+</style></head><body><script>
+window.SOUKAN = {
+  key: 'kotsutsubo.v1', open: [1], alt: 'img_ai', head: 'bg_platform', title: '骨壺は三両目', lock: '結末1を見ると、手紙の図が開きます', size: f => [[1120, f ? 1580 : 1390, 1.12], [360, f ? 2010 : 1590, 1.7]], rough: 'pen', tilt: [0],
+  lead: f => f ? '人を押すと、その人の線だけが残って説明が出ます。<b class="r" style="color:var(--red)">赤えんぴつ</b>は、結末でわかる関係。' : '人を押すと、その人の線だけが残って説明が出ます。上は電車の三両目、下は駅の忘れ物係。',
+  P: {
+    S: { n: 'すみ', r: '一番目に来た人', r2: '沼田食堂の先代', img: ['sumi_1', 80, 180, 580], w: [170, 540, 200, 278, 230], s: [62, 262, 114, 180, 136], t: '最初に取りに来た人。「連れ合いです」と言って、受取書に「つれ」と書いた。', x: '沼田食堂の先代で、楠は火曜と金曜のお客さん。他人だと言ったら返してもらえないと思って、連れ合いと言った。いっぺん言ってみたら、口がすべること、すべること。' },
+    I: { n: '飯塚', r: '二番目に来た人', r2: '楠の弟子', img: ['iizuka_1', 99, 6, 580], w: [420, 540, 200, 278, 230], s: [180, 262, 114, 180, 136], t: '黒い背広に白い手袋。楠は父だと言うが、姓がちがう。電車の時刻を、分まで正しく言う。', x: '二十六年、運転士をしている。見習いのとき、一年、楠にとなりに立ってもらった。手紙のとおり八時三十一分の電車に乗るはずが、寝坊した。' },
+    z: { n: '楠', r: '骨壺の人', c: 'urn free', h: () => '', w: [737, 512, 190, 250, 0], s: [184, 556, 150, 262, 0], t: '電車の三両目に、骨壺で置いてあった人。前は、この線の運転士だった。', x: '骨は入っていない。三人に一通ずつ手紙を出して、海の見える席で会うようにしておいた。運転士は前を見ているので、自分は一度も見たことがない海だった。' },
+    A: { n: 'あかり', r: '三番目に来た人', r2: '楠の孫', img: ['akari_1', 132, 150, 580], w: [1000, 540, 200, 278, 230], s: [298, 262, 114, 180, 136], t: '高校一年生。孫だと言って、生徒手帳を出した。書類は、いちばんそろっている。', x: 'ほんとうに孫。手紙のとおり山手まで行ったのに、入ってきた電車の三両目に、袋がなかった。' },
+    N: { n: '沼田', r: '沼田食堂', c: 'ph', img: ['cg_ed3', 930, 20, 540], w: [130, 166, 160, 172, 132], s: [56, 742, 100, 138, 98], t: '食堂を手伝っている高校生。すみを、ばあちゃんと呼ぶ。' },
+    K: { n: '鴨下', r: '忘れ物係の係長', img: ['kamoshita_1', 94, 40, 580], w: [250, 1044, 200, 278, 230], s: [72, 1230, 126, 190, 146], t: '庄司の上司。せんべいをかじりながら、台帳と規則と、五時までという期限を教える。' },
+    J: { n: '庄司', r: '忘れ物係、二年目', c: 'ph', img: ['cg_ed7', 60, 480, 480], w: [560, 984, 210, 186, 148], s: [180, 1010, 132, 142, 102], t: '小黒臨海線の忘れ物係。五時までに持ち主が決まらないと、骨壺を警察へ届けることになる。' },
+    Y: { n: '蓬田', r: '釣りのおじいさん', img: ['yomogida_1', 100, 115, 600], w: [890, 1044, 200, 278, 230], s: [288, 1230, 126, 190, 146], t: '釣りのチョッキのおじいさん。骨壺とそっくりな袋を取りに来る。', x: '袋の中身は、家内の漬けた梅干し。' },
+    P: { n: '巡査', r: '坂の上の交番', c: 'ph', img: ['cg_ed2', 0, 70, 640], w: [560, 1262, 190, 164, 126], s: [180, 1474, 130, 134, 94], t: '五時をすぎたら、骨壺はここへ届ける決まり。若くて、品名の書き方に悩む。' },
+  },
+  L: [
+    ['S', 'z', '「連れ合いです」と言う', '受取書には「つれ」と書いた。姓がちがう。', 2, 1, { from: [206, 398], to: [706, 388], b: [0, -120], at: 't' }, { from: [68, 356], to: [106, 496], at: 'r', o: [0, -12], t: '「連れ\n合い」' }],
+    ['S', 'z', '店の人と、四十年のお客さん', '火曜と金曜の二時すぎ、奥のはしの席で焼きうどん。話は、今日は風が強いとか、そのくらい。', 1, 0, { from: [206, 398], to: [706, 388], b: [0, -120], at: 't' }, { from: [68, 356], to: [106, 496], at: 'r', o: [0, -12], t: '四十年の\nお客さん' }],
+    ['I', 'z', '「父です」\nと言う', '姓がちがう。', 2, 1, { from: [522, 480], to: [650, 484], at: 't' }, { from: [180, 356], to: [180, 422], at: 'r', t: '「父」' }],
+    ['I', 'z', '弟子と\n師匠', '弟子では渡してもらえないかと思って、父と言った。', 1, 0, { from: [522, 480], to: [650, 484], at: 't' }, { from: [180, 356], to: [180, 422], at: 'r' }],
+    ['A', 'z', '「孫です」\nと言う', '生徒手帳を出した。これは、ほんとう。', 0, 1, { from: [898, 480], to: [824, 484], at: 't' }, { from: [296, 356], to: [258, 496], at: 'r', o: [0, 14], t: '「孫」' }],
+    ['N', 'S', '祖母と孫', 'ふたりとも、駅前の沼田食堂の人。', 0, 0, { from: [140, 256], to: [156, 400], at: 'r' }, { from: [24, 670], to: [24, 356], at: 'r', o: [0, 62], t: '祖母\nと孫' }],
+    ['J', 'I', '取りに来た三人に\n話を聞く', '骨壺の持ち主だと言う人が、三人来た。', 0, 1, { from: [560, 888], to: [560, 742], at: 'r', also: 'SA', grp: 1 }, { from: [180, 936], to: [180, 846], at: 'r', also: 'SA', grp: 1 }],
+    ['K', 'J', '上司と\n部下', '忘れ物係は、この二人。', 0, 0, { at: 't', o: [0, 4] }, { from: [112, 1134], to: [140, 1084], at: 'l' }],
+    ['J', 'Y', 'そっくりな\n袋を預かる', '海岸口駅のベンチの忘れ物。おなじ洋品店ヤマキの袋で、見分けがつかない。', 0, 1, { at: 't' }, { from: [214, 1084], to: [246, 1134], at: 'r', o: [8, -8] }],
+    ['J', 'P', '五時をすぎたら\n届ける', '持ち主が決まらなかったとき。', 0, 1, { at: 'r' }, { at: 'r', o: [0, 118] }],
+  ],
+  other: [
+    ['rokkan', '六巻目を見ましたか', 'すみ、沼田、蓬田。閉館する映画館の話。'],
+    ['konoko', 'この子は町にいません', '蓬田。防波堤で釣りをしている。'],
+    ['kaikei', '一万七千四百円、足りない', '沼田。文化祭で焼きうどんを焼いている。'],
+    ['hashi', '橋はまだ落ちていない', '庄司。台風の晩、駅から電話をかけてくる。'],
+    ['juubyou', '十秒だけ、あいています', '九人とも。つぎの年の大みそかの話。'],
+  ],
+  deco: ({ nar, full, W, H, dir, pic }) => {
+    const box = (f, x, y, w, h, st) => `<div class="sc" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(${dir}/${f}.webp);${st}"></div>`;
+    const by = nar ? 832 : 728, bx = nar ? [14, 346, 180] : [60, 1060, 560]; // 三人をまとめるえんぴつのかっこ
+    const rail = `<ul class="rt" style="${nar ? 'left:18px;top:1640px;width:326px' : 'left:40px;top:1444px;width:1050px'}"><h3>楠の手紙</h3><li><b>海岸口　8:02</b>すみへ。三両目の海側に置いて、あなたは小黒で降りる</li><li><b>小黒　8:31</b>飯塚へ。客として乗って、山手まで見ている。折り返しの、おなじ席に置く。<em>寝坊した</em></li><li><b>山手　15:58</b>あかりへ。袋といっしょに、海岸口まで乗る</li><li><b>潮見の先　16:41</b>外を見る。海が四十秒</li></ul>`;
+    return {
+      back: (nar ? box('title', 0, 0, 360, 830, 'background-size:auto 800px;background-position:-610px 0') + box('bg_office_day', 0, 880, 360, 690, 'background-size:auto 690px;background-position:46% 0') : box('title', 0, 0, 1120, 747, 'background-size:100% 100%') + box('bg_office_day', 0, 770, 1120, 610, 'background-size:100% auto;background-position:50% 38%')),
+      defs: `<filter id="pen" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.5" result="h"/><feComposite in="d" in2="h" operator="in"/></filter>`,
+      svg: `<path d="M${bx[0]} ${by - 16}Q${bx[0] + 4} ${by} ${bx[0] + 34} ${by}H${bx[2] - 26}Q${bx[2] - 4} ${by} ${bx[2]} ${by + 12}Q${bx[2] + 4} ${by} ${bx[2] + 26} ${by}H${bx[1] - 34}Q${bx[1] - 4} ${by} ${bx[1]} ${by - 16}" fill="none" stroke="#5f5a52" stroke-width="2.4" filter="url(#pen)"/>`,
+      over: full ? rail + (nar ? `<div class="nb" style="left:248px;top:640px;width:104px"><i style="${pic(['cg_ed7', 520, 250, 560], 92, 92)}height:104px"></i><p>壺の中身。手袋、懐中時計、切符が三枚</p></div>` : `<div class="nb" style="left:838px;top:44px;width:268px"><i style="${pic(['cg_ed7', 500, 130, 900], 238, 158)}height:170px;margin:0 9px"></i><p>壺の中身。手袋、懐中時計、切符が三枚</p></div>`) : '',
+    };
+  },
+};
+</script><script src="../novel/soukan.js"></script></body></html>

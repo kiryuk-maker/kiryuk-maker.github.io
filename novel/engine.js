@@ -12,7 +12,7 @@
     if (s.startsWith('- ')) { m = /^- (?:\{(.+?)\})?(.+?) => (\w+)$/.exec(s); L[L.length - 1].o.push({ c: m[1], s: m[2], to: m[3] }); continue; }
     while (m = /^\{(.+?)\}(.*)$/.exec(s)) { c = c ? c + '&' + m[1] : m[1]; s = m[2]; }
     if (s[0] === '@') { const [k, ...a] = s.slice(1).split(' '); L.push({ t: 'cmd', k, a, c }); continue; }
-    if (m = /^([A-Z])(\d?)「(.*)」$/.exec(s)) L.push({ t: 'say', w: m[1], f: m[2], s: '「' + m[3] + '」', c });
+    if (m = /^([A-Za-z])(\d?)「(.*)」$/.exec(s)) L.push({ t: 'say', w: m[1], f: m[2], s: '「' + m[3] + '」', c });
     else L.push({ t: 'say', s, c });
   }
   // ---- 記録 ----（bads＝途中で終わった所。config.js に bads がある作品だけ使う）

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>相関図｜この子は町にいません</title><link rel="stylesheet" href="../novel/soukan.css">
+<style>
+/* 観光ポスター：青空と花びらと、丸い観光バッジ。まんなかの絵の女の子がだれなのか、結末のあとは元の写真がかさなる */
+:root{--back:#dff3ff;--ink:#17324d;--rule:#cdeafa;--red:#d02a64;--teal:#0975ab;--line:#0b86c4;--font:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+header{min-height:clamp(290px,32vw,430px);background:linear-gradient(#dff3ff00 80%,var(--back)),var(--title) 50% 22%/cover;display:flex;align-items:center;padding:28px max(5vw,16px)}
+header>div{background:#ffffffee;border-radius:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0;padding:20px 28px 24px}h1 small{color:var(--teal)}h1 span{display:inline-block}
+.mn>*{border:2px solid #7ccaf0;border-radius:99px;background:#fff;color:var(--ink)}.mn>:hover{background:#e4f5ff}#sw{background:var(--red);border-color:var(--red);color:#fff}#sw:hover{background:#b01d51}#sw:disabled{background:#eef6fb;border-color:#b9cedb;color:#4c6478}
+#wrap{border-radius:26px;box-shadow:0 0 0 4px #fff,0 0 0 7px #7ccaf0}
+.sky{position:absolute;inset:0;background-repeat:no-repeat}.sky:after{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff2e,#ffffff14 60%,#ffffff40)}
+.sun{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(#fff 0 13%,#fff7c8 16%,#ffe48a99 26%,#ffd0e055 45%,#fff0 68%)}
+.p i{position:relative}.p i em{position:absolute;background-repeat:no-repeat}
+.ci,.rg{left:var(--m);right:var(--m);bottom:0;border-radius:50%}.ci{background:linear-gradient(#5cc0f5,#e9f8ff 78%);box-shadow:0 0 0 5px #fff,0 0 0 9px var(--c),0 12px 22px #0b4a7a52}.bu{left:var(--m);right:var(--m);top:0;bottom:0;border-radius:0 0 999px 999px}.rg{box-shadow:0 0 0 5px #fff,0 0 0 9px var(--c);clip-path:inset(52% -12px -12px)}
+.p u{position:relative;z-index:1;display:inline-block;margin-top:-10px;white-space:nowrap}.p b{display:inline-block;font-size:19px;line-height:1.4;color:#fff;background:var(--c,var(--teal));border:3px solid #fff;border-radius:99px;padding:1px 20px 2px;box-shadow:0 2px 6px #0b4a7a44}.p small{font-size:13px;line-height:1.4;background:#ffffffe6;border-radius:99px;padding:2px 12px 1px;margin-top:3px}
+@media(hover:hover){.p:hover small{background:#fff;color:var(--teal)}}.p.on small{background:var(--ink);color:#fff}.p.on .ci{background:linear-gradient(#fff,#d6f1ff)}
+.po{border:9px solid #fff;border-radius:3px;box-shadow:0 14px 28px #0b4a7a66}.po:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,#fff0 34%,#ffffff70 42%,#fff0 50%)}.p .po .kh{right:-12px;bottom:-16px;width:43%;height:92%;border:6px solid #fdf8ec;border-top-width:26px;box-shadow:0 8px 18px #2c1b0a80;transform:rotate(4deg);z-index:1}.kh:before{content:"広報おぐろ　平成十年八月号";position:absolute;left:0;right:0;top:-23px;font-size:11px;line-height:20px;color:#5a4630;white-space:nowrap;overflow:hidden;text-align:center}
+.kO{--c:#b9500a}.kP{--c:#d02a64}.kG{--c:#24794f}.kV{--c:#6c52b5}.kT{--c:#0975ab}.kN{--c:#17324d}
+.p.poster{--c:var(--red)}.p.poster u{margin-top:10px}.full .p.poster u{margin-top:22px}
+.ln{stroke-width:4.5}.ln.hi{stroke-width:6.5}.lu{stroke:#fff;stroke-width:11}.mk{stroke:#fff;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+.lb{background:#fff;border-radius:14px;box-shadow:0 0 0 2px #7ccaf0;font-size:15px;padding:3px 9px}.lb.t{color:#b51f57;box-shadow:0 0 0 2px #e2467c}
+.fine{position:absolute;margin:0;font-size:14px;background:#ffffffd9;border-radius:99px;padding:3px 16px;white-space:nowrap}
+.nar .p b{font-size:16px;padding:0 12px 1px;border-width:2px}.nar .p small{font-size:11.5px;padding:1px 8px;margin-top:2px}.nar .ci{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c),0 8px 14px #0b4a7a52}.nar .rg{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}.nar .lb{font-size:14px;padding:2px 7px}.nar .p.sm b{font-size:14.5px;padding:0 9px 1px}.nar .p.sm small{font-size:11px;padding:1px 5px}.nar .kh:before{font-size:9px}.nar .fine{font-size:12px;padding:3px 10px}
+#info{background:linear-gradient(#fffffffa,#eef9fffc);border-radius:18px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0,0 10px 30px #0b4a7a66}#info h2{background:var(--teal);color:#fff;border-radius:99px;box-shadow:0 0 0 3px #fff}#x{background:#fff;border:2px solid #7ccaf0;border-radius:99px}#x:hover{background:#e4f5ff}#sc li b,.sec li b{color:var(--teal)}
+.sec h2{border-bottom:3px solid #7ccaf0}.sec li a{color:var(--teal)}
+@media(max-width:700px){header{min-height:0;padding:min(62vw,300px) 14px 0;background:linear-gradient(#dff3ff00 74%,var(--back)) 0 0/100% min(92vw,440px) no-repeat,var(--title) 84% 0/auto min(92vw,440px) no-repeat}header>div{width:100%;padding:16px 20px 20px}#wrap{border-radius:0;box-shadow:none}}
+</style></head><body><script>
+// 丸い観光バッジから、上半身がはみ出す
+const badge = img => ({ w, ih, pic, nar }) => { const m = nar ? 7 : 10, d = w - m * 2; return `<i style="height:${ih}px;--m:${m}px"><em class="ci" style="height:${d}px"></em><em class="bu" style="${pic(img, d, ih)}"></em><em class="rg" style="height:${d}px"></em></i>`; };
+window.SOUKAN = {
+  key: 'konoko.v1', clear: 1, open: [1], title: '<span>この子は</span><span>町にいません</span>', lock: '結末1を見ると、女の子がだれかわかります', size: [[1120, 1370, 1.12], [360, 1730, 1.7]], hd: 21,
+  lead: f => f ? '人を押すと、その人の線だけが残って説明が出ます。<b class="r" style="color:var(--red)">桃色の線</b>は、結末でわかる関係。' : '人を押すと、その人の線だけが残って説明が出ます。まんなかの女の子は、AIが描いた絵の人。',
+  P: {
+    A: { n: 'ポスターの女の子', r: 'だれなのか、だれも知らない', n2: 'みちる', r2: 'なぎの母。写真のとき十九歳', c: 'poster', h: ({ full, w, ih, pic, nar }) => `<i class="po" style="${pic(['cg_poster', 60, 0, 1420], w - 18, ih - 18)}height:${ih}px">${full ? `<em class="kh" style="${pic(['cg_photo', 370, 20, 790], w * .43, ih * .85)}"></em>` : ''}</i>`, w: [560, 276, 400, 364, 288], s: [180, 176, 312, 308, 232], t: '日野がAIで作った観光ポスターの、白い服の女の子。海の鳥居も、桜も、灯台も、二つめの太陽も、町にはない。草履の鼻緒は、片方が赤で、片方が青い。', x: 'AIに入れた古い画像六十枚の中に、平成十年八月号の『広報おぐろ』の表紙があった。写っていたのは、海開きの日のみちる。左右ちがう草履だけは、本物だった。' },
+    Y: { n: '蓬田', r: '防波堤で釣りをする', r2: 'みちるの父', c: 'kO', h: badge(['yomogida_1', 133, 85, 580]), w: [160, 254, 210, 300, 240], s: [88, 548, 140, 210, 158], t: '防波堤で会ったおじいさん。なぎの顔を見て、おにぎりを出した。中は梅干し。', x: '娘のみちるとは、二十年会っていない。毎年、梅干しの壺を送ると、洗った空の壺が返ってくる。結末のあとは、なぎが夕飯に来る。' },
+    N: { n: 'なぎ', r: '絵とおなじ顔の人', r2: 'みちるの娘', c: 'kP', h: badge(['nagi_1', 88, 95, 580]), w: [160, 700, 210, 300, 240], s: [272, 548, 140, 210, 158], t: '東京のドーナツ屋で働く十九歳。知らない町のポスターに自分の顔があって、電車で来た。', x: '母に聞いても、この町は知らないと言われていた。家に毎年とどく梅干しと、蓬田のおにぎりの中身が、おなじ味だった。' },
+    H: { n: '日野', r: '役場の観光係、ひとり', c: 'kN', h: ({ w, ih, pic, nar }) => { const m = nar ? 7 : 10, d = w - m * 2; return `<i style="height:${ih}px;--m:${m}px"><em class="ci" style="height:${d}px;${pic(['cg_ed7', 150, 40, 660], d, d)}"></em></i>`; }, w: [560, 728, 236, 292, 230], s: [180, 878, 184, 236, 180], t: '観光係の三年目。予算が三万円だったので、昼休みに、AIで絵を作って刷った。二千九百万回も見られるとは思っていない。', x: 'ラジオで、鳥居はない、でも草履は本物です、と話した。名前は、本人に聞いてからにします、と言った。' },
+    S: { n: '志村', r: '橋を見ている人', c: 'kG', h: badge(['shimura_1', 94, 60, 580]), w: [960, 254, 210, 300, 240], s: [88, 1216, 140, 210, 158], t: 'ヘルメットの老人。小黒橋の脚は四本なのに、絵の橋は五本ある。五本目の工事の予定を、日野に聞く。', x: '平成十年の広報の、橋の写真を切り抜いて持っている。その裏が、海開きのみちるだった。' },
+    M: { n: '三好', r: '高校の美術部', c: 'kV', h: badge(['miyoshi_1', 112, 148, 580]), w: [960, 700, 210, 300, 240], s: [272, 1216, 140, 210, 158], t: '絵を見て、影が三つの方向にのびていると言う。灯台にはドアがない。足のことだけ、見た人がいる描き方だと言う。', x: '海の家の草履は、流されて片方ずつ残る。残ったのを組にするので、小黒の子は、左右ちがうのをはいていた。' },
+    R: { n: '速水', r: '朝日を撮りに来た人', h: badge(['hayami_1', 139, 0, 580]), w: [180, 1140, 210, 300, 240], s: [294, 1568, 104, 172, 118], c: 'sm kT', t: '大きいカメラをさげて、夜行バスで来た。鳥居と、二つめの太陽を撮りたい。' },
+    G: { n: '古賀町長', r: '扇子の人', h: badge(['mayor_1', 60, 42, 580]), w: [560, 1160, 210, 300, 240], s: [180, 1568, 104, 172, 118], c: 'sm kO', t: '扇子に「二千九百万回」。日野を、夕方のラジオの生放送に出すことにした。' },
+    W: { n: '和久井', r: 'エフエムおぐろ', h: badge(['wakui_1', 110, 88, 580]), w: [940, 1140, 210, 300, 240], s: [66, 1568, 104, 172, 118], c: 'sm kV', t: '五時の生放送で、日野に聞く。あの女の子は、どなたですか。' },
+  },
+  L: [
+    ['H', 'A', '昼休みに\nAIで描かせた', '四十分。参考に入れた古い画像六十枚の中身は、あまり見ていない。', 0, 1, { from: [560, 578], to: [560, 461], at: 'r' }, { from: [180, 758], to: [180, 325], at: 'l', o: [0, 168] }],
+    ['N', 'A', 'おなじ顔', 'なぎは、このポスターのことを何も知らない。', 2, 0, { from: [402, 461], to: [268, 582], at: 'l' }, { from: [300, 440], to: [300, 325], at: 'l' }],
+    ['A', 'N', '母と娘', '写真のみちるは、いまのなぎと、おなじ十九歳。', 1, 0, { from: [402, 461], to: [268, 582], at: 'l' }, { from: [300, 325], to: [300, 440], at: 'l' }],
+    ['Y', 'A', '父と娘', '二十年会っていない。梅干しの壺だけが、行ったり来たりする。', 1, 0, { from: [268, 262], to: [357, 262], at: 't' }, { from: [60, 440], to: [60, 325], at: 'r' }],
+    ['Y', 'N', 'おにぎりを\nくれた', '中は梅干し。なぎは、知っている味だと思った。', 0, 1, { from: [124, 407], to: [124, 547], at: 'l' }, { far: 1, from: [110, 656], to: [250, 656], b: [0, 26], at: 'b' }],
+    ['Y', 'N', '祖父と孫', '二人とも、会うまで知らなかった。', 1, 0, { from: [196, 407], to: [196, 547], at: 'r', o: [-4, -26] }, { far: 2, from: [161, 560], to: [199, 560] }],
+    ['N', 'H', '「なんで、\nわたしなんですか」', '絵を作った日野に、わけを聞きに来た。', 0, 1, { from: [268, 700], to: [439, 700], at: 't' }, { from: [262, 656], to: [240, 757], at: 'r', o: [-2, -4], t: '「なんで、\nわたし」' }],
+    ['S', 'H', '「橋脚は\n四本だ」', '絵の橋は五本。町の人間は四本だと思っている、と言う。', 0, 1, { from: [852, 380], to: [682, 588], at: 'r' }, { from: [106, 1108], to: [128, 999], at: 'l' }],
+    ['S', 'A', '写真を\n覚えていた', '切り抜いた橋の写真の、裏がこの子だった。', 1, 1, { from: [852, 266], to: [763, 266], at: 't', o: [0, -5] }, { far: 2, via: 4 }],
+    ['M', 'H', '絵のおかしい\nところを言う', '影が三方向。灯台にドアがない。直してほしいとは言わない。', 0, 1, { from: [852, 700], to: [681, 700], at: 't' }, { from: [254, 1108], to: [232, 999], at: 'r', t: 'おかしい所\nを言う' }],
+    ['M', 'N', '草履のわけを\n教えた', '赤と青の草履は、海の家で片方ずつ残ったもの。なぎの母も、左右ちがうのをはく。', 1, 1, { far: 1, from: [880, 853], to: [240, 853], b: [0, 46], at: 'b' }, { far: 2, via: 356 }],
+    ['R', 'N', 'いっしょに\n町をまわる', '日野の車のうしろの席で、本物の町を見てまわる。', 0, 0, { from: [172, 853], to: [178, 987], at: 'r' }, { far: 2, via: 355 }],
+    ['R', 'H', '「鳥居、\nどっちですか」', '夜行バスでついて、最初に聞いた。', 0, 1, { from: [288, 1020], to: [444, 858], at: 'r' }, { from: [294, 1479], to: [180, 999], o: [57, 199], t: '「鳥居、\nどっち」' }],
+    ['G', 'H', 'ラジオに出て\nと言う', '夕方五時の生放送。話すことは、うまいこと、と言う。', 0, 1, { from: [560, 1007], to: [560, 877], at: 'r' }, { from: [180, 1479], to: [180, 999], o: [0, 199], t: 'ラジオに\n出てと言う' }],
+    ['W', 'H', '生放送で\n話を聞く', '原稿はありません、と言うと、いいですね、と言った。', 0, 1, { from: [832, 1020], to: [676, 858], at: 'r' }, { from: [66, 1479], to: [180, 999], o: [-57, 199], t: '生放送で\n聞く' }],
+  ],
+  // スマホでは、下の三人の線を一本にまとめて日野へ上げる
+  path: (A, Q, B, l, nar) => nar && 'RGW'.includes(l[0]) && l[1] === 'H' && !l[7].via ? `M${A}L${A[0]} 1396Q${A[0]} 1376 ${A[0] + Math.sign(180 - A[0]) * 20} 1376L180 1376L180 ${999 + 12}` : `M${A}Q${Q} ${B}`,
+  other: [
+    ['kaikei', '一万七千四百円、足りない', '三好。文化祭の会計が合わない話。'],
+    ['kotsutsubo', '骨壺は三両目', '蓬田。骨壺とそっくりな袋を取りに来る。'],
+    ['hashi', '橋はまだ落ちていない', '和久井と志村。台風の夜のラジオの話。'],
+    ['rokkan', '六巻目を見ましたか', '三好、蓬田、志村。閉館する映画館の話。'],
+    ['juubyou', '十秒だけ、あいています', '九人とも。その年の大みそかの話。'],
+  ],
+  deco: ({ nar, full, W, H, dir }) => {
+    let v = 11; const rnd = () => (v = v * 16807 % 2147483647) / 2147483647;
+    const pet = [...Array(nar ? 34 : 64)].map(() => { const x = rnd() * W | 0, y = rnd() * H | 0, s = (.7 + rnd() * .9).toFixed(2), r = rnd() * 360 | 0; return `<path d="M0-7C5-6 6 2 0 8C-6 2-5-6 0-7Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${rnd() > .4 ? '#ffc3dc' : '#ffe1ee'}" opacity=".92"/>`; }).join('');
+    const s = nar ? 1.72 : 1.474;
+    return {
+      back: `<div class="sky" style="background-image:url(${dir}/title.webp);background-size:${1536 * s | 0}px ${1024 * s | 0}px;background-position:${nar ? -310 : 0}px ${nar ? -20 : -100}px"></div><div class="sun" style="left:${nar ? 318 : 806}px;top:${nar ? 26 : 62}px"></div><div class="sun" style="left:${nar ? 344 : 846}px;top:${nar ? 40 : 80}px;transform:scale(.7)"></div>`,
+      svg: pet,
+      over: `<p class="fine" style="${nar ? 'left:50%;transform:translateX(-50%);top:1686px' : 'right:26px;top:1318px'}">※鳥居・桜・灯台・二つめの太陽は、町にありません</p>`,
+    };
+  },
+};
+</script><script src="../novel/soukan.js"></script></body></html>

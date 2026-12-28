@@ -1,4 +1,4 @@
-import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20261228e';
+import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20261228f';
 
 const cat = document.body.dataset.cat;
 // 以前の分類ページ（各ゲームの「戻る」が指している）は、ホームの該当する側へ送る
@@ -29,7 +29,7 @@ function home() {
   root.innerHTML = `<header><div class="top"><h1>${esc(SITE)}</h1><nav aria-label="遊ぶ機器">${Object.keys(SIDES).map((s) => `<a href="#${s}" data-s="${s}">${SIDES[s][0]}<small>${of(s).reduce((n, [, l]) => n + l.length, 0)}作</small></a>`).join('')}</nav></div>
     ${Object.keys(SIDES).map((s) => `<ul class="cast" data-side="${s}" aria-label="登場する顔ぶれ">${CAST[s].map(star).join('')}</ul>`).join('')}</header>
     <div class="opt"><button id="heavy" type="button" role="switch"><i></i><span>高負荷版で開く<small>絵の細かい版。<span data-side="pc">性能の高いPC向け</span><span data-side="vr">PCにつないだVR向け</span></small></span></button></div>
-    ${Object.keys(SIDES).map((s) => `<main data-side="${s}">${of(s).map(([g, l]) => { const sp = spans(l.length); return `<section><h2>${esc(g.title)}${g.note ? `<small>${esc(g.note)}</small>` : ''}</h2><ul class="shelf${l.length % 2 ? ' odd' : ''}">${l.map((it, i) => card(it, sp[i])).join('')}</ul></section>`; }).join('')}</main>`).join('')}
+    ${Object.keys(SIDES).map((s) => `<main data-side="${s}">${of(s).map(([g, l]) => { const sp = spans(l.length); return `<section><h2>${esc(g.title)}${g.note ? `<small>${esc(g.note)}</small>` : ''}${g.link ? `<a href="${esc(g.link[0])}">${esc(g.link[1])}</a>` : ''}</h2><ul class="shelf${l.length % 2 ? ' odd' : ''}">${l.map((it, i) => card(it, sp[i])).join('')}</ul></section>`; }).join('')}</main>`).join('')}
     <footer data-side="vr"><p>Meta Quest のブラウザで開いて遊びます。まわりに1.5mほど空間をあけてください。</p></footer>`;
 
   const show = () => {

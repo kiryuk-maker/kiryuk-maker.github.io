@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>相関図｜十秒だけ、あいています</title><link rel="stylesheet" href="../novel/soukan.css">
+<style>
+/* 人は荷札、関係は糸。金の糸はいつも見えるもの、赤い糸は結末でわかるもの */
+:root{--back:#040307;--ink:#efe6d6;--pap:#efe4cf;--red:#ff9aa2;--beni:#c4303f;--gold:#b89a5e;--line:#c9a968;--rule:#b89a5e3d;--sumi:#1c161c;--font:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP","BIZ UDPMincho",serif;
+ --dia:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 .8 13.2 7 7 13.2 .8 7z' fill='%2307060b' stroke='%23b89a5e'/%3E%3Cpath d='M7 4.2 9.8 7 7 9.8 4.2 7z' fill='%23c4303f'/%3E%3C/svg%3E")}
+body{font-weight:500}
+header{position:relative;max-width:1280px;margin:auto;padding:max(150px,min(24vw,300px)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));background:linear-gradient(#04030700 35%,var(--back) 96%),url(img/s_tags.webp) 50% 0/max(100%,760px) auto no-repeat}
+h1{margin:0;font-size:clamp(25px,3.7vw,40px);font-weight:600;letter-spacing:.08em;line-height:1.35;text-shadow:0 0 14px #000,0 2px 4px #000}h1 small{display:block;font-size:.5em;letter-spacing:.3em;color:#d9c08a}
+.mn>*{background:#17111c;border:1px solid var(--gold)}.mn>*:hover{background:#3a0f1a}#sw{background:#8f1d2c;border-color:#d8707b}#sw:hover{background:#b02739}#sw:disabled{background:#17111c;border-color:#6d5a37;color:#b9ab91}
+.lead{max-width:1120px;margin:0 auto;padding:4px 16px 0;color:#d6cbb9;font-size:15px}.lead b{font-weight:600;color:#e6c88b}.lead b.r{color:#ff9aa2}
+.pn{position:absolute;border:1px solid var(--gold);outline:1px solid #b89a5e55;outline-offset:-7px;background:linear-gradient(#120d16c9,#0a080fc9)}
+.pn:before{content:"";position:absolute;inset:-7px;background:var(--dia) 0 0/14px no-repeat,var(--dia) 100% 0/14px no-repeat,var(--dia) 0 100%/14px no-repeat,var(--dia) 100% 100%/14px no-repeat}
+.pn b{position:absolute;left:50%;top:-15px;transform:translateX(-50%);white-space:nowrap;background:var(--back);border:1px solid var(--gold);padding:0 16px;font-size:16px;font-weight:600;line-height:28px;letter-spacing:.16em;color:#f1e3c4}
+.gp{position:absolute;border:1px dashed #b89a5e8c;border-radius:14px}.gp b{position:absolute;white-space:nowrap;background:#0d0a11;padding:0 8px;font-size:13px;font-weight:500;line-height:1.5;color:#d9c08a}
+/* 荷札 */
+.p{color:var(--sumi);filter:drop-shadow(2px 4px 3px #000b);line-height:1.3}
+.p:before{content:"";position:absolute;left:calc(50% - 7px);top:-15px;width:14px;height:25px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 25' fill='none' stroke='%23c4303f' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M7 23C3 15 3 8 9 1M7 23C10 15 10 9 5 3'/%3E%3C/svg%3E") no-repeat;z-index:1;pointer-events:none}
+.p span{display:block;padding:17px 5px 6px;background:radial-gradient(circle at 50% 9px,#1a1114 0 2.6px,#b08f55 3.2px 5.6px,#0000 6.2px),var(--pap);clip-path:polygon(15px 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%,0 15px)}
+.p i{display:block;height:84px;border:1px solid #8b7345;background:#0f0b13 50% 100%/auto 100% no-repeat;box-shadow:inset 0 0 0 2px #0f0b13,inset 0 0 0 3px #b89a5e66}.p b{display:block;font-size:17px;font-weight:700;letter-spacing:.06em;padding-top:3px}.p small{display:block;font-size:12.5px;font-weight:600;color:#5a4636}
+.p.film span:after{content:"";position:absolute;right:9px;top:23px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#efe4cf 0 1.8px,#0000 2.2px),radial-gradient(circle at 50% 24%,#efe4cf 0 2px,#0000 2.5px),radial-gradient(circle at 26% 64%,#efe4cf 0 2px,#0000 2.5px),radial-gradient(circle at 74% 64%,#efe4cf 0 2px,#0000 2.5px),#8f1d2c;box-shadow:0 0 0 1px #efe4cf}
+.p.on{filter:drop-shadow(0 0 9px #ff6675)}
+@media(hover:hover){.p:hover{filter:drop-shadow(0 0 7px #ff6675)}}
+@media(prefers-reduced-motion:no-preference){.p:hover span,.p.on span{animation:sw .9s ease-out}@keyframes sw{20%{transform:rotate(3deg)}50%{transform:rotate(-2deg)}75%{transform:rotate(1deg)}}.p span{transform-origin:50% 0}}
+/* つなしとくじらは、札でなく絵のまま */
+.p.big{filter:none}.p.big:before{display:none}.p.big span,.p.pic span{padding:0;background:none;clip-path:none}.p.big i{height:100%;border:0;box-shadow:none;background:url(img/tsunashi_1.webp) 50% 0/100% auto no-repeat;-webkit-mask:linear-gradient(#000 72%,#0000 98%);mask:linear-gradient(#000 72%,#0000 98%)}
+.p.big u,.p.pic u{display:block;width:max-content;margin:-34px auto 0;position:relative;text-decoration:none;color:var(--sumi);background:radial-gradient(circle at 14px 50%,#1a1114 0 2.6px,#b08f55 3.2px 5.6px,#0000 6.2px),var(--pap);clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 calc(100% - 10px),0 10px);padding:3px 16px 4px 28px}.p.big b,.p.pic b{display:inline;font-size:18px}.p.big small,.p.pic small{display:inline;margin-left:8px}
+.p.pic:before{display:none}.p.pic i{height:100%;background:url(img/s_umi.webp) 50% 40%/cover;border:1px solid var(--gold);box-shadow:0 0 0 4px #07060b,0 0 0 5px #b89a5e88,0 0 34px #ff9d5a55}.p.pic u{margin-top:-15px}
+.p.pic i.gone{background:url(img/s_kujira.webp) 50% 50%/contain no-repeat;border:1px dashed #b89a5e88;box-shadow:none;filter:grayscale(1) brightness(.42)}
+.ln{stroke-width:2}.ln.t{stroke:#e0495a}.mk.t{fill:#e0495a}.ln.hi{stroke-width:3.4;stroke:#f0cf8a}.ln.t.hi{stroke:#ff5e6f}
+.lb{font-size:13.5px;line-height:1.32;letter-spacing:.02em;color:#ead9b4;background:#07050acc;padding:1px 6px 2px}.lb.t{color:#ffe9e2;background:#8f1d2c;border-radius:2px}
+.nar .p b{font-size:15.5px}.nar .p small{font-size:11.5px;line-height:1.3}.nar .p i{height:70px}.nar .p.big i,.nar .p.pic i{height:100%}.nar .pn b{font-size:15px;padding:0 12px}.nar .lb{font-size:13px}
+/* 押した人の説明 */
+#info{background:#0b0910f7;border:1px solid var(--gold);outline:1px solid #b89a5e59;outline-offset:-7px;box-shadow:0 14px 50px #000}
+#info h2{color:var(--sumi);font-weight:700;letter-spacing:.08em;background:radial-gradient(circle at 17px 50%,#2a1b1e 0 3.6px,#c3ab7c 4.2px 7.4px,#0000 8px),var(--pap);clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 calc(100% - 11px),0 11px);padding:5px 20px 5px 36px}#info h2 small{font-weight:600;letter-spacing:.02em}
+#x{background:#17111c;border:1px solid var(--gold)}#x:hover{background:#3a0f1a}
+#sc{scrollbar-color:#a08650 #0000}#sc li button:hover{background:#3a0f1a80}#sc li b,.sec li b{color:#e6c88b;font-weight:600}
+.sec h2{font-weight:600;letter-spacing:.14em;border-bottom:1px solid var(--gold)}.sec li a{color:#e6c88b;text-decoration-color:#b89a5e90}.sec li a:hover{color:#ff9aa2}
+@media(max-width:700px){header{background-size:auto 250px;background-position:22% 0}}
+</style></head><body><script>
+// [名, 肩書き, 顔, 横長の位置, 縦長の位置, 紹介, 結末を見たあとにたす紹介]
+const T = {
+  C: ['鴨下', '庄司の上司', 'kamoshita', [376, 118], [74, 112], '忘れ物係の、庄司の上司。せんべいを割ると、大きいほうを自分で食べる。台帳と判がそろっていれば、たいていのことは「なら、いい」ですませる。', '戸に『すぐ　もどります』の札をかけて、自分も海へ行った。「払ったんだもの。見なきゃ、損だよ」'],
+  P: ['巡査', '坂の上の交番', 'junsa', [252, 226], [286, 112], '落とし物を届けに来るたびに、品名の書き方を聞く。この一年で百四回。', '『うみが　みたい』は品名ではなくて行き先だ、と気づいた。'],
+  J: ['庄司', '忘れ物係', 'shoji', [540, 226], [180, 290], '小黒駅の忘れ物係になって三年。預かっている傘は六十二本で、持ち主に帰ったことは一度もない。', '元日の昼、はじめて一本帰った。その晩、つなしの落とした制帽も、本人に返した。'],
+  I: ['飯塚', '運転士', 'iizuka', [694, 226], [74, 456], '電車の運転士。寝坊がこわいので、大みそかは家に帰らず、駅で起きている。', '楠の弟子だった。その懐中時計を運転台に置いて、真夜中に海岸口まで走らせた。前だけを見ている人だが、日の出のときは横を見た。'],
+  A: ['あかり', '楠の孫', 'akari', [848, 226], [286, 456], '高校生。大みそかはいつも祖父が当番だったので、駅で年をこすのが家の決まりになっている。', '骨壺に入れていた祖父の懐中時計を、飯塚にわたした。くじらの「わあ」を、祖父のかわりに聞いた。'],
+  z: ['楠', '元運転士', 'kusunoki', [796, 474], [290, 740], 'この線の電車を四十年運転した人。時間にきびしかった。去年の秋に亡くなった。', '四十年前、走ってくる奥さんが鏡にうつっていたのに、定時だからと電車を出した。十秒の差だった。駅の時計がすすんでいるのは、そのつぎの日から。'],
+  X: ['つなし', 'もうひとつの忘れ物係', '', [552, 570], [118, 771], '時計が十二時を打つと、棚と棚のあいだの戸から出てくる。預かっているのは、起こらなかったことの忘れ物。名前は、数の十から。十には「つ」がつかない。', '楠が時計をすすめた晩に生まれた。一日に十秒ずつなので、四十年たっても、まだ四十時間と少し。さいごの十秒を自分で払って、はじめて朝を見た。'],
+  y: ['ゆき・かえり', '荷札を届ける', 'futago', [560, 880], [286, 970], '白い子がゆき、黒い子がかえり。ふたりで一枚だ、と言う。', '楠の奥さんが使わなかった、海岸口までの往復切符。ゆきは、くじらと海へ行った。かえりは、みんなを駅へつれて帰った。'],
+  L: ['くじら', '美術部の紙のくじら', '', [560, 1123], [180, 1161], 'おととしの文化祭で作った、四メートルの紙のくじら。元日の朝にお焚き上げになるので、橋をわたって運んでいた。町がとまったとき、荷台からいなくなった。', '二十七番の荷札の持ち主。左がわしか塗っていなくて、目も左にしかない。二十六人が待った時間を出しあって、海へつれていった。'],
+  K: ['梶尾', '文化祭の委員', 'kajio', [116, 730], [74, 1590], '高校三年。くじらを運ぶ段取りをした人。いつも走っている。', '浜で、はじめてすわった。五分で寝た。'],
+  N: ['沼田', '沼田食堂の孫', 'numata', [272, 730], [286, 1590], '高校三年。文化祭では焼きうどんを焼いた。くじらは落としても泳げると思っている。', '浜で鉄板を見つけて、また焼いた。'],
+  T: ['戸倉', '文化祭の会計', 'tokura', [116, 948], [74, 1400], '高校三年。去年の文化祭で、焼きうどん屋の会計をした。帳簿はいまも三百円多いままで、毎晩ひらいて見ている。', 'みんなの待った時間を、ぜんぶ帳簿につけた。三百円は、くじらの焼きうどん代にして、一年ぶりに合った。'],
+  M: ['三好', '美術部', 'miyoshi', [272, 948], [286, 1400], '高校三年。口数は少ない。橋をわたるあいだ、荷台のくじらのほうばかり見ていた。', '見たことのないものは描かない。朝の海を見てから、くじらの右の目に線を一本たした。'],
+  s: ['志村', '橋の元点検員', 'shimura', [200, 1166], [74, 1790], '七十二歳。定年まで県の橋を点検していて、いまも頼まれていないのに見ている。', '台風の晩、ラジオに電話をかけて、橋をわたるなと言った人。支払いは、役場の番号札で待たされた二時間。'],
+  O: ['大河内', 'パン屋', 'okochi', [330, 1166], [286, 1790], '寝ている町にパンを配っているので、軽トラを静かに走らせるのがうまい。ラジオの投稿名は、三番ピーマン。', ''],
+  Z: ['真鍋', '高校の先生', 'manabe', [96, 1426], [74, 2040], '町でいちばん時計の合っている人として、年越しの秒読みを頼まれた。', '先生が九を言うと、十秒がすすんでしまう。海から帰ってくるまで、言わずにいた。'],
+  W: ['和久井', 'エフエムおぐろ', 'wakui', [276, 1426], [286, 2040], '町のラジオの人。年越しの特別番組は六回め。聞いている人の顔を、一度も見たことがない。', '浜にみんなといて、まだ暗い海を、くじらに声でつたえた。'],
+  E: ['江尻', 'ラジオの技術係', 'ejiri', [276, 1636], [286, 2230], 'こわしたもの以外は、なんでも録音している。一年かけて口ひげを育てているが、育っていない。', ''],
+  k: ['木津', '役場の防災係', 'kizu', [462, 1426], [286, 2420], '三日寝ていない。役場の電話が放送室に転送されているので、帰れない。', '電話番を町長がかわってくれて、立ったまま寝た。海へも、寝たまま行った。'],
+  G: ['古賀町長', '小黒町長', 'mayor', [462, 1636], [74, 2230], 'まっ白な三つぞろいに、日の出の扇子。新年のあいさつに七分ほしいと言って、一分になった。', '海の大鳥居をもらえると聞いて、ことわった。かわりに日野がいなくなるからだった。'],
+  Y: ['蓬田', '海岸口の漁師', 'yomogida', [660, 1426], [74, 2850], 'みちるの父親で、なぎの祖父。声の大きい人だが、今夜は柱のかげから出てこない。', '若いころ、沖で一度くじらに会った。目がどんなふうかを、三好に教えた。'],
+  m: ['みちる', 'なぎの母', 'michiru', [912, 1426], [286, 2850], 'この町を出て二十年になる。終電をおりて、改札の手前で七分とまっていた。', '父親の漬けた梅干しを、手から手へ受けとった。'],
+  H: ['日野', '役場の観光係', 'hino', [660, 1636], [74, 2655], '係といっても、ひとりだけ。町のいいところを聞かれると、「何もないところです」の先でつまる。', '「何もないので、どこからでもぜんぶ見えます」。浜で、つまらずに言えた。'],
+  n: ['なぎ', '十九歳', 'nagi', [912, 1636], [286, 2655], '日野の作ったポスターの女の子に似ていて、夏に町じゅうを歩くことになった。ドーナツを十二個持ってきた。', '柱のかげの祖父に、名前で呼ばれた。'],
+  S: ['すみ', '沼田食堂', 'sumi', [806, 730], [286, 3105], '七十一歳。年越しに、そばではなくて焼きうどんを持ってくる。', '金曜は四人前を仕込む。食べに来るのは三人で、残りのひとつは楠の席のぶん。'],
+  F: ['フミ', '小黒座の館主', 'fumi', [1030, 730], [286, 3495], '八十歳。口は悪いが、面倒見はいい。', '浜でひとりずつ、映画の半券をちぎってくれた。くじらのぶんも、ちぎった。'],
+  V: ['牧', '最後の映写係', 'maki', [838, 948], [286, 3300], '先月しまった映画館、小黒座のかたづけをしている。それも今夜で終わる。', '国枝の焼かなかったほうのフィルムをわたされて、かけずに返した。'],
+  Q: ['国枝', '元映写技師', 'kunieda', [1030, 948], [74, 3495], '八十二歳。もうすぐこわす映画館の、床がいたむのを気にしている。', '十七のとき、映画の最後の一巻を、よそ見をしていて焼いた。見ていたのはフミだった。いまも「いい、よそ見だった」と言う。'],
+  R: ['速水', '朝日を撮る人', 'hayami', [806, 1166], [74, 3105], '太陽が二つあるポスターを見て、夏に撮りに来た。それから五回来ている。', '浜で二百十一枚撮った。うつっていたのは 23:59:50 という時刻だけで、朝になってから撮りなおした。'],
+  U: ['宇津木', 'フィルムの会社', 'utsugi', [990, 1166], [74, 3300], '古いフィルムを捨てる会社に勤めている。二十年で千百四十本に廃棄の判を押して、一本も見ていない。', 'これからのぶんは、見てから押すことにした。'],
+};
+const L = [
+  ['C', 'J', '上司と部下', '忘れ物係は、この二人。', 0, 0, { at: 'r', o: [-22, -36] }, { at: 'l', o: [4, 6] }],
+  ['P', 'J', '品名を聞きに来る', '一年で百四回。', 0, 1, { at: 'b' }, { at: 'r', o: [-4, 6] }],
+  ['J', 'X', 'おとなりの係', '忘れ物係の棚のあいだに、むこうの戸がある。', 2, 0, { to: [553, 406], at: 'r', o: [0, 2] }, { to: [126, 652], o: [24, -14] }],
+  ['J', 'X', '制帽を\n預かっている', 'つなしが浜に落としていった。棚に置いて、とりに来るのを待った。', 1, 1, { to: [553, 406], at: 'r', o: [0, 2] }, { to: [126, 652], o: [22, -30] }],
+  ['A', 'z', '祖父と孫', '楠は去年の秋に亡くなった。', 0, 0, { at: 'l', o: [0, 8] }, { x: -8, at: 'l', o: [0, -14] }],
+  ['I', 'z', '師匠と弟子', '見習いのとき、一年、楠にとなりに立ってもらった。', 1, 0, { from: [700, 304], to: [766, 396], at: 'l', o: [10, 10] }, { from: [100, 524], to: [258, 672], o: [26, 24] }],
+  ['z', 'X', '時計を十秒\nすすめた', 'その十秒のあいだだけ、戸があく。つなしは、その晩に生まれた。', 1, 1, { from: [741, 500], to: [664, 520], at: 't', o: [-14, 0] }, { from: [240, 764], to: [196, 780], at: 'b', o: [-14, 2] }],
+  ['z', 'y', '奥さんの\n切符', '四十年前に買って、使わなかった、海岸口までの往復。それが、このふたり。', 1, 0, { from: [752, 552], to: [628, 862], at: 'r', o: [-20, 48] }, { at: 'l', o: [0, -11] }],
+  ['z', 'S', '四十年\nかよった', '火曜と金曜の二時すぎ、奥のはしの席で焼きうどんを食べていた。', 1, 1, { from: [778, 552], to: [782, 650], at: 'r' }, { far: 2, via: 350 }],
+  ['A', 'S', '金曜に\n食べに来る', '金曜になると、庄司と飯塚とあかりの三人が、沼田食堂へ焼きうどんを食べに行く。', 0, 1, { from: [896, 316], to: [848, 650], b: [14, 0], at: 'r', o: [2, -10], also: 'JI' }, { far: 2, via: 350, also: 'JI' }],
+  ['S', 'N', '祖母と孫', 'ふたりとも、沼田食堂の人。', 0, 0, { far: 1, b: [0, 34] }, { far: 2, via: 350 }],
+  ['S', 'V', '焼きうどんを\n差し入れる', '年越しそばのかわり。', 0, 1, { from: [806, 808], to: [816, 870], at: 'r' }, { x: -22, at: 'l' }],
+  ['F', 'V', '雇って\nいた', '先月まで、小黒座で。', 0, 1, { at: 'r', o: [-14, 16] }, { x: -22, at: 'l' }],
+  ['Q', 'V', '映写を\n教えた', '牧は、国枝のあとの映写係。', 0, 1, { at: 't' }, { at: 'l', o: [2, -6] }],
+  ['Q', 'F', '六十五年の\n仕事仲間', '館主と映写技師。', 2, 0, {}, { at: 't' }],
+  ['Q', 'F', 'よそ見した', 'フミを見ていて、フィルムを焼いた。フミは「聞こえてるよ」と言った。', 1, 1, { o: [0, 14] }, { at: 't' }],
+  ['U', 'V', 'フィルムを\n取りに来た', '小黒座に残っているぶんを、大みそかの夜に。', 0, 1, { at: 'r', o: [2, 0] }, { at: 't' }],
+  ['O', 'M', '荷台を\n貸した', 'くじらを、パン屋の軽トラで運んでいる。', 0, 1, { from: [318, 1088], to: [288, 1027], at: 'r' }, { b: [-74, 0], o: [-16, 0], far: 1 }],
+  ['K', 'T', '委員と\n会計', '去年の文化祭で、会計を七時までに出すように言った。', 2, 0, { x: -24, at: 'r' }, { x: -22, at: 'r' }],
+  ['K', 'T', '四十分\n待った', '会計が合うのを待っていた。その四十分を、支払いに使った。', 1, 1, { x: -24, at: 'r' }, { x: -22, at: 'r' }],
+  ['M', 'L', '美術部で\n作った', '紙でできていて、四メートルある。', 2, 1, { from: [327, 960], to: [402, 1034], at: 'r', o: [0, -8] }, { from: [302, 1332], to: [306, 1256], at: 'l' }],
+  ['M', 'L', '右の目を\n描いた', '黒いまるのまんなかに、水平線とおなじ赤で、線を一本。', 1, 1, { from: [327, 960], to: [402, 1034], at: 'r', o: [0, -8] }, { from: [302, 1332], to: [306, 1256], at: 'l' }],
+  ['O', 'W', 'はがきを\n毎週出す', '三番ピーマンの名で、演歌をへらさないでと書いてくる。', 0, 1, { from: [322, 1244], to: [298, 1348], at: 'r' }, { x: 14, at: 'l' }],
+  ['s', 'W', '番組を\n聞いている', '毎晩、川の水位の放送を聞いている。', 2, 1, { from: [214, 1244], to: [254, 1348], at: 'l' }, { from: [98, 1858], to: [252, 1972], at: 'l', o: [-6, 6] }],
+  ['s', 'W', '台風の晩に\n電話した', '名前を言わずに電話をかけて、橋をわたらせないように頼んだ。', 1, 1, { from: [214, 1244], to: [254, 1348], at: 'l' }, { from: [98, 1858], to: [252, 1972], at: 'l', o: [-6, 6] }],
+  ['Z', 'T', '去年の\n担任', '帳簿が合ったかどうかを、いまも聞く。', 0, 0, { from: [94, 1348], to: [108, 1027] }, { b: [80, 0], o: [0, 30], at: 'l', far: 1 }],
+  ['W', 'Z', '秒読みを\n頼んだ', 'チャイムの一秒まえに教室の戸をあける先生なので。', 0, 1, { at: 't' }, { at: 't' }],
+  ['W', 'E', '相棒', 'ふたりだけで放送している。', 0, 0, { x: -22, at: 'l' }, { x: 20, at: 'l' }],
+  ['W', 'G', '長いと\n言った', '新年のあいさつは一分まで、とたのんだ。', 0, 1, { at: 'r', o: [4, -10] }, { at: 'l', o: [2, -8] }],
+  ['G', 'k', '上司と\n部下', '町長は、役場の電話に出たことがない。', 0, 0, { x: 8, at: 'r' }, { at: 'r', o: [0, -8] }],
+  ['G', 'H', '上司と\n部下', '観光係は、日野ひとり。', 2, 0, { at: 't' }, { x: -20, at: 'r' }],
+  ['G', 'H', '鳥居より\n大事と言う', '鳥居は寄付で建つ。日野くんは、寄付では建たない。', 1, 1, { at: 't' }, { x: -20, at: 'r' }],
+  ['H', 'n', 'ポスターの\n絵にそっくり', '日野が作った絵の女の子に、なぎが似ていた。', 0, 0, { at: 't' }, { at: 't' }],
+  ['n', 'm', '母と娘', 'なぎが、母を町につれてきた。', 0, 0, { x: -22, at: 'r' }, { x: -22, at: 'l' }],
+  ['m', 'Y', '会うのは\n二十年ぶり', '父と娘。電話では、夏に一度だけ話した。', 0, 0, { at: 't', o: [6, 0] }, { at: 't' }],
+  ['R', 'H', 'ポスターを\n見て来た', '太陽が二つある絵は、日野が作ったもの。', 0, 1, { from: [790, 1244], to: [700, 1558], at: 'r', o: [-22, 118] }, { b: [92, 0], at: 'l', far: 1 }],
+  ['Y', 'L', '本物の目を\n見たことがある', '黒くて、親指と人さし指のまるくらい。そのとき見ているものの色をしている。', 1, 1, { from: [672, 1348], to: [692, 1216], at: 'l', o: [0, 4] }, { far: 2, via: 18, to: [18, 1255] }],
+];
+const P = {}, FILM = 'SsY'; // FILM = おなじ映画の話が合わない三人
+for (const k in T) { const v = T[k]; P[k] = { n: v[0], r: v[1], w: [...v[3], 104, 150], s: [...v[4], 94, 130], t: v[5], x: v[6], c: FILM.includes(k) ? 'film' : '', h: () => `<i style="background-image:url(img/f_${v[2]}.webp)"></i>` }; }
+Object.assign(P.X, { c: 'big free', w: [552, 570, 316, 356], s: [118, 771, 226, 262], h: () => '<i></i>' });
+Object.assign(P.L, { c: 'pic', w: [560, 1123, 340, 166], s: [180, 1161, 332, 172], h: ({ full }) => `<i${full ? '' : ' class="gone"'}></i>`, r: '荷台からいなくなった', r2: '二十七番の持ち主' });
+P.y.w[2] = 126; P.y.s[2] = 116;
+// 枠 [題, 横長の枠, 縦長の枠, 1題を下のふちに]　点線 [題, 横長の枠, 題の位置, 縦長の枠, 題の位置]
+const PN = [
+  ['庄司の行　忘れ物係', [178, 26, 746, 300], [8, 26, 344, 520]], ['戸倉の行　仮橋', [22, 618, 362, 644], [8, 1290, 344, 590]], ['牧の行　小黒座', [736, 618, 362, 644], [8, 3000, 344, 588]],
+  ['和久井の行　放送室', [22, 1330, 520, 400], [8, 1935, 344, 574], 1], ['日野の行　改札', [580, 1330, 518, 400], [8, 2550, 344, 389], 1],
+];
+const GP = [['金曜の三人', [472, 140, 440, 174], [150, -11], [18, 216, 324, 318], [112, 306]], ['高校三年の四人', [38, 640, 318, 400], [104, 389], [18, 1320, 324, 350], [104, 339]]];
+window.SOUKAN = {
+  key: 'juubyou.v1', open: [1], title: '十秒だけ、あいています', lock: '結末1を見ると、朝の図が開きます', size: [[1120, 1760, 1.12], [360, 3620, 1.5]], bp: 1000, tilt: [-1.6, 1.2, -.7, 1.8, -1.1, .8], P, L, otherName: '前の作品にも出ている人',
+  lead: f => `人を押すと、その人の糸だけが残って説明が出ます。${f ? '<b>金の糸</b>はふつうの関係、<b class="r">赤い糸</b>は結末でわかる関係。' : ''}札の<b class="r">赤いまる</b>は、六十五年前におなじ映画を見て、終わりかたの話が合わない三人。前の五作のそのあとの話なので、前の作品の中身にも少しふれています。`,
+  other: [
+    ['kaikei', '一万七千四百円、足りない', '戸倉、梶尾、沼田、三好、真鍋。文化祭の会計の話。'],
+    ['kotsutsubo', '骨壺は三両目', '庄司、鴨下、飯塚、あかり、楠、すみ、沼田、蓬田、巡査。駅の忘れ物係の話。'],
+    ['hashi', '橋はまだ落ちていない', '和久井、江尻、木津、大河内、志村、真鍋、戸倉、庄司。台風の晩のラジオの話。'],
+    ['konoko', 'この子は町にいません', '日野、なぎ、みちる、蓬田、速水、町長、和久井、三好、志村。観光ポスターの話。'],
+    ['rokkan', '六巻目を見ましたか', '牧、フミ、国枝、宇津木、すみ、三好、沼田、志村、蓬田。閉館する映画館の話。'],
+  ],
+  deco: ({ nar, full }) => {
+    // つなしのうしろの時計　前は 23:59:50、あとは日の出の 6:51
+    const R = nar ? 92 : 128, cx = nar ? 118 : 556, cy = nar ? 748 : 532, arm = (a, l, w, c) => { const q = a * Math.PI / 180; return `<path d="M${cx} ${cy}L${cx + Math.sin(q) * R * l} ${cy - Math.cos(q) * R * l}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+    const rect = (b, c, t, st) => `<div class="${c}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"><b style="${st}">${t}</b></div>`;
+    return {
+      back: PN.map(p => rect(p[nar ? 2 : 1], 'pn', p[0], p[3] ? 'top:auto;bottom:-15px' : p[0][0] === '戸' && nar ? 'left:12px;transform:none' : p[0][0] === '牧' && !nar ? 'left:auto;right:16px;transform:none' : '')).join('') + GP.map(g => { const t = g[nar ? 4 : 2]; return rect(g[nar ? 3 : 1], 'gp', g[0], `left:${t[0]}px;top:${t[1]}px`); }).join(''),
+      defs: `<radialGradient id="g"><stop offset="0" stop-color="${full ? '#ffb27a' : '#8d1f30'}" stop-opacity="${full ? .5 : .42}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`,
+      svg: `<circle cx="${cx}" cy="${cy}" r="${R * 1.9}" fill="url(#g)"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#0b0910" stroke="#b89a5e" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${R - 6}" fill="none" stroke="#b89a5e66"/>` + [...Array(12)].map((_, i) => { const q = i * Math.PI / 6, c = Math.sin(q), d = -Math.cos(q); return `<path d="M${cx + c * R * .8} ${cy + d * R * .8}L${cx + c * R * .9} ${cy + d * R * .9}" stroke="#d9c08a" stroke-width="${i % 3 ? 2 : 4}"/>`; }).join('') + (full ? arm(205.5, .5, 5, '#d9c08a') + arm(306, .74, 3.4, '#d9c08a') : arm(359.9, .5, 5, '#d9c08a') + arm(359, .74, 3.4, '#d9c08a') + arm(300, .84, 1.8, '#e0495a')),
+    };
+  },
+};
+</script><script src="../novel/soukan.js"></script></body></html>

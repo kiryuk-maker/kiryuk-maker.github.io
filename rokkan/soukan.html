@@ -24,6 +24,7 @@ a:hover,button:hover{background:var(--kara)}:focus-visible{outline:3px solid var
 .sheet{background:var(--pap);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--ai);margin:0 4px 24px;padding:14px 18px}
 h2{font-size:19px;margin:0 0 6px;border-bottom:3px solid var(--ink)}
 .sheet p{margin:8px 0}ul{list-style:none;margin:0;padding:0}li{padding:7px 0;border-bottom:1px dashed #1a161366}li:last-child{border:0}li b{color:var(--red);margin-right:.6em}
+#ot li{padding:0}#ot a{display:inline-block;background:none;border:0;box-shadow:none;padding:9px 0;text-decoration:underline;text-underline-offset:5px}
 .t2{color:var(--red)}
 @media(max-width:700px){h1{font-size:22px}.p{width:84px;border-width:3px}.p i{height:62px}.p b{font-size:14.5px}.p small{font-size:11.5px}.lb{font-size:12px;padding:0 3px}}
 </style></head><body><main>
@@ -64,10 +65,10 @@ h2{font-size:19px;margin:0 0 6px;border-bottom:3px solid var(--ink)}
     ['A', 'M', '差し入れ', 'コーヒーを持っていく。', 0, 1],
     ['F', 'M', '看板を\n頼んだ', '前の看板屋が亡くなったので、高校に電話して頼んだ。', 0, 1],
     ['M', 'N', '同級生', '去年の文化祭で、一緒に焼きうどん屋をやった。', 0, 0],
-    ['S', 'N', '祖母と孫', '', 0, 0],
+    ['S', 'N', '祖母と孫', 'ふたりとも、駅前の沼田食堂の人。', 0, 0],
   ];
   const G = '昔この映画を見た三人（言うことが全部ちがう）', G2 = '先代の作り話を聞いた三人';
-  const OT = [['三好・沼田', '『一万七千四百円、足りない』に出ている。文化祭の会計の話。'], ['すみ・沼田・蓬田', '『骨壺は三両目』に出ている。'], ['志村', '『橋はまだ落ちていない』に出ている。橋の点検の話。'], ['三好・蓬田・志村', '『この子は町にいません』にも少し出ている。']];
+  const OT = [['三好・沼田', 'kaikei', '一万七千四百円、足りない'], ['すみ・沼田・蓬田', 'kotsutsubo', '骨壺は三両目'], ['志村', 'hashi', '橋はまだ落ちていない'], ['三好・蓬田・志村', 'konoko', 'この子は町にいません'], ['九人とも', 'juubyou', '十秒だけ、あいています']];
   const $ = s => document.querySelector(s), map = $('#map');
   const show = l => l[4] === 0 || (full ? l[4] === 1 : l[4] === 2);
   function draw() {
@@ -99,7 +100,7 @@ h2{font-size:19px;margin:0 0 6px;border-bottom:3px solid var(--ink)}
     $('#dt').textContent = sel ? P[sel][5] + (full && P[sel][6] ? P[sel][6] : '') : '人物を押すと説明が出ます。' + (full ? '赤い線はねたばらしです。' : '');
     $('#dl').innerHTML = links.filter(l => !sel || l[0] === sel || l[1] === sel).map(row).join('');
   }
-  $('#ot').innerHTML = OT.map(o => `<li><b>${o[0]}</b>${o[1]}</li>`).join('');
+  $('#ot').innerHTML = OT.map(o => `<li><b>${o[0]}</b><a href="../${o[1]}/soukan.html">『${o[2]}』の相関図</a></li>`).join('') + '<li><b>町ぜんぶ</b><a href="../soukan/">六作の結末を全部見ると開く図</a></li>';
   map.onclick = e => { const b = e.target.closest('.p'), n = b && b.dataset.n; sel = n && n !== sel ? n : null; draw(); if (n) map.querySelector(`[data-n=${n}]`).focus({ preventScroll: true }); };
   $('#sw').onclick = () => { if (!full && !seen && !confirm('犯人も理由も書いてあります。見ますか？')) return; full = !full; draw(); };
   let lw = 0; new ResizeObserver(() => { if (map.clientWidth !== lw) { lw = map.clientWidth; draw(); } }).observe(map); draw();
