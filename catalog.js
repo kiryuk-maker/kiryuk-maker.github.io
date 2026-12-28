@@ -1,6 +1,6 @@
 // ホームの中身。作品を足すときは ITEMS に 1 つ追加する（並び順はこのとおりに出る）。
 // url はサイトの root からのパス。heavy は /high-load/ の下のフォルダ名（高負荷版があるものだけ）
-export const SITE = 'VR あそび場';
+export const SITE = 'あそび場';
 
 export const GROUPS = [
   { id: 'novel', side: 'pc', title: 'ノベル', note: '同じ町の話。どれから読んでもよい' },
@@ -11,6 +11,19 @@ export const GROUPS = [
   { id: 'aim', side: 'vr', title: 'ねらう', note: '1回1分ほど' },
   { id: 'calm', side: 'vr', title: '静かに遊ぶ' },
 ];
+
+// 見出しに並ぶ顔ぶれ（左から順）。id は ITEMS の作品、絵は cast/<id>.webp、h は舞台に対する高さ（%）、w は横の取り分。
+// 作品を足しても、ここは足さなくてよい
+export const CAST = {
+  pc: [
+    { id: 'kaikei', h: 84, w: 10 }, { id: 'touge', h: 38, w: 11 }, { id: 'demae', h: 100, w: 11 }, { id: 'hashi', h: 84, w: 11 }, { id: 'yuyado', h: 42, w: 11 },
+    { id: 'konoko', h: 82, w: 10 }, { id: 'rokkan', h: 86, w: 11 }, { id: 'hyakki', h: 52, w: 10 }, { id: 'yozakura', h: 86, w: 11 }, { id: 'kotsutsubo', h: 78, w: 11 },
+  ],
+  vr: [
+    { id: 'punch-pop', h: 70, w: 15 }, { id: 'baseball', h: 100, w: 10 }, { id: 'egg-catch', h: 70, w: 9 }, { id: 'ping-pong', h: 88, w: 15 },
+    { id: 'pose', h: 66, w: 18 }, { id: 'ice-hockey', h: 90, w: 11 }, { id: 'sky-archer', h: 84, w: 13 },
+  ],
+};
 
 export const ITEMS = [
   { id: 'kaikei', group: 'novel', url: '/kaikei/', thumb: 'kaikei', added: '2026-12-28',
