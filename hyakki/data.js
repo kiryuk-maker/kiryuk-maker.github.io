@@ -10,8 +10,9 @@ const adiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (
 const fmt = n => n >= 1e8 ? (n / 1e8).toFixed(1) + '億' : n >= 1e4 ? (n / 1e4).toFixed(n < 1e5 ? 1 : 0) + '万' : String(Math.round(n));
 
 const G = l => Math.pow(1.15, l - 1);                 // 装備の伸び
-const EHP = d => 46 * Math.pow(1.225, d - 1) * (1 + Math.min(d - 1, 9) * 0.16);          // 敵の体力
-const EDMG = d => 17 * Math.pow(1.155, d - 1);        // 敵の攻撃
+// 50 階より深い（黄泉の大穴）は伸びをゆるめる。d は「強さの深さ」（GM.pw）
+const EHP = d => 46 * Math.pow(1.225, Math.min(d, 50) - 1) * (1 + Math.min(d - 1, 9) * 0.16) * Math.pow(1.17, Math.max(0, d - 50));  // 敵の体力
+const EDMG = d => 17 * Math.pow(1.155, Math.min(d, 50) - 1) * Math.pow(1.12, Math.max(0, d - 50));  // 敵の攻撃
 const EXP = d => 7 * Math.pow(1.17, d - 1);
 const NEED = l => Math.round(190 * Math.pow(1.2, l - 1) + 90 * (l - 1));
 
@@ -110,7 +111,24 @@ const ZONES = [
   { n: '地獄の釜', mobs: ['hone', 'nuri', 'kumo', 'chochin', 'kooni', 'onibi'], boss: 'shuten', amb: '#6e4f4a', floor: ['#4a3a3c', '#524043', '#403234'], line: '#2a1d20', cap: '#120a0d', edge: '#7a4334', wall: ['#5a4040', '#382629'], acc: '#ff6a2a', lamp: '#ff7a3a', music: 'kama' },
 ];
 const VILLAGE = { n: '湯けむり村', amb: '#7480b0', floor: ['#4b5d4a', '#516450', '#465745'], line: '#3f5040', cap: '#1a2a2a', edge: '#4d7058', wall: ['#31493c', '#22352e'], acc: '#8ac07a', lamp: '#ffc27a', music: 'village' };
-const zoneOf = d => d <= 0 ? VILLAGE : ZONES[Math.floor((d - 1) / 5) % 3];
+ZONES.forEach((z, i) => z.art = i);  // 床と壁の絵の段
+const YZONES = [
+  { ...ZONES[0], n: '黄泉比良坂', mobs: ['hone', 'kappa', 'onibi', 'kumo', 'kooni'], boss: 'gama', amb: '#3c4766', lamp: '#9fc8ff' },
+  { ...ZONES[1], n: '彼岸花の野', mobs: ['kasa', 'chochin', 'kumo', 'hone', 'onibi'], boss: 'kyubi', amb: '#5e3a4e', lamp: '#ff8aa0' },
+  { ...ZONES[2], n: '無間の釜', mobs: ['nuri', 'hone', 'kumo', 'chochin', 'kappa', 'kooni'], boss: 'shuten', amb: '#4e3236', lamp: '#ff6a3a' },
+];
+// 迷宮。pw：階から敵と品の強さを決める深さ。last：最後の階の主（x は届いた絵の名前）
+const DUNS = {
+  well: { n: '古井戸', max: 50, pw: d => d, zones: ZONES, pre: '',
+    last: { k: 'shuten', n: '百鬼の王 酒呑童子', hp: 2.2, sc: 1.18, tint: 'hue-rotate(-14deg) saturate(1.6) brightness(.8)', x: 'boss_well', scene: 'end1' } },
+  yomi: { n: '黄泉の大穴', max: 100, pw: d => 50 + d * 0.7, zones: YZONES, pre: '黄泉の',
+    last: { k: 'kyubi', n: '黄泉の姫 よもつひめ', hp: 2.6, sc: 1.22, tint: 'hue-rotate(200deg) saturate(1.2) brightness(.9)', x: 'boss_yomi', scene: 'end2' } },
+  mayoi: { n: '迷い路', max: 99, pw: d => 1 + (d - 1) * 0.62, zones: null, pre: '迷い路の',
+    last: { k: 'gama', n: '迷い路の主 鵺', hp: 2.4, sc: 1.3, tint: 'hue-rotate(240deg) saturate(1.3) brightness(.78)', x: 'boss_mayoi', scene: 'mclear' } },
+};
+const ALLZ = [...ZONES, ...YZONES];
+// 迷い路は入るたびに並びが変わる（run.seed）
+const zoneOf = (d, dg = GM.dg) => d <= 0 ? VILLAGE : d === DUNS[dg].max ? (DUNS[dg].zones || ALLZ).find(z => z.boss === DUNS[dg].last.k) : dg === 'mayoi' ? ALLZ[(d * 7 + (S.run ? S.run.seed : 0)) % 6] : DUNS[dg].zones[Math.floor((d - 1) / 5) % 3];
 
 // ===== 装備の生成 =====
 let itemSeq = Date.now() % 1e9;

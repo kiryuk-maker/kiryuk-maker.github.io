@@ -3,24 +3,25 @@
 const Q = new URLSearchParams(location.search);
 const SAVE = 'hyakki.v1', BAG = 48, BOX = 200;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], box: [], savedAt: 0, maxD: 1, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, aa: 1, bz: 1, lum: null, shake: 1, dmgNum: 1 } });
+const newSave = () => ({ v: 1, lvl: 1, xp: 0, gold: 60, shard: 0, sp: 1, sk: {}, bar: [null, null, null, null], eq: {}, bag: [], box: [], savedAt: 0, maxD: 1, maxY: 0, clr: {}, seen: {}, req: [], potLv: 0, potHp: 0, bless: null, run: null, mbest: 0, bosses: {}, kills: 0, deaths: 0, best: 0, opt: { s: 0.7, m: 0.5, auto: 0, aa: 1, bz: 1, lum: null, shake: 1, dmgNum: 1 } });
 let S = newSave();
 function save() {
   if (GM.state === 'title') return false; const t = S.savedAt; S.savedAt = Date.now(); GM.saveT = 0;
   try { localStorage.setItem(SAVE, JSON.stringify(S)); GM.saveNg = 0; UI.saved(); return true; }
   catch (e) { S.savedAt = t; if (!GM.saveNg) { GM.saveNg = 1; UI.toast('保存できなかった。設定の「ファイルに書き出す」で残せる', '#ff9a8a'); } return false; }
 }
-function load() { try { const j = JSON.parse(localStorage.getItem(SAVE)); if (j && j.v === 1) { const n = newSave(); S = Object.assign(n, j, { opt: Object.assign(n.opt, j.opt) }); for (const i of [...S.bag, ...S.box, ...Object.values(S.eq)]) if (i && i.id > itemSeq) itemSeq = i.id; return true; } } catch (e) { } return false; }
+function load() { try { const j = JSON.parse(localStorage.getItem(SAVE)); if (j && j.v === 1) { const n = newSave(); S = Object.assign(n, j, { opt: Object.assign(n.opt, j.opt) }); S.maxD = Math.min(S.maxD, DUNS.well.max); for (const i of [...S.bag, ...S.box, ...Object.values(S.eq), ...(S.run ? [...S.run.home.bag, ...Object.values(S.run.home.eq)] : [])]) if (i && i.id > itemSeq) itemSeq = i.id; return true; } } catch (e) { } return false; }
 
 const inp = { mx: 0, my: 0, atk: false, aim: 0, aimX: 0, aimY: 0, sk: [0, 0, 0, 0], tap: [0, 0, 0, 0], atkT: 0, dash: 0, pot: 0, use: 0, mode: 'key', mouseX: 0, mouseY: 0 };
 const P = { x: 0, y: 0, r: 14, hp: 100, max: 100, ki: 0, st: {} };
-const GM = { state: 'title', d: 0, fl: null, t: 0, stop: 0, shake: 0, paused: false, zoom: 1, W: 0, H: 0, dpr: 1, camx: 0, camy: 0 };
+const GM = { state: 'title', dg: 'well', pw: 0, d: 0, fl: null, t: 0, stop: 0, shake: 0, paused: false, zoom: 1, W: 0, H: 0, dpr: 1, camx: 0, camy: 0 };
 let mobs = [], shots = [], zones = [], fires = [], parts = [], texts = [], loot = [], props = [], decals = [], beams = [], clones = [];
 
 // ----- 能力値 -----
 function statsOf(eq) {
   const s = { dmgF: 0, dmgP: 0, critC: 5, critD: 50, aspd: 0, hp: 0, arm: 0, regen: 0, leech: 0, ms: 0, cdr: 0, skill: 0, area: 0, fire: 0, ice: 0, volt: 0, thorn: 0, gf: 0, mf: 0 };
   for (const k in eq) { const it = eq[k]; if (!it) continue; const m = upMul(it); for (const a in it.st) s[a] += it.st[a] * m; if (it.arm) s.arm += it.arm * m; }
+  const bl = S.bless && S.bless.k; if (bl === 'atk') s.dmgP += 20; if (bl === 'luck') s.mf += 40; if (bl === 'gold') s.gf += 50;
   const w = eq.weapon; s.w = w ? w.w : 'katana'; const wt = WT[s.w];
   s.critC = Math.min(75, s.critC + (s.w === 'yari' ? 8 : 0)); s.aspd = Math.min(80, s.aspd); s.ms = Math.min(45, s.ms); s.cdr = Math.min(50, s.cdr); s.leech = Math.min(8, s.leech); s.area = Math.min(70, s.area);
   s.max = Math.round(100 * Math.pow(1.075, S.lvl - 1) + s.hp);
@@ -30,7 +31,7 @@ function statsOf(eq) {
   s.leg = {}; for (const k in eq) if (eq[k] && eq[k].leg) s.leg[eq[k].leg] = eq[k].rar === 4 ? 1.5 : 1;
   const el = 1 + (s.fire + s.ice + s.volt) / 100;
   s.dps = s.hit * s.spd * (1 + s.critC / 100 * s.critD / 100) * el * (0.7 + 0.3 * (1 + s.skill / 100));
-  s.red = Math.min(0.75, s.arm / (s.arm + 60 * EDMG(Math.max(1, GM.d || S.maxD)) / 17));
+  s.red = Math.min(0.75, s.arm / (s.arm + 60 * EDMG(Math.max(1, GM.d ? GM.pw : S.maxD)) / 17));
   s.tough = s.max / (1 - s.red) + s.regen * 20;
   return s;
 }
@@ -46,31 +47,38 @@ function ring(x, y, r, c, o = {}) { part(Object.assign({ x, y, k: 'ring', r, c, 
 function decal(x, y, c, r) { decals.push({ x, y, c, r, s: rnd(9), t: 0 }); if (decals.length > 130) decals.shift(); }
 
 // ----- 階に入る -----
-function enter(d) {
-  GM.d = d; GM.fl = new Floor(d); GM.t = 0; GM.floorT = 0; GM.kills = 0; GM.streak = 0; GM.streakT = 0; GM.revived = false; GM.bossE = null; GM.flowT = 0; GM.leave = null;
+const bossKey = () => GM.dg === 'well' ? GM.d : GM.dg[0] + GM.d;
+const ilNow = () => Math.max(1, Math.round(GM.pw));
+const potMax = () => S.run ? 4 : 4 + (S.potLv || 0), potPct = () => S.run ? 0.45 : 0.45 + 0.05 * (S.potHp || 0);
+function enter(d, dg = GM.dg) {
+  if (d === 0 && S.bless && S.bless.used) S.bless = null; if (d > 0 && S.bless) S.bless.used = 1;
+  GM.dg = dg; GM.pw = d ? DUNS[dg].pw(d) : 0; GM.d = d; GM.fl = new Floor(d); GM.t = 0; GM.floorT = 0; GM.kills = 0; GM.streak = 0; GM.streakT = 0; GM.revived = false; GM.bossE = null; GM.flowT = 0; GM.leave = null;
   mobs = []; shots = []; zones = []; fires = []; parts = []; texts = []; loot = []; props = []; decals = []; beams = []; clones = [];
   const F = GM.fl, C = r => [(r.x + r.w / 2) * TS, (r.y + r.h / 2) * TS];
   const [sx, sy] = C(F.start);
-  Object.assign(P, { x: sx, y: sy + (d ? 0 : 60), vx: 0, vy: 0, aim: 0, face: 1, ph: 0, atk: 0, atkL: 0, combo: 0, comboT: 0, dash: 0, dashCd: 0, dashN: 1, inv: 1, whirl: 0, asura: 0, dead: 0, cds: [0, 0, 0, 0], pot: 4, potK: 0, buff: null, slow: 0, flash: 0, sure: 0, ki: 50, r: 14 });
+  Object.assign(P, { x: sx, y: sy + (d ? 0 : 60), vx: 0, vy: 0, aim: 0, face: 1, ph: 0, atk: 0, atkL: 0, combo: 0, comboT: 0, dash: 0, dashCd: 0, dashN: 1, inv: 1, whirl: 0, asura: 0, dead: 0, cds: [0, 0, 0, 0], pot: potMax(), potK: 0, buff: null, slow: 0, flash: 0, sure: 0, ki: 50, r: 14 });
   refresh(); P.hp = P.max;
   if (d === 0) {
+    fillReq();
     props.push({ k: 'well', x: 13 * TS, y: 8.6 * TS, r: 34, use: 'well', lb: '古井戸：迷宮へ下りる' }, { k: 'house', x: 7.6 * TS, y: 8.2 * TS, r: 76 }, { k: 'house', x: 18.4 * TS, y: 8.2 * TS, r: 76 },
-      { k: 'smith', x: 7.9 * TS, y: 10.4 * TS, r: 14, use: 'smith', lb: '鍛冶屋 源さん：装備を強くする' }, { k: 'trader', x: 18.1 * TS, y: 10.4 * TS, r: 14, use: 'trader', lb: '行商人 おつる：くじを引く' }, { k: 'fuse', x: 7.6 * TS, y: 15.4 * TS, r: 24, use: 'fuse', lb: '合成屋 九兵衛：同じ格 9 個を上の格にする' }, { k: 'kura', x: 18 * TS, y: 15.8 * TS, r: 44, use: 'box', lb: '倉庫：品を預ける・出す' }, { k: 'torii', x: 13 * TS, y: 18.6 * TS, r: 0, ghost: 1 });
+      { k: 'smith', x: 5.5 * TS, y: 10.5 * TS, r: 14, use: 'smith', lb: '鍛冶屋 源さん：装備を強くする' }, { k: 'trader', x: 20.5 * TS, y: 10.5 * TS, r: 14, use: 'trader', lb: '行商人 おつる：くじを引く' },
+      { k: 'xnpc', n: 'shoya', ph: 'lamp', x: 7.6 * TS, y: 8.95 * TS, r: 14, use: 'shoya', lb: '庄屋の屋敷：話を聞く・依頼' }, { k: 'xnpc', n: 'kusushi', ph: 'lamp', x: 18.4 * TS, y: 8.95 * TS, r: 14, use: 'kusushi', lb: '薬師の家：薬を強くする' }, { k: 'xnpc', n: 'miko', ph: 'shrine', x: 15.7 * TS, y: 18.3 * TS, r: 18, use: 'yashiro', lb: '鳥居の社：出立の加護を願う' }, { k: 'fuse', x: 7.6 * TS, y: 15.4 * TS, r: 24, use: 'fuse', lb: '合成屋 九兵衛：同じ格 9 個を上の格にする' }, { k: 'kura', x: 18 * TS, y: 15.8 * TS, r: 44, use: 'box', lb: '倉庫：品を預ける・出す' }, { k: 'torii', x: 13 * TS, y: 18.6 * TS, r: 0, ghost: 1 });
     for (const [x, y] of [[10.6, 9.4], [15.4, 9.4], [6, 14], [20, 14], [10.6, 16], [15.4, 16]]) props.push({ k: 'lamp', x: x * TS, y: y * TS, r: 8, lit: 1 });
     Snd.music('village');
   } else {
-    S.maxD = Math.max(S.maxD, d);
-    if (F.boss) spawnBoss(); else populate();
+    if (dg === 'well') S.maxD = Math.max(S.maxD, d); else if (dg === 'yomi') S.maxY = Math.max(S.maxY, d); else { S.run.d = d; S.mbest = Math.max(S.mbest, d); }
+    if (F.boss) spawnBoss(); else populate(); reqHit('floor');
     Snd.music(F.boss ? 'boss' : F.z.music); if (F.boss) setTimeout(() => Snd.play('boss'), 300);
   }
   F.reveal(P.x, P.y); GM.camx = P.x; GM.camy = P.y; GM.fade = 1; GM.mapDirty = true;
-  UI.banner(d ? `地下 ${d} 階` : F.z.n, d ? (F.boss ? ENEMY[F.z.boss].n + 'の間' : F.z.n) : '体力が戻った'); save();
+  UI.banner(d ? `${dg === 'well' ? '' : DUNS[dg].n + '　'}地下 ${d} 階` : F.z.n, d ? (F.boss ? GM.bossE.name + 'の間' : F.z.n) : '体力が戻った'); save();
+  if (d && !S.seen[dg + 'in'] && SCENES[dg + 'in']) setTimeout(() => talk(dg + 'in'), 900);
 }
 const spot = (r, m = 1.6) => { for (let i = 0; i < 40; i++) { const x = (r.x + rnd(m, r.w - m)) * TS, y = (r.y + rnd(m, r.h - m)) * TS, F = GM.fl; if (!F.solid(x, y) && !F.solid(x - 26, y) && !F.solid(x + 26, y) && !F.solid(x, y - 26) && !F.solid(x, y + 26)) return [x, y]; } return [(r.x + r.w / 2) * TS, (r.y + r.h / 2) * TS]; };
 function populate() {
   const F = GM.fl, d = GM.d, z = F.z, rs = F.rooms.filter(r => r !== F.start);
   const [ex, ey] = [(F.exit.x + F.exit.w / 2) * TS, (F.exit.y + F.exit.h / 2) * TS]; props.push({ k: 'well', x: ex, y: ey, r: 34, use: 'down', lb: `地下 ${d + 1} 階へ下りる`, lit: 1 });
-  let el = 0; const wantEl = 2 + (d >> 3);
+  let el = 0; const wantEl = Math.min(6, 2 + (Math.round(GM.pw) >> 3));
   for (const r of rs) {
     const n = 4 + ri(0, 3) + Math.min(5, d >> 2), a = pick(z.mobs), b = pick(z.mobs), [cx, cy] = spot(r, 3);
     for (let i = 0; i < n; i++) { let [x, y] = spot(r); x = lerp(x, cx, 0.35); y = lerp(y, cy, 0.35); if (F.solid(x, y)) [x, y] = spot(r); addMob(Math.random() < 0.65 ? a : b, x, y, r.i); }
@@ -81,17 +89,25 @@ function populate() {
   put1('chest', { use: 'chest', lb: '宝箱を開ける' }); if (Math.random() < 0.6) put1('chest', { use: 'chest', lb: '宝箱を開ける' });
   put1('shrine', { use: 'shrine', lb: '祠に祈る' }); if (Math.random() < 0.45) put1('curse', { use: 'curse', lb: '封印の箱：妖怪が湧く。勝てば良い品' });
   if (Math.random() < 0.5) put1('onsen', { use: 'onsen', lb: '湯につかる：体力と薬を全回復', r: 0, lit: 1 });
+  const my = GM.dg === 'mayoi';
+  if (d > 1 && Math.random() < (my ? 0.55 : 0.32)) put1('jar', { use: 'jar', lb: '合成の壺：品の力を移す', n: 3, r: 20, lit: 1 });
+  if (d > 1 && Math.random() < (my ? 0.45 : 0.25)) put1('shop', { use: 'shop', lb: '行商人 おつる：品を買う', r: 14, stock: stock() });
 }
 function addMob(k, x, y, room = -1) {
-  const T = ENEMY[k], d = GM.d;
+  const T = ENEMY[k], d = GM.pw;
   const e = { k, T, x, y, r: T.r, hp: 0, max: 0, dmg: EDMG(d) * T.dmg, spd: T.spd * rnd(0.92, 1.08), st: 'idle', t: 0, cd: rnd(0.3, 1.1), ph: rnd(1), face: pick([-1, 1]), room, frz: 0, chill: 0, burn: 0, burnD: 0, stun: 0, flash: 0, kx: 0, ky: 0, z: 0, af: [], sc: 1, born: 0, wob: rnd(9) };
   e.max = e.hp = EHP(d) * T.hp; mobs.push(e); return e;
 }
 function elite(e) {
-  const ks = Object.keys(EAFF).sort(() => Math.random() - 0.5).slice(0, GM.d > 12 ? 2 : 1); e.af = ks; e.elite = 1; e.sc = 1.38; e.r *= 1.3;
+  const ks = Object.keys(EAFF).sort(() => Math.random() - 0.5).slice(0, GM.pw > 12 ? 2 : 1); e.af = ks; e.elite = 1; e.sc = 1.38; e.r *= 1.3;
   e.max *= ks.includes('stone') ? 8 : 5.5; e.hp = e.max; e.dmg *= ks.includes('might') ? 1.75 : 1.25; if (ks.includes('swift')) e.spd *= 1.5; e.name = ks.map(k => EAFF[k].n).join('・') + 'の' + e.T.n;
 }
-function spawnBoss() { const F = GM.fl, r = F.exit, e = addMob(F.z.boss, (r.x + r.w / 2) * TS, (r.y + 6) * TS, r.i); const lap = Math.floor((GM.d - 1) / 15); e.max *= 1 + lap * 0.15; e.hp = e.max; e.boss = 1; e.name = (lap ? '真・' : '') + e.T.n; GM.bossE = e; }
+function spawnBoss() {
+  const F = GM.fl, r = F.exit, D = DUNS[GM.dg], L = GM.d === D.max ? D.last : null, e = addMob(L ? L.k : F.z.boss, (r.x + r.w / 2) * TS, (r.y + 6) * TS, r.i), lap = Math.floor((GM.d - 1) / 15);
+  e.max *= L ? L.hp : 1 + lap * 0.15; e.hp = e.max; e.boss = 1; GM.bossE = e;
+  if (L) { e.last = L; e.name = L.n; e.sc = L.sc; e.r *= L.sc; e.tint = L.tint; e.xi = L.x; }
+  else e.name = D.pre + (GM.dg === 'well' ? ['', '荒ぶる', '真・', '真・'][Math.min(3, lap)] : lap ? '真・' : '') + e.T.n;
+}
 
 // ----- 当てる -----
 function dealt(e, mul, o = {}) {
@@ -132,25 +148,28 @@ function kill(e) {
   Snd.play('kill'); burst(e.x, e.y, e.boss ? 70 : e.elite ? 26 : 11, [e.T.ink, e.T.ink, '#241a2c', '#fff'], e.boss ? 420 : 230, { life: rnd(0.4, 0.8) });
   ring(e.x, e.y - 10, e.r * 2.2, e.T.ink); decal(e.x, e.y, '#1a1020', e.r * 1.3);
   for (let i = 0; i < (e.boss ? 14 : 2); i++) part({ k: 'soul', x: e.x, y: e.y, z: 14, vx: rnd(-70, 70), vy: rnd(-50, 50), life: 1.3, r: 3.2, c: '#bfe9ff', dr: 0.97 });
-  P.potK++; if (P.potK >= 12) { P.potK = 0; if (P.pot < 4) { P.pot++; text(P.x, P.y - 60, '薬 +1', '#7dffb0', 14); } }
+  P.potK++; if (P.potK >= 12) { P.potK = 0; if (P.pot < potMax()) { P.pot++; text(P.x, P.y - 60, '薬 +1', '#7dffb0', 14); } }
   P.ki = Math.min(100, P.ki + 3);
-  gainXp(EXP(GM.d) * e.T.xp * (e.elite ? 5 : 1) * (1 + Math.min(50, GM.streak) / 100));
-  drops(e);
+  gainXp(EXP(GM.pw) * e.T.xp * (e.elite ? 5 : 1) * (1 + Math.min(50, GM.streak) / 100));
+  drops(e); if (!e.summoned) reqHit('kill', e);
   if (P.st.leg.chizome && Math.random() < 0.3 * P.st.leg.chizome) boom(e.x, e.y, 95, 1.1, 'blood');
   if (e.af.includes('blaze')) zones.push({ sh: 'circle', x: e.x, y: e.y, r: 105, t: 0, dl: 0.9, dmg: e.dmg * 1.5, fx: 'fire' });
-  if (e.boss) { hitstop(0.25); shake(14); Snd.play('boom'); GM.bossE = null; Snd.music(GM.fl.z.music); S.bosses[GM.d] = 1; for (const m of mobs) if (!m.dead && m !== e) hurtMob(m, m.hp + 1); shots = []; zones = []; const r = GM.fl.exit; props.push({ k: 'well', x: (r.x + r.w / 2) * TS, y: (r.y + r.h / 2) * TS, r: 34, use: 'down', lb: `地下 ${GM.d + 1} 階へ下りる`, lit: 1 }); UI.banner(e.name + ' を討ち取った', '井戸が開いた'); save(); }
-  if (e.cursed) { GM.curse.n--; if (GM.curse.n <= 0) { const p = GM.curse.p; p.k = 'chestO'; for (let i = 0; i < 4; i++) dropItem(p.x, p.y, rollItem(GM.d + 1, { rar: i === 0 ? (Math.random() < 0.22 ? 3 : 2) : undefined, bonus: 1.5, mf: P.st.mf })); dropGold(p.x, p.y, 12, 3); GM.curse = null; UI.banner('封印の箱が開いた', ''); } }
+  if (e.boss) { hitstop(0.25); shake(14); Snd.play('boom'); GM.bossE = null; Snd.music(GM.fl.z.music); const bk = bossKey(), first = !S.bosses[bk]; if (GM.dg !== 'mayoi') S.bosses[bk] = 1; for (const m of mobs) if (!m.dead && m !== e) hurtMob(m, m.hp + 1); shots = []; zones = []; const r = GM.fl.exit, X = (r.x + r.w / 2) * TS, Y = (r.y + r.h / 2) * TS;
+    if (e.last) { props.push({ k: 'well', x: X, y: Y, r: 34, use: 'up', lb: '地上へ戻る', lit: 1 }); UI.banner(e.name + ' を討ち取った', DUNS[GM.dg].n + ' 踏破'); cleared(e.last); }
+    else { props.push({ k: 'well', x: X, y: Y, r: 34, use: 'down', lb: `地下 ${GM.d + 1} 階へ下りる`, lit: 1 }); UI.banner(e.name + ' を討ち取った', '井戸が開いた'); const sc = GM.dg + GM.d; if (first && SCENES[sc]) setTimeout(() => talk(sc), 1600); }
+    reqHit('boss'); save(); }
+  if (e.cursed) { GM.curse.n--; if (GM.curse.n <= 0) { const p = GM.curse.p; p.k = 'chestO'; for (let i = 0; i < 4; i++) dropItem(p.x, p.y, rollItem(ilNow() + 1, { rar: i === 0 ? (Math.random() < 0.22 ? 3 : 2) : undefined, bonus: 1.5, mf: P.st.mf })); dropGold(p.x, p.y, 12, 3); GM.curse = null; UI.banner('封印の箱が開いた', ''); } }
 }
 function gainXp(x) {
   S.xp += x; let up = 0; while (S.xp >= NEED(S.lvl)) { S.xp -= NEED(S.lvl); S.lvl++; S.sp++; up++; }
   if (up) { refresh(); P.hp = P.max; Snd.play('level'); ring(P.x, P.y - 20, 150, '#ffe9a0', { life: 0.7 }); burst(P.x, P.y, 34, ['#ffe9a0', '#ffb84a', '#fff'], 260); const nw = Object.keys(SKILLS).find(k => SKILLS[k].lv === S.lvl); UI.toast(`段位 ${S.lvl} に上がった。技の点 +${up}` + (nw ? `。「${SKILLS[nw].n}」を覚えられる` : ''), '#ffe08a'); for (const e of mobs) { const a = Math.hypot(e.x - P.x, e.y - P.y); if (a < 170 && !e.dead) { const g = Math.atan2(e.y - P.y, e.x - P.x); if (!e.T.heavy) { e.kx += Math.cos(g) * 420; e.ky += Math.sin(g) * 420; } } } }
 }
 // ----- 落とし物 -----
-function dropGold(x, y, n, mul = 1) { for (let i = 0; i < n; i++) loot.push({ k: 'gold', v: Math.max(1, Math.round(rnd(2, 5) * mul * Math.pow(1.12, GM.d - 1) * (1 + P.st.gf / 100))), x, y, vx: rnd(-130, 130), vy: rnd(-110, 110), z: 10, vz: rnd(140, 250), t: 0 }); }
+function dropGold(x, y, n, mul = 1) { for (let i = 0; i < n; i++) loot.push({ k: 'gold', v: Math.max(1, Math.round(rnd(2, 5) * mul * Math.pow(1.12, GM.pw - 1) * (1 + P.st.gf / 100))), x, y, vx: rnd(-130, 130), vy: rnd(-110, 110), z: 10, vz: rnd(140, 250), t: 0 }); }
 function dropItem(x, y, it) { loot.push({ k: 'item', it, x, y, vx: rnd(-95, 95), vy: rnd(-80, 80), z: 12, vz: rnd(200, 280), t: 0 }); Snd.play('drop' + Math.min(3, it.rar)); if (it.rar >= 3) { UI.toast(`${RAR[it.rar].n}「${it.n}」が落ちた`, RAR[it.rar].c); shake(5); } }
 function drops(e) {
-  const il = GM.d + (e.elite || e.boss ? 1 : 0), o = { mf: P.st.mf };
-  if (e.boss) { dropGold(e.x, e.y, 26, 4); const first = !S.bosses[GM.d]; for (let i = 0; i < 5; i++) dropItem(e.x, e.y, rollItem(il + 1, { mf: P.st.mf, bonus: 1, rar: i === 0 ? (first || Math.random() < 0.4 ? 3 : 2) : i === 1 ? 2 : undefined })); loot.push({ k: 'shard', v: 12 + GM.d, x: e.x, y: e.y, vx: 40, vy: 60, z: 10, vz: 200, t: 0 }); return; }
+  const il = ilNow() + (e.elite || e.boss ? 1 : 0), o = { mf: P.st.mf };
+  if (e.boss) { dropGold(e.x, e.y, 26, 4); const first = !S.bosses[bossKey()]; for (let i = 0; i < 5; i++) dropItem(e.x, e.y, rollItem(il + 1, { mf: P.st.mf, bonus: 1, rar: i === 0 ? (first || Math.random() < 0.4 ? 3 : 2) : i === 1 ? 2 : undefined })); loot.push({ k: 'shard', v: 12 + ilNow(), x: e.x, y: e.y, vx: 40, vy: 60, z: 10, vz: 200, t: 0 }); return; }
   if (e.elite) { dropGold(e.x, e.y, 7, 2.5); for (let i = ri(1, 2); i > 0; i--) dropItem(e.x, e.y, rollItem(il, { mf: o.mf, bonus: 0.9, rar: i === 1 && Math.random() < 0.35 ? 2 : undefined })); return; }
   if (e.summoned) return;
   if (Math.random() < 0.34) dropGold(e.x, e.y, ri(1, 3)); if (Math.random() < 0.095) dropItem(e.x, e.y, rollItem(il, o)); if (Math.random() < 0.025) loot.push({ k: 'heart', x: e.x, y: e.y, vx: 0, vy: 0, z: 10, vz: 180, t: 0 });
@@ -170,7 +189,7 @@ function heal(v, quiet) { const b = P.hp; P.hp = Math.min(P.max, P.hp + v); if (
 // ----- 受ける -----
 function hurtP(d, src, o = {}) {
   if (P.inv > 0 || P.dash > 0 || P.dead || GM.state !== 'play') return false;
-  d *= (1 - P.st.red) * rnd(0.9, 1.1); if (P.buff && P.buff.k === 'guard') d *= 0.6; if (P.whirl > 0) d *= 0.6;
+  d *= (1 - P.st.red) * rnd(0.9, 1.1); if (P.buff && P.buff.k === 'guard') d *= 0.6; if (S.bless && S.bless.k === 'guard') d *= 0.85; if (P.whirl > 0) d *= 0.6;
   P.hp -= d; P.inv = 0.38; P.flash = 0.16; GM.hurt = 1; text(P.x, P.y - 50, fmt(d), '#ff6a6a', 18); Snd.play('hurt'); shake(5); burst(P.x, P.y, 6, '#ff5a5a', 160);
   if (src && !src.dead && P.st.thorn) hurtMob(src, P.st.thorn * 1.5, {});
   if (src && src.af && src.af.includes('drain')) { src.hp = Math.min(src.max, src.hp + src.max * 0.06); beams.push({ x0: P.x, y0: P.y - 20, x1: src.x, y1: src.y - 20, c: '#ff5a9a', t: 0, life: 0.3 }); }
@@ -189,7 +208,7 @@ function cone(ang, range, arc, mul, o = {}) {
   for (const p of props) if (p.brk && !p.dead) { const dx = p.x - P.x, dy = p.y - P.y, d = Math.hypot(dx, dy); if (d < range + 14 && (d < 34 || Math.abs(adiff(Math.atan2(dy, dx), ang)) < arc / 2 + 0.25)) smash(p); }
   return n;
 }
-function smash(p) { p.dead = 1; Snd.play('pot2'); burst(p.x, p.y, 10, p.k === 'pot' ? ['#9a5f3c', '#e8c890'] : ['#8a6238', '#c89a58'], 170); if (Math.random() < 0.55) dropGold(p.x, p.y, ri(1, 3)); if (Math.random() < 0.05) dropItem(p.x, p.y, rollItem(GM.d, { mf: P.st.mf })); if (Math.random() < 0.05) loot.push({ k: 'heart', x: p.x, y: p.y, vx: 0, vy: 0, z: 10, vz: 180, t: 0 }); }
+function smash(p) { p.dead = 1; Snd.play('pot2'); burst(p.x, p.y, 10, p.k === 'pot' ? ['#9a5f3c', '#e8c890'] : ['#8a6238', '#c89a58'], 170); if (Math.random() < 0.55) dropGold(p.x, p.y, ri(1, 3)); if (Math.random() < 0.05) dropItem(p.x, p.y, rollItem(ilNow(), { mf: P.st.mf })); if (Math.random() < 0.05) loot.push({ k: 'heart', x: p.x, y: p.y, vx: 0, vy: 0, z: 10, vz: 180, t: 0 }); }
 function boom(x, y, r, mul, el, o = {}) {
   r *= 1 + P.st.area / 200; Snd.play('boom'); shake(5); const c = el === 'ice' ? ['#dff6ff', '#8fd4ff'] : el === 'blood' ? ['#ff4a6a', '#a8203a'] : ['#fff0b0', '#ffa03c', '#ff5a2a'];
   ring(x, y, r, c[0], { life: 0.4 }); part({ k: 'flash', x, y, r: r * 1.3, c: c[1], life: 0.25 }); burst(x, y, 18, c, r * 2.6); if (el === 'fire') decal(x, y, '#120808', r * 0.5);
@@ -238,7 +257,7 @@ function cast(i) {
 function update(dt) {
   GM.t += dt; GM.floorT += dt; if (GM.fade > 0) GM.fade -= dt * 1.8; GM.shake *= Math.pow(0.002, dt); if (GM.hurt > 0) GM.hurt -= dt * 3; GM.streakT -= dt; if (GM.streakT <= 0) GM.streak = 0;
   if (P.dead) { P.dead += dt; if (P.dead > 1.4 && GM.state === 'play') { GM.state = 'dead'; UI.dead(); } fx(dt); return; }
-  if (GM.leave) { GM.leave.t -= dt; P.inv = 1; if (GM.leave.t <= 0) { const d = GM.leave.d; GM.leave = null; enter(d); } fx(dt); return; }
+  if (GM.leave) { GM.leave.t -= dt; P.inv = 1; if (GM.leave.t <= 0) { const { d, dg } = GM.leave; GM.leave = null; enter(d, dg || GM.dg); } fx(dt); return; }
   GM.flowT -= dt; if (GM.flowT <= 0) { GM.flowT = 0.25; GM.flow = GM.fl.flow(Math.floor(P.x / TS), Math.floor(P.y / TS), 26); if (GM.fl.reveal(P.x, P.y)) GM.mapDirty = true; }
   player(dt); const act = mobs.filter(e => Math.abs(e.x - P.x) < 1100 && Math.abs(e.y - P.y) < 900); for (const e of act) mob(e, dt, act); mobs = mobs.filter(e => !e.dead);
   proj(dt); zon(dt); lingering(dt); clon(dt); items(dt); fx(dt); usable();
@@ -259,7 +278,7 @@ function player(dt) {
   if (Math.abs(Math.cos(P.aim)) > 0.12) P.face = Math.cos(P.aim) > 0 ? 1 : -1; P.back = Math.sin(P.aim) < -0.62;
   if (P.run && P.dash <= 0 && Math.random() < dt * 7) part({ x: P.x, y: P.y, vx: -P.vx * 0.1, vy: -8, r: rnd(3, 6), c: 'rgba(200,200,210,.35)', life: 0.4, k: 'puff' });
   // 技・薬
-  for (let i = 0; i < 4; i++) { if (inp.sk[i] || inp.tap[i] > 0) { const b = P.cds[i]; cast(i); if (P.cds[i] > b) inp.tap[i] = 0; } if (inp.tap[i] > 0) inp.tap[i] -= dt; } if (inp.atkT > 0) inp.atkT -= dt; if (inp.pot) { inp.pot = 0; if (P.pot > 0 && P.hp < P.max) { P.pot--; heal(P.max * 0.45); Snd.play('pot'); burst(P.x, P.y, 16, ['#7dffb0', '#d8ffe8'], 130); } else Snd.play('no'); }
+  for (let i = 0; i < 4; i++) { if (inp.sk[i] || inp.tap[i] > 0) { const b = P.cds[i]; cast(i); if (P.cds[i] > b) inp.tap[i] = 0; } if (inp.tap[i] > 0) inp.tap[i] -= dt; } if (inp.atkT > 0) inp.atkT -= dt; if (inp.pot) { inp.pot = 0; if (P.pot > 0 && P.hp < P.max) { P.pot--; heal(P.max * potPct()); Snd.play('pot'); burst(P.x, P.y, 16, ['#7dffb0', '#d8ffe8'], 130); } else Snd.play('no'); }
   if (P.whirl > 0) { P.whirl -= dt; const n = Math.floor((1.2 - P.whirl) / 0.15); if (n > P.whN) { P.whN = n; const L = S.sk.whirl, tt = s.leg.tatsu, R = 112 * (1 + s.area / 100) * (tt ? 1 + 0.4 * tt : 1); Snd.play('slash'); cone(0, R, 7, 0.6 + L * 0.09, { skill: 1, kb: tt ? -150 : 60, ki: 0 }); P.whR = R; for (const q of shots) if (!q.own && Math.hypot(q.x - P.x, q.y - P.y) < R) q.dead = 1; } P.atk = 0; return; }
   // 通常攻撃
   if (P.sl) { P.sl.t += dt; if (P.sl.t > 0.2) P.sl = null; }
@@ -284,7 +303,7 @@ function fire(e) {
   e.st = 'rec'; e.t = 0.35; e.cd = e.T.cd * rnd(0.8, 1.25) * (hard ? 0.7 : 1);
   switch (e.act) {
     case 'shot3': for (const q of [-0.22, 0, 0.22]) es(a + q, 235, 'water'); break;
-    case 'fire': es(a, 250, 'ember', { r: 12 }); if (GM.d > 8) es(a + 0.3, 220, 'ember', { r: 10 }), es(a - 0.3, 220, 'ember', { r: 10 }); break;
+    case 'fire': es(a, 250, 'ember', { r: 12 }); if (GM.pw > 8) es(a + 0.3, 220, 'ember', { r: 10 }), es(a - 0.3, 220, 'ember', { r: 10 }); break;
     case 'web': es(a, 270, 'web', { r: 14, slow: 1 }); break;
     case 'fan': { const n = hard ? 11 : 7; for (let i = 0; i < n; i++) es(a + (i - (n - 1) / 2) * 0.17, 250, e.k === 'gama' ? 'water' : 'ember', { r: 11 }); break; }
     case 'ring': { const n = hard ? 22 : 15, o = rnd(1); for (let i = 0; i < n; i++) es(o + i / n * TAU, 175, 'ember', { r: 10, life: 4 }); if (hard) for (let i = 0; i < n; i++) es(o + (i + 0.5) / n * TAU, 125, 'ember', { r: 10, life: 4 }); break; }
@@ -380,11 +399,14 @@ function usable() {
 }
 function use(p) {
   switch (p.use) {
-    case 'well': UI.open('depth'); break; case 'smith': UI.open('smith'); break; case 'trader': UI.open('trader'); break; case 'box': UI.open('box'); break; case 'fuse': UI.open('fuse'); break;
+    case 'well': UI.dgTab = GM.dg === 'mayoi' ? 'well' : GM.dg; UI.open('depth'); break; case 'smith': UI.open('smith'); break;
+    case 'jar': UI.jar = { p, base: null, mat: null }; UI.open('jar'); break; case 'shop': UI.shop = p; UI.open('shop'); break;
+    case 'shoya': UI.open('shoya'); break; case 'kusushi': UI.open('kusushi'); break; case 'yashiro': UI.open('yashiro'); break;
+    case 'up': if (!GM.leave) { if (GM.dg === 'mayoi') { endRun(true); break; } GM.leave = { t: 0.7, d: 0 }; Snd.play('down'); } break; case 'trader': UI.open('trader'); break; case 'box': UI.open('box'); break; case 'fuse': UI.open('fuse'); break;
     case 'down': if (!GM.leave) { GM.leave = { t: 0.7, d: GM.d + 1 }; Snd.play('down'); UI.fade(); } break;
-    case 'chest': p.used = 1; p.k = 'chestO'; Snd.play('equip'); dropGold(p.x, p.y, 8, 2); for (let i = ri(1, 3); i > 0; i--) dropItem(p.x, p.y, rollItem(GM.d, { mf: P.st.mf, bonus: 0.7 })); burst(p.x, p.y, 20, ['#ffd36b', '#fff'], 200); break;
+    case 'chest': p.used = 1; p.k = 'chestO'; Snd.play('equip'); dropGold(p.x, p.y, 8, 2); for (let i = ri(1, 3); i > 0; i--) dropItem(p.x, p.y, rollItem(ilNow(), { mf: P.st.mf, bonus: 0.7 })); burst(p.x, p.y, 20, ['#ffd36b', '#fff'], 200); reqHit('chest'); break;
     case 'curse': { p.used = 1; Snd.play('boss'); shake(8); const n = 9 + Math.min(7, GM.d >> 1); GM.curse = { p, n: 0 }; for (let i = 0; i < n * 3 && GM.curse.n < n; i++) { const g = rnd(TAU), r = rnd(120, 260), x = p.x + Math.cos(g) * r, y = p.y + Math.sin(g) * r * 0.8; if (GM.fl.solid(x, y) || !GM.fl.los(p.x, p.y, x, y)) continue; const e = addMob(pick(GM.fl.z.mobs), x, y, -2); e.st = 'chase'; e.born = 0.5 + rnd(0.6); e.cursed = 1; GM.curse.n++; burst(x, y, 8, ['#8a4ac8', '#2a1040'], 140); } if (GM.curse.n) UI.toast(`妖怪が ${GM.curse.n} 体あらわれた。全部倒すと箱が開く`, '#c79bff'); else { p.used = 0; GM.curse = null; } break; }
     case 'shrine': { p.used = 1; const b = pick([{ k: 'might', n: '剛力の加護：与えるダメージ +50%' }, { k: 'guard', n: '守りの加護：受けるダメージ -40%' }, { k: 'swift', n: '韋駄天の加護：移動速度 +30%' }]); P.buff = { ...b, t: 60 }; heal(P.max * 0.3); Snd.play('level'); ring(P.x, P.y, 120, '#ffe9a0', { life: 0.6 }); UI.toast(b.n + '（60秒）', '#ffe08a'); break; }
-    case 'onsen': p.used = 1; heal(P.max); P.pot = 4; P.ki = 100; Snd.play('pot'); burst(p.x, p.y, 30, ['#fff', '#c8efff'], 150); UI.toast('いい湯だった。体力・気・薬が全部戻った', '#a8e4ff'); break;
+    case 'onsen': p.used = 1; heal(P.max); P.pot = potMax(); P.ki = 100; Snd.play('pot'); burst(p.x, p.y, 30, ['#fff', '#c8efff'], 150); UI.toast('いい湯だった。体力・気・薬が全部戻った', '#a8e4ff'); break;
   }
 }

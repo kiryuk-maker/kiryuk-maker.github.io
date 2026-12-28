@@ -218,6 +218,14 @@ const Art = {
   hand: { '0_0': [187, 148], '0_1': [192, 129], '0_2': [177, 147], '0_3': [183, 133], '1_0': [190, 153], '1_1': [188, 129], '1_2': [187, 155], '1_3': [192, 125], '2_0': [188, 161], '2_1': [184, 163], '2_2': [193, 119],
     A0_0: [233, 49], A0_1: [250, 97], A0_2: [252, 144], A0_3: [233, 205], A1_0: [222, 44], A1_1: [237, 85], A1_2: [245, 131], A1_3: [229, 197] },
   hero: {}, mob: {}, prop: {}, weapon: {}, icons: {}, light: {},
+  // 追加の絵（img/x/名前.webp）。置けばその絵、無ければ null を返して手持ちの絵で代わりに描く。h：ゲーム内での高さ
+  xim: {},
+  xs(n, h) {
+    const k = 'x' + n + '_' + h; if (this.cut[k]) return this.cut[k]; let i = this.xim[n];
+    if (i === undefined) { this.xim[n] = null; const m = new Image(); m.onload = () => { this.xim[n] = m; }; m.onerror = () => { this.xim[n] = false; }; m.src = 'img/x/' + n + '.webp?v=1228'; return null; }
+    if (!i) return null; const z = h / i.height;
+    return this.cut[k] = Object.assign(this.bake(i, 0, 0, i.width, i.height, z, 1), { bx: -i.width * z / 2, by: -i.height * z + 4, bw: i.width * z, bh: i.height * z, top: h });
+  },
   heroF(run, back, p, st) { if (this.im.hero) return st === 'dead' ? this.cell('hero', 2, 3, 74) : st === 'hurt' ? this.cell('hero', 2, 2, 74) : run ? this.cell('hero', back ? 1 : 0, Math.floor(((p % 1) + 1) % 1 * 4), 73) : this.cell('hero', 2, back ? 1 : 0, 74); const n = run ? 10 : 8, i = Math.floor(((p % 1) + 1) % 1 * n), k = (run ? 'r' : 'i') + (back ? 'b' : 'f') + i; return this.hero[k] || (this.hero[k] = sprite([-48, -72, 78, 76], g => hero(g, i / n, run, back))); },
   tier: r => r > 3 ? 2 : r > 1 ? 1 : 0,  // 並・良／稀・伝説／神話
   mobF(k, p, col) { const q0 = MOBS[k]; if (this.im[q0[0]]) return this.cell(q0[0], q0[1], col >= 0 ? col : Math.floor(((p % 1) + 1) % 1 * 2), q0[2]); const Y = YOKAI[k], n = 8, i = Math.floor(((p % 1) + 1) % 1 * n), q = this.mob[k] || (this.mob[k] = []); return q[i] || (q[i] = sprite(Y.box, g => Y.f(g, i / n), { s: Y.s, ink: Y.ink, flat: Y.flat, ol: YOKAI[k].s ? 2 : 1.5 })); },

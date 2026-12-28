@@ -86,16 +86,17 @@ function exportSave() {
 }
 // 読み込んだ中身は、知っている項目だけを取り出して作り直す
 function cleanSave(j) {
-  if (!j || j.v !== 1) return null; const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), num = (v, lo, hi, d = lo) => Number.isFinite(v) ? clamp(v, lo, hi) : d, int = (v, lo, hi, d) => Math.floor(num(v, lo, hi, d)), n = newSave();
+  if (!j || j.v !== 1) return null; if (j.run && j.run.home) j = Object.assign({}, j, j.run.home, { run: null }); const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), num = (v, lo, hi, d = lo) => Number.isFinite(v) ? clamp(v, lo, hi) : d, int = (v, lo, hi, d) => Math.floor(num(v, lo, hi, d)), n = newSave();
   const item = i => {
     if (!i || !has(SLOTS, i.slot) || (i.slot === 'weapon' && !(has(WT, i.w) && i.dmg > 0))) return null;
-    const o = { id: ++itemSeq, slot: i.slot, rar: int(i.rar, 0, 4), il: int(i.il, 1, 9999), st: {}, up: int(i.up, 0, 10), n: String(i.n || '名なし').replace(/[<>&"'`]/g, '').slice(0, 40) };
-    if (i.slot === 'weapon') { o.w = i.w; o.dmg = num(i.dmg, 0, 1e15); } if (i.arm) o.arm = num(i.arm, 0, 1e15); if (has(LEG, i.leg)) o.leg = i.leg; if (has(AFF, i.main)) o.main = i.main; if (i.lk) o.lk = 1; if (i.re) o.re = int(i.re, 0, 9999);
+    const o = { id: ++itemSeq, slot: i.slot, rar: int(i.rar, 0, 4), il: int(i.il, 1, 9999), st: {}, up: int(i.up, 0, 15), n: String(i.n || '名なし').replace(/[<>&"'`]/g, '').slice(0, 40) };
+    if (i.slot === 'weapon') { o.w = i.w; o.dmg = num(i.dmg, 0, 1e15); } if (i.arm) o.arm = num(i.arm, 0, 1e15); if (has(LEG, i.leg)) o.leg = i.leg; if (has(AFF, i.main)) o.main = i.main; if (i.lk) o.lk = 1; if (i.re) o.re = int(i.re, 0, 9999); if (i.meiN) o.meiN = int(i.meiN, 0, 3); if (Array.isArray(i.mei)) o.mei = i.mei.filter(k => has(AFF, k)).slice(0, 3);
     for (const k in i.st || {}) if (has(AFF, k)) o.st[k] = num(i.st[k], 0, 1e15); return o;
   }, list = (a, m) => (Array.isArray(a) ? a : []).map(item).filter(Boolean).slice(0, m);
-  for (const k of ['xp', 'gold', 'shard', 'sp', 'kills', 'deaths', 'best', 'savedAt']) n[k] = num(j[k], 0, 1e15); n.lvl = int(j.lvl, 1, 9999); n.maxD = int(j.maxD, 1, 9999);
+  for (const k of ['xp', 'gold', 'shard', 'sp', 'kills', 'deaths', 'best', 'savedAt']) n[k] = num(j[k], 0, 1e15); n.lvl = int(j.lvl, 1, 9999); n.maxD = int(j.maxD, 1, DUNS.well.max); n.maxY = int(j.maxY, 0, DUNS.yomi.max); n.mbest = int(j.mbest, 0, DUNS.mayoi.max); n.potLv = int(j.potLv, 0, POTC.length); n.potHp = int(j.potHp, 0, HEALC.length);
+  for (const k in j.clr || {}) if (has(DUNS, k)) n.clr[k] = int(j.clr[k], 0, 9999); for (const k in j.seen || {}) if (has(SCENES, k)) n.seen[k] = 1; if (j.bless && has(BLESS, j.bless.k)) n.bless = { k: j.bless.k };
   n.bag = list(j.bag, BAG); n.box = list(j.box, BOX); for (const k in SLOTS) { const i = item(j.eq && j.eq[k]); if (i && i.slot === k) n.eq[k] = i; }
-  for (const k in j.sk || {}) if (has(SKILLS, k)) n.sk[k] = int(j.sk[k], 0, 20); n.bar = [0, 1, 2, 3].map(i => j.bar && has(n.sk, j.bar[i]) ? j.bar[i] : null); for (const k in j.bosses || {}) if (/^\d+$/.test(k)) n.bosses[k] = 1;
+  for (const k in j.sk || {}) if (has(SKILLS, k)) n.sk[k] = int(j.sk[k], 0, 20); n.bar = [0, 1, 2, 3].map(i => j.bar && has(n.sk, j.bar[i]) ? j.bar[i] : null); for (const k in j.bosses || {}) if (/^[ym]?\d+$/.test(k)) n.bosses[k] = 1;
   for (const k in n.opt) if (j.opt && Number.isFinite(j.opt[k])) n.opt[k] = j.opt[k]; n.opt.auto = int(n.opt.auto, 0, 3); return n;
 }
 function importSave() {

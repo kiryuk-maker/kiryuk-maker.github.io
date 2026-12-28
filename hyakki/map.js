@@ -3,7 +3,7 @@
 const TS = 48;
 class Floor {
   constructor(d) {
-    this.d = d; this.z = zoneOf(d); this.boss = d > 0 && d % 5 === 0;
+    this.d = d; this.z = zoneOf(d); this.boss = d > 0 && (d % 5 === 0 || d === DUNS[GM.dg].max);
     this.w = this.h = d === 0 ? 26 : this.boss ? 40 : 62;
     this.g = new Uint8Array(this.w * this.h); this.seen = new Uint8Array(this.w * this.h);
     this.rooms = []; this.chunks = new Map(); this.lamps = [];
@@ -92,7 +92,7 @@ class Floor {
   }
   // 画像の質感で描く。ground は 1 枚 5 マス分、walls は横 5 マス分で繰り返す
   paint(g, x0, y0, N) {
-    const zi = ZONES.indexOf(this.z), Q = 384, tex = (i, j) => { const k = 'g' + i + j; if (!Floor.tex[k]) { const m = document.createElement('canvas'); m.width = m.height = Q; m.getContext('2d').drawImage(Art.im.ground, i * Q, j * Q, Q, Q, 0, 0, Q, Q); Floor.tex[k] = m; } const p = g.createPattern(Floor.tex[k], 'repeat'); p.setTransform(new DOMMatrix().scale(5 * TS / Q)); return p; };
+    const zi = (this.z.art ?? -1), Q = 384, tex = (i, j) => { const k = 'g' + i + j; if (!Floor.tex[k]) { const m = document.createElement('canvas'); m.width = m.height = Q; m.getContext('2d').drawImage(Art.im.ground, i * Q, j * Q, Q, Q, 0, 0, Q, Q); Floor.tex[k] = m; } const p = g.createPattern(Floor.tex[k], 'repeat'); p.setTransform(new DOMMatrix().scale(5 * TS / Q)); return p; };
     const X0 = x0 * TS, Y0 = y0 * TS, L = N * TS, all = fn => { for (let y = y0 - 1; y <= y0 + N; y++) for (let x = x0 - 1; x <= x0 + N; x++) fn(x, y, x * TS, y * TS); };
     g.fillStyle = zi < 0 ? tex(0, 0) : tex(zi, 1); g.fillRect(X0, Y0, L, L);
     if (zi < 0) { // 村の石の道：ふちをぼかして草になじませる
@@ -112,7 +112,7 @@ class Floor {
   }
   h2(x, y, k = 0) { let n = (x * 374761393 + y * 668265263 + k * 982451653 + this.d * 7919) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
   tile(g, x, y) {
-    const z = this.z, X = x * TS, Y = y * TS, h = (k = 0) => this.h2(x, y, k), zi = ZONES.indexOf(z);
+    const z = this.z, X = x * TS, Y = y * TS, h = (k = 0) => this.h2(x, y, k), zi = z.art ?? -1;
     if (this.at(x, y)) {
       g.fillStyle = z.floor[Math.floor(h() * 3)]; g.fillRect(X, Y, TS + 0.6, TS + 0.6);
       if (this.d === 0) {
