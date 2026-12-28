@@ -15,9 +15,11 @@
     if (m = /^([A-Z])(\d?)「(.*)」$/.exec(s)) L.push({ t: 'say', w: m[1], f: m[2], s: '「' + m[3] + '」', c });
     else L.push({ t: 'say', s, c });
   }
-  // ---- 記録 ----
-  const store = Object.assign({ ends: [], read: {}, save: null, set: { sp: 2, m: 0.5, s: 0.7 } }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
-  const dir = () => G.arts && store.set.art ? G.arts[store.set.art].dir : 'img';
+  // ---- 記録 ----（bads＝途中で終わった所。config.js に bads がある作品だけ使う）
+  const store = Object.assign({ ends: [], bads: [], read: {}, save: null, set: { sp: 2, m: 0.5, s: 0.7 } }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  // artLock がある作品は、結末をひとつ見るまで2つめの絵柄を選べない
+  const artOpen = () => !!G.arts && (!G.artLock || store.ends.length > 0);
+  const dir = () => artOpen() && store.set.art ? G.arts[store.set.art].dir : 'img';
   const put = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   // ---- 声：voice.js の一覧にある台詞だけ鳴らす ----
@@ -68,7 +70,7 @@
     else if (k === 'time') S.time = a.join(' '); else if (k === 'bgm') S.bgm = a[0]; else if (k === 'amb') S.amb = a[0];
     else if (k === 'se') { if (!skip) Snd.play(a[0]); } else if (k === 'set') S.f[a[0]] = 1; else if (k === 'add') S.f[a[0]] = (S.f[a[0]] || 0) + 1; else if (k === 'memo') memoAdd(a[0]);
     else if (k === 'goto') S.pc = AT[a[0]]; else if (k === 'if') { if (cond(a[0])) S.pc = AT[a[1]]; }
-    else if (k === 'end') { ending(+a[0]); return true; }
+    else if (k === 'end' || k === 'bad') { ending(+a[0], k === 'bad'); return true; }
   }
   function say(l) {
     if (l.f && S.on[l.w] && +l.f) S.on[l.w] = +l.f;
@@ -102,13 +104,16 @@
   const screen = n => { ['title', 'end'].forEach(i => $('#' + i).classList.toggle('hide', i !== n)); $('#play').classList.toggle('hide', !!n); };
   function title() {
     stop(); setAuto(false); playing = false; screen('title'); Snd.bgm('title'); Snd.amb('none');
-    $('#cont').classList.toggle('hide', !store.save); $('#el').innerHTML = ENDS.map((e, i) => { const g = store.ends.includes(i + 1); return `<li class="${g ? 'g' : ''}"><b>${i + 1}</b><span>${g ? e[0] : '　'}</span><small>${g ? '済' : store.ends.length ? e[1] : ''}</small></li>`; }).join('');
+    $('#cont').classList.toggle('hide', !store.save); $('#el').innerHTML = ENDS.map((e, i) => { const g = store.ends.includes(i + 1); return `<li class="${g ? 'g' : ''}"><b>${i + 1}</b><span>${g ? e[0] : '　'}</span><small>${g ? '済' : store.ends.length ? e[1] : ''}</small></li>`; }).join('')
+      + (G.bads || []).map((e, i) => { const g = store.bads.includes(i + 1); return `<li class="bad ${g ? 'g' : ''}"><b>×</b><span>${g ? e[0] : '　'}</span><small>${g ? '途中で終わり' : store.ends.length ? e[1] : ''}</small></li>`; }).join('');
+    artBtn();
   }
   function start(s) { Snd.init(); log = []; S = s ? { ...fresh(), ...JSON.parse(JSON.stringify(s)) } : fresh(); playing = true; $('#bg').innerHTML = ''; screen(''); stage(true); run(); }
-  function ending(n) {
-    stop(); setAuto(false); playing = false; if (!store.ends.includes(n)) store.ends.push(n); store.save = null; put(); Snd.play('stamp');
-    $('#end').style.backgroundImage = `url(${dir()}/cg_${S.cg || 'ed' + n}.webp)`; $('#en').textContent = '結末 ' + n; $('#et').textContent = ENDS[n - 1][0];
-    const r = store.ends.length; $('#es').textContent = r === ENDS.length ? 'すべての結末を見ました。' : `見た結末　${r} / ${ENDS.length}`; screen('end');
+  function ending(n, bad) {
+    const was = artOpen(), got = bad ? store.bads : store.ends;
+    stop(); setAuto(false); playing = false; if (!got.includes(n)) got.push(n); store.save = null; put(); Snd.play('stamp'); document.body.classList.toggle('badend', !!bad);
+    $('#end').style.backgroundImage = `url(${dir()}/cg_${S.cg || (bad ? 'bad' : 'ed') + n}.webp)`; $('#en').textContent = bad ? '途中で終わり' : '結末 ' + n; $('#et').textContent = (bad ? G.bads : ENDS)[n - 1][0];
+    const r = store.ends.length; $('#es').textContent = r === ENDS.length ? 'すべての結末を見ました。' : `見た結末　${r} / ${ENDS.length}`; if (!was && artOpen()) $('#es').textContent += '　' + G.artLock; artBtn(); screen('end');
   }
   // ---- 重ねて開く画面 ----
   const open = () => !$('#ov').classList.contains('hide');
@@ -119,7 +124,7 @@
   function backlog() { over('履歴', '<div class="log">' + log.map(([n, s]) => `<p class="${n ? '' : 'n'}">${n ? `<b>${n}</b>` : ''}<span>${esc(s)}</span></p>`).join('') + '</div>'); const c = $('#oc'); c.scrollTop = c.scrollHeight; }
   function config() {
     over('設定', `<label><span>文字の速さ</span><input id="s0" type="range" min="0" max="4" step="1" value="${store.set.sp}"></label><label><span>音楽</span><input id="s1" type="range" min="0" max="1" step=".05" value="${store.set.m}"></label><label><span>効果音</span><input id="s2" type="range" min="0" max="1" step=".05" value="${store.set.s}"></label>${Object.keys(VO).length ? `<label><span>声</span><input id="s3" type="range" min="0" max="1" step=".05" value="${store.set.v ?? 0.8}"></label>` : ''}
-    ${G.arts ? `<div class="art"><span>絵柄</span>${G.arts.map((a, i) => `<button data-i="${i}" class="${(store.set.art || 0) === i ? 'act' : ''}">${a.name}</button>`).join('')}</div>` : ''}
+    ${G.arts && !artOpen() ? '<div class="art"><span>絵柄</span><small>結末をひとつ見ると、もうひとつ選べます。</small></div>' : G.arts ? `<div class="art"><span>絵柄</span>${G.arts.map((a, i) => `<button data-i="${i}" class="${(store.set.art || 0) === i ? 'act' : ''}">${a.name}</button>`).join('')}</div>` : ''}
     <h3>操作</h3><dl><dt>クリック・Space・Enter</dt><dd>次へ</dd><dt>1〜4・↑↓</dt><dd>選択肢</dd><dt>A</dt><dd>自動で進める</dd><dt>S（Ctrl 長押し）</dt><dd>読んだ所をとばす</dd><dt>M</dt><dd>${G.memoName}</dd><dt>L・上ホイール</dt><dd>履歴</dd><dt>B</dt><dd>前の選択肢へ戻る</dd></dl>${playing ? '<p><button id="gt">題名へ戻る</button>　続きは自動で残ります。</p>' : ''}`);
     $('#oc').querySelectorAll('.art button').forEach(b => b.onclick = () => { store.set.art = +b.dataset.i; put(); art(); $('#oc').querySelectorAll('.art button').forEach(x => x.classList.toggle('act', x === b)); });
     ['sp', 'm', 's'].forEach((k, i) => $('#s' + i).oninput = e => { store.set[k] = +e.target.value; put(); Snd.setVol(store.set); if (i === 2) Snd.play('pick'); }); if ($('#s3')) $('#s3').oninput = e => { store.set.v = vo.volume = +e.target.value; put(); if (!store.set.v) hush(); }; if ($('#gt')) $('#gt').onclick = () => { close(); title(); };
@@ -127,7 +132,7 @@
   // ---- 入力 ----
   $('#play').addEventListener('click', e => { if (!e.target.closest('button')) { if (skip) setSkip(false); else next(); } });
   $('#play').addEventListener('wheel', e => { if (e.deltaY < -20 && !open()) backlog(); }, { passive: true });
-  const act = { new: () => start(), cont: () => start(store.save), conf: config, auto: () => setAuto(!auto), skip: () => setSkip(!skip), memo, log: backlog, undo, back: title, redo: undo };
+  const act = { new: () => start(), cont: () => start(store.save), conf: config, auto: () => setAuto(!auto), skip: () => setSkip(!skip), memo, log: backlog, undo, back: title, redo: undo, art: () => artNext() };
   document.querySelectorAll('[data-a]').forEach(b => b.onclick = e => { e.stopPropagation(); Snd.init(); b.blur(); act[b.dataset.a](); });
   $('#ov').onclick = e => { if (e.target.id === 'ov' || e.target.closest('.x')) close(); };
   addEventListener('keydown', e => {
@@ -145,7 +150,10 @@
   // 先読み
   let preN = 0;
   function preload() { const id = ++preN, q = G.preload.slice(); (function go() { const n = id === preN && q.shift(); if (n) { const i = new Image(); i.onload = i.onerror = go; i.src = `${dir()}/${n}.webp`; } })(); }
-  function art() { $('#title').style.backgroundImage = `url(${dir()}/title.webp)`; document.body.classList.toggle('alt', !!store.set.art); if (playing) { $('#bg').innerHTML = ''; stage(true); } preload(); }
+  // 題名・結末の画面に絵柄の切り替えボタン（data-a="art"）を置いた作品用
+  function artBtn() { document.querySelectorAll('[data-a=art]').forEach(b => { b.classList.toggle('hide', !artOpen()); b.textContent = '絵柄：' + G.arts[store.set.art || 0].name; }); }
+  function artNext() { store.set.art = ((store.set.art || 0) + 1) % G.arts.length; put(); const e = $('#end'), n = dir(); e.style.backgroundImage = e.style.backgroundImage.replace(/(\("?)[^\/("]+\//, `$1${n}/`); art(); artBtn(); }
+  function art() { $('#title').style.backgroundImage = `url(${dir()}/title.webp)`; document.body.classList.toggle('alt', dir() !== 'img'); if (playing) { $('#bg').innerHTML = ''; stage(true); } preload(); }
   art();
   if (/debug/.test(location.search)) window.__k = { L, AT, store, get S() { return S; }, start, undo, cond, act, ENDS, fill };
 })();

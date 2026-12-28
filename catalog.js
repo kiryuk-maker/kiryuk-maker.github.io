@@ -21,6 +21,8 @@ export const ITEMS = [
     title: '橋はまだ落ちていない', color: '#e4321b', desc: '台風の夜のラジオ局に「橋が落ちた」と電話が来る', meta: '10〜15分・結末7' },
   { id: 'konoko', group: 'novel', url: '/konoko/', thumb: 'konoko', added: '2026-12-28',
     title: 'この子は町にいません', color: '#0b86c4', desc: 'AIで作った観光ポスターの女の子が、電車で来た', meta: '10〜15分・結末7' },
+  { id: 'rokkan', group: 'novel', url: '/rokkan/', thumb: 'rokkan', added: '2026-12-28',
+    title: '六巻目を見ましたか', color: '#a5321f', desc: '今夜で閉まる映画館。上映中に、最後の巻がないと気づく', meta: '15〜25分・結末6' },
   { id: 'hyakki', group: 'action', url: '/hyakki/', thumb: 'hyakki', added: '2026-12-27',
     title: '百鬼くだり', color: '#d8392f', desc: '古井戸を下りて妖怪を斬る。装備を集めて強くなる', meta: '続きから遊べる' },
   { id: 'touge', group: 'action', url: '/touge/', thumb: 'touge', best: 'vrmini.touge', time: true, heavy: 'touge', added: '2026-12-27',

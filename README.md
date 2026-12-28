@@ -18,5 +18,6 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC�
 - `yuyado/` … スマホ・PC 向けの湯温パズル「妖怪湯宿 ゆけむり大繁盛」（VR 不要、ライブラリなし）。`sim.js` が規則（node でも動く）、`game.js` が画面と入力、`sound.js` が音。企画と絵は GPT、実装は Claude
 - `kaikei/` … スマホ・PC 向けノベルゲーム「一万七千四百円、足りない」（VR 不要、ライブラリなし）。`story.js` が本文と分岐、`game.js` が進行と画面、`sound.js` が音。絵と本文の査読は GPT、物語と実装は Claude
 - `kotsutsubo/`・`hashi/`・`konoko/` … 同じ町を舞台にしたノベルゲーム「骨壺は三両目」「橋はまだ落ちていない」「この子は町にいません」（結末は各 7）。`story.js` が本文と分岐、`config.js` が人物・結末・曲、`voice.js` が声の一覧（いまは空）。進行・音・骨組みの CSS は `novel/` で共用。前の 2 作は設定で絵柄を手描き風（`img/`）と AI 風（`img_ai/`）に切り替えられる。絵と査読は GPT、物語と実装は Claude
+- `rokkan/` … 同じ町のノベルゲーム「六巻目を見ましたか」（結末 6、途中で終わり 3）。作りは上の 3 作と同じで `novel/` を使う。絵は切り絵（`img/`）と AI 風（`img_ai/`）で、AI 風は結末をひとつ見ると選べる（`config.js` の `artLock`）。途中で終わる所は `bads` と `@bad`。`soukan.html` は人物の相関図で、結末を見る前と後で中身が変わる。絵と査読は GPT、物語と実装は Claude
 - 曲 … `kit/songs.js` にゲームごとの譜面、`kit/inst.js` に楽器の波形を作る計算（別スレッドで作る）。音源ファイルは使っていない。`makeAudio({ song: '名前' })` で鳴る
 - `resonance-grid/` … スマホ・PC 向け RESONANCE GRID の配布用 Web ビルド（VR 不要）

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>六巻目を見ましたか</title><link rel="stylesheet" href="../novel/base.css">
+<style>
+/* 切り絵：黒い紙のふち、かさなった紙の影。色は墨・藍・れんが・からし・生成り */
+:root{--back:#14182b;--pap:#f3e6c8;--ink:#1a1613;--red:#a5321f;--ai:#232c55;--kara:#d9982b;--font:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+.chr.dim{filter:brightness(.68) saturate(.8)}
+#tm{background:var(--ai);color:var(--pap);border:3px solid var(--ink);box-shadow:3px 3px 0 #0007;font-variant-numeric:tabular-nums}
+#bar button,#hm{background:var(--ink);color:var(--pap);box-shadow:2px 2px 0 #0007}#bar button:hover,#bar .act{background:var(--red)}
+#box{background:var(--pap);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--red),7px 8px 0 4px #0008;padding-top:22px}
+#nm{top:-25px;background:var(--red);color:#fff6e0;border:4px solid var(--ink);box-shadow:3px 3px 0 #0006}
+#box.nar{box-shadow:0 0 0 4px var(--ai),7px 8px 0 4px #0008}
+.wF #nm,.wM #nm{background:var(--red)}.wK #nm,.wU #nm,.wA #nm{background:var(--ai)}.wS #nm,.wJ #nm,.wY #nm,.wN #nm{background:var(--kara);color:var(--ink)}
+#box.wC,#box.wD{background:#1a1613;color:#ece7dc;box-shadow:0 0 0 4px #8d877b,7px 8px 0 4px #0008}.wC #nm,.wD #nm{background:#ece7dc;color:#1a1613}
+#ch button{background:var(--pap);border:4px solid var(--ink);box-shadow:4px 5px 0 #0008}#ch i{background:var(--ink);color:var(--pap)}#ch button:hover,#ch button:focus-visible{background:var(--kara);outline:0}#ch button:hover i,#ch button:focus-visible i{background:var(--red)}
+#card,#end>div,#ov>div{background:var(--pap);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--red),8px 9px 0 4px #0008}
+h1{font-weight:700;letter-spacing:.02em;border-bottom:4px solid var(--ink);padding-bottom:10px}
+.mn button,.mn a{border:3px solid var(--ink);background:#fff6e0;box-shadow:3px 3px 0 #0005;color:inherit;text-decoration:none;padding:7px 16px;min-height:46px;font-size:16px;line-height:1.7}.mn button:hover,.mn a:hover{background:var(--kara)}.mn .go{background:var(--red);color:#fff6e0}.mn .go:hover{background:#c4432d}
+#el{border-top:2px solid var(--ink)}#el li{border-bottom:1px dashed #1a161366}#el .g small{background:var(--ai);color:var(--pap);padding:0 8px;opacity:1}#el .bad b{color:#5c5348}#el .bad{font-size:14px}#el .bad.g small{background:#5c5348}
+#et{font-weight:700}.badend #end>div{box-shadow:0 0 0 4px #5c5348,8px 9px 0 4px #0008}.badend #en{color:#5c5348}
+#ov h2{font-weight:700;border-bottom:4px solid var(--ink)}#ov .x{border:3px solid var(--ink);background:#fff6e0}h3{font-weight:700}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px dashed #1a161366;padding:9px 8px;text-align:left;vertical-align:top}th{white-space:nowrap;color:var(--red)}
+.log p{border-bottom:1px dashed #1a161344}.log .n{color:#5a4d3f}
+/* AI風のときは、紙ではなく、つやのある箱にする */
+.alt #box,.alt #card,.alt #end>div{border-width:1px;border-color:#f7d58a;border-radius:14px;background:#10131fe8;color:#f8efdc;box-shadow:0 0 24px #f7b95a55}.alt #nm{border-width:1px;border-color:#f7d58a;border-radius:99px;box-shadow:none;top:-20px}
+.alt #ch button{border:1px solid #f7d58a;border-radius:12px;background:#10131fee;color:#f8efdc;box-shadow:0 0 14px #f7b95a44}.alt #ch button:hover,.alt #ch button:focus-visible{background:#6b3a1c}.alt #card h1,.alt #el{border-color:#f7d58a}.alt #el li{border-color:#f8efdc33}.alt .mn button,.alt .mn a{color:#1a1613}.alt .mn .go{color:#fff6e0}.alt #el b,.alt #en{color:#ffb84d}
+@media(max-width:700px){#el .bad{font-size:13.5px}}
+</style></head><body>
+<div id="play" class="hide"><div id="bg"></div><div id="chrs"></div><div id="tm"></div>
+<div id="bar"><button id="note" data-a="memo">控え</button><button data-a="log">履歴</button><button id="undo" data-a="undo">選択へ戻る</button><button id="auto" data-a="auto">自動</button><button id="skip" data-a="skip">既読とばし</button><button data-a="conf">設定</button></div>
+<div id="ch"></div><div id="box"><div id="nm"></div><div id="tx"></div></div></div>
+<div id="title"><a id="hm" href="../">ホームへ</a><div id="card"><h1><span>六巻目を</span><span>見ましたか</span></h1><p>今夜で閉まる町の映画館。最後の上映中に六巻目の缶をあけたら、入っていたのは浪曲のレコードだった。五巻目が終わるまでに、なんとかしないといけない。</p>
+<div class="mn"><button class="go" id="cont" data-a="cont">続きから</button><button data-a="new">はじめから</button><button data-a="conf">設定</button><a href="soukan.html">相関図</a><button data-a="art" class="hide"></button></div><ol id="el"></ol></div></div>
+<div id="end" class="hide"><div><div id="en"></div><div id="et"></div><p id="es"></p><div class="mn"><button class="go" data-a="redo">最後の選択へ戻る</button><button data-a="back">題名へ</button><button data-a="art" class="hide"></button></div></div></div>
+<div id="ov" class="hide"><div role="dialog" aria-modal="true"><h2></h2><button class="x">閉じる</button><div id="oc"></div></div></div>
+<script src="config.js"></script><script src="story.js"></script><script src="voice.js"></script><script src="../novel/sound.js"></script><script src="../novel/engine.js"></script>
+</body></html>

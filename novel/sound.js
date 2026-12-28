@@ -57,8 +57,9 @@ const Snd = (() => {
     if (n === 'none') return;
     const g = ac.createGain(); g.connect(ambG);
     if (n === 'clock') { g.gain.value = 1; ambNodes.push({ g, iv: setInterval(() => ac.state === 'running' && nz(2600, 2200, 0.025, 0.25, 0, 'bandpass', g), 1000) }); return; }
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; s.loop = true; const A = { water: ['bandpass', 1500, 0.5, 0.3], rain: ['bandpass', 1100, 0.3, 0.3], rainin: ['lowpass', 520, 0.3, 0.3], river: ['lowpass', 380, 0.4, 0.9], train: ['lowpass', 170, 0.6, 0.8], hiss: ['highpass', 4800, 0.4, 0.03] }[n] || ['bandpass', 420, 0.7, 0.12]; f.type = A[0]; f.frequency.value = A[1]; f.Q.value = A[2];
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(); s.buffer = noise; s.loop = true; const A = { water: ['bandpass', 1500, 0.5, 0.3], rain: ['bandpass', 1100, 0.3, 0.3], rainin: ['lowpass', 520, 0.3, 0.3], river: ['lowpass', 380, 0.4, 0.9], train: ['lowpass', 170, 0.6, 0.8], proj: ['bandpass', 900, 0.4, 0.07], crowd: ['bandpass', 520, 0.9, 0.22], hiss: ['highpass', 4800, 0.4, 0.03] }[n] || ['bandpass', 420, 0.7, 0.12]; f.type = A[0]; f.frequency.value = A[1]; f.Q.value = A[2];
     if (n === 'train') ambNodes.push({ g, iv: setInterval(() => { if (ac.state === 'running') [0, 0.16].forEach(d => nz(260, 110, 0.09, 0.9, d, 'lowpass', g)); }, 1300) });
+    if (n === 'proj') ambNodes.push({ g, iv: setInterval(() => ac.state === 'running' && nz(1500, 900, 0.018, 0.5, 0, 'bandpass', g), 84) });
     g.gain.value = 0; g.gain.setTargetAtTime(A[3], ac.currentTime, 0.4); s.connect(f); f.connect(g); s.start(); ambNodes.push({ g, s });
   }
   function nz(f0, f1, d, v, dl = 0, type = 'bandpass', out = sfx) { const t = ac.currentTime + dl, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = type; f.Q.value = 1.1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + d + 0.03); }
@@ -75,6 +76,11 @@ const Snd = (() => {
     crunch: () => [0, 0.09, 0.15].forEach(d => nz(2600, 1200, 0.05, 0.5, d)),
     rattle: () => [0, 0.11, 0.24, 0.31].forEach(d => nz(1300, 500, 0.06, 0.6, d)),
     collapse: () => { tone(70, 2.4, 0.9, 0, 'sine', 28); nz(300, 60, 2.6, 1, 0, 'lowpass'); [0.2, 0.7, 1.1].forEach(d => { tone(190, 1.1, 0.14, d, 'sawtooth', 120); nz(900, 200, 0.5, 0.6, d); }); },
+    reel: () => { for (let i = 0; i < 12; i++) nz(1700, 900, 0.03, 0.35, i * (0.09 - i * 0.004)); nz(400, 900, 0.7, 0.25); },
+    flap: () => { for (let i = 0; i < 9; i++) nz(2300, 700, 0.045, 0.5, i * 0.13); },
+    cue: () => { tone(1568, 0.5, 0.12); tone(2350, 0.25, 0.05); },
+    clap: () => { for (let i = 0; i < 46; i++) nz(1500 + Math.random() * 900, 800, 0.03, 0.12 + Math.random() * 0.2, Math.random() * 1.9); },
+    whistle: () => { [[466, 0], [554, 3], [698, -4]].forEach(([f, c]) => { tone(f * 0.97, 0.12, 0.02, 0, 'triangle', f); tone(f, 1.7, 0.13, 0.08, 'triangle', f * 0.985 + c * 0.1); }); nz(1800, 1500, 1.6, 0.1); },
     off: () => { nz(1200, 200, 0.12, 0.8, 0, 'lowpass'); tone(240, 0.6, 0.2, 0, 'sine', 40); },
     coin: () => [0, 0.09, 0.17, 0.3].forEach(d => coin(d)),
     roll: () => { tone(150, 0.16, 0.7, 0, 'sine', 70); nz(500, 200, 0.12, 0.7, 0, 'lowpass'); [0.02, 0.05, 0.09].forEach(d => coin(d, 0.7)); },
