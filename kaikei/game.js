@@ -34,6 +34,12 @@
   const store = Object.assign({ ends: [], read: {}, save: null, set: { sp: 2, m: 0.5, s: 0.7 } }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   const put = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  // ---- 声：voice.js の一覧にある台詞だけ鳴らす ----
+  const VO = window.VOICE || {}, vo = new Audio(); let voOn = false;
+  vo.onended = vo.onerror = () => { voOn = false; };
+  const hush = () => { voOn = false; vo.pause(); };
+  function speak(w, s) { hush(); const f = w && VO[w + s.slice(1, -1)], v = store.set.v ?? 0.8; if (!f || skip || !v) return; vo.src = `voice/${f}.mp3`; vo.volume = v; voOn = true; const p = vo.play(); if (p) p.catch(() => { if (vo.src.endsWith(f + '.mp3')) voOn = false; }); }
+  const arm = ms => { clearTimeout(timer); timer = setTimeout(() => voOn ? arm(300) : next(), ms); };
   let S, log = [], playing = false, typing = null, waiting = null, auto = false, skip = false, timer = 0, nowSay = null;
   const fresh = () => ({ pc: 0, f: {}, memo: [], bg: 'black', cg: '', on: {}, time: '17:20', bgm: 'none', amb: 'none', back: [] });
   const has = k => !!S.f[k], cnt = () => ['N', 'M', 'K'].filter(has).length, vis = () => ['vN', 'vM', 'vK'].filter(has).length;
@@ -89,8 +95,8 @@
     log.push([l.w ? NAME[l.w] : '', s]); if (log.length > 300) log.shift();
     S.last = s; store.save = snap(); store.read[id] = 1; put();
     const T = $('#tx'); T.textContent = ''; const all = [...s].map(c => { const e = document.createElement('span'); e.textContent = c; T.append(e); return e; });
-    $('#box').classList.remove('done'); nowSay = s;
-    const fin = () => { cancelAnimationFrame(typing); clearTimeout(tail); typing = null; all.forEach(e => e.className = 'v'); $('#box').classList.add('done'); waiting = () => { S.pc++; run(); }; if (skip) timer = setTimeout(next, 45); else if (auto) timer = setTimeout(next, 900 + s.length * 75); };
+    $('#box').classList.remove('done'); nowSay = s; speak(l.w, s);
+    const fin = () => { cancelAnimationFrame(typing); clearTimeout(tail); typing = null; all.forEach(e => e.className = 'v'); $('#box').classList.add('done'); waiting = () => { S.pc++; run(); }; if (skip) timer = setTimeout(next, 45); else if (auto) arm(900 + s.length * 75); };
     let tail = 0; if (skip || store.set.sp > 3) return fin();
     const cps = [18, 28, 42, 70][store.set.sp] || 42, times = []; let t = 0; for (const c of s) { times.push(t); t += /[。？！]/.test(c) ? 220 : c === '、' ? 110 : 1000 / cps; }
     const t0 = performance.now(); let i = 0; typing = 1; const f = n => { while (i < all.length && times[i] <= n - t0) all[i++].className = 'v'; if (i >= all.length) fin(); else typing = requestAnimationFrame(f); }; typing = requestAnimationFrame(f); tail = setTimeout(() => typing && fin(), t + 400);
@@ -100,15 +106,15 @@
   function next() { if (!playing || open()) return; if (typing) return finish(); if (waiting) { const w = waiting; waiting = null; clearTimeout(timer); w(); } }
   const snap = () => JSON.parse(JSON.stringify({ ...S, back: S.back }));
   function choice(l) {
-    setSkip(false); stage(); speaker(null); store.save = snap(); put();
+    hush(); setSkip(false); stage(); speaker(null); store.save = snap(); put();
     const o = l.o.filter(x => cond(x.c)); $('#ch').innerHTML = ''; $('#box').className = 'nar done ask'; $('#nm').textContent = ''; $('#tx').innerHTML = '<span class="v"></span>'; $('#tx').firstChild.textContent = S.last || '';
     o.forEach((x, i) => { const b = document.createElement('button'); b.innerHTML = `<i>${i + 1}</i><span>${x.s}</span>`; b.onclick = () => { Snd.play('pick'); const p = snap(); delete p.back; S.back.push(p); if (S.back.length > 12) S.back.shift(); log.push(['選択', x.s]); $('#ch').innerHTML = ''; S.pc = AT[x.to]; run(); }; $('#ch').append(b); });
     $('#undo').disabled = !S.back.length; if (matchMedia('(hover:hover)').matches) $('#ch button').focus({ preventScroll: true });
   }
   function undo() { if (!S.back.length) return; const b = S.back.slice(), p = b.pop(); stop(); S = { ...p, back: b }; playing = true; screen(''); run(); stage(true); }
-  function stop() { cancelAnimationFrame(typing); typing = null; waiting = null; clearTimeout(timer); setSkip(false); }
-  function setSkip(v) { skip = v; $('#skip').classList.toggle('act', !!v); if (v) { if (typing) finish(); else if (waiting) next(); } }
-  function setAuto(v) { auto = v; $('#auto').classList.toggle('act', v); if (v && waiting) timer = setTimeout(next, 700); else clearTimeout(timer); }
+  function stop() { hush(); cancelAnimationFrame(typing); typing = null; waiting = null; clearTimeout(timer); setSkip(false); }
+  function setSkip(v) { skip = v; if (v) hush(); $('#skip').classList.toggle('act', !!v); if (v) { if (typing) finish(); else if (waiting) next(); } }
+  function setAuto(v) { auto = v; $('#auto').classList.toggle('act', v); if (v && waiting) arm(700); else clearTimeout(timer); }
   // ---- 題字・結末 ----
   const screen = n => { ['title', 'end'].forEach(i => $('#' + i).classList.toggle('hide', i !== n)); $('#play').classList.toggle('hide', !!n); };
   function title() {
@@ -124,7 +130,7 @@
   // ---- 重ねて開く画面 ----
   const open = () => !$('#ov').classList.contains('hide');
   function over(h, html) { clearTimeout(timer); $('#ov h2').textContent = h; $('#oc').innerHTML = html; $('#ov').classList.remove('hide'); $('#ov .x').focus({ preventScroll: true }); Snd.play('paper'); }
-  function close() { $('#ov').classList.add('hide'); if (playing && waiting && auto) timer = setTimeout(next, 700); }
+  function close() { $('#ov').classList.add('hide'); if (playing && waiting && auto) arm(700); }
   const esc = s => s.replace(/</g, '&lt;');
   function memo() {
     const yen = n => n.toLocaleString(), rows = ['N', 'M', 'K', 'J'].filter(k => S.memo.includes(k)), base = S.memo.includes('base'), left = 17400 - rows.reduce((a, k) => a + PART[k], 0);
@@ -133,9 +139,9 @@
   }
   function backlog() { over('履歴', '<div class="log">' + log.map(([n, s]) => `<p class="${n ? '' : 'n'}">${n ? `<b>${n}</b>` : ''}<span>${esc(s)}</span></p>`).join('') + '</div>'); const c = $('#oc'); c.scrollTop = c.scrollHeight; }
   function config() {
-    over('設定', `<label><span>文字の速さ</span><input id="s0" type="range" min="0" max="4" step="1" value="${store.set.sp}"></label><label><span>音楽</span><input id="s1" type="range" min="0" max="1" step=".05" value="${store.set.m}"></label><label><span>効果音</span><input id="s2" type="range" min="0" max="1" step=".05" value="${store.set.s}"></label>
+    over('設定', `<label><span>文字の速さ</span><input id="s0" type="range" min="0" max="4" step="1" value="${store.set.sp}"></label><label><span>音楽</span><input id="s1" type="range" min="0" max="1" step=".05" value="${store.set.m}"></label><label><span>効果音</span><input id="s2" type="range" min="0" max="1" step=".05" value="${store.set.s}"></label>${Object.keys(VO).length ? `<label><span>声</span><input id="s3" type="range" min="0" max="1" step=".05" value="${store.set.v ?? 0.8}"></label>` : ''}
     <h3>操作</h3><dl><dt>クリック・Space・Enter</dt><dd>次へ</dd><dt>1〜4・↑↓</dt><dd>選択肢</dd><dt>A</dt><dd>自動で進める</dd><dt>S（Ctrl 長押し）</dt><dd>読んだ所をとばす</dd><dt>M</dt><dd>帳簿</dd><dt>L・上ホイール</dt><dd>履歴</dd><dt>B</dt><dd>前の選択肢へ戻る</dd></dl>${playing ? '<p><button id="gt">題名へ戻る</button>　続きは自動で残ります。</p>' : ''}`);
-    ['sp', 'm', 's'].forEach((k, i) => $('#s' + i).oninput = e => { store.set[k] = +e.target.value; put(); Snd.setVol(store.set); if (i === 2) Snd.play('coin'); }); if ($('#gt')) $('#gt').onclick = () => { close(); title(); };
+    ['sp', 'm', 's'].forEach((k, i) => $('#s' + i).oninput = e => { store.set[k] = +e.target.value; put(); Snd.setVol(store.set); if (i === 2) Snd.play('coin'); }); if ($('#s3')) $('#s3').oninput = e => { store.set.v = vo.volume = +e.target.value; put(); if (!store.set.v) hush(); }; if ($('#gt')) $('#gt').onclick = () => { close(); title(); };
   }
   // ---- 入力 ----
   $('#play').addEventListener('click', e => { if (!e.target.closest('button')) { if (skip) setSkip(false); else next(); } });
@@ -153,7 +159,7 @@
     else if (k === 'a') act.auto(); else if (k === 's') act.skip(); else if (k === 'm') memo(); else if (k === 'l') backlog(); else if (k === 'b') undo(); else if (k === 'escape') config();
   });
   addEventListener('keyup', e => { if (e.key === 'Control' && skip) setSkip(false); });
-  addEventListener('pointerdown', () => Snd.init(), { passive: true }); document.addEventListener('visibilitychange', () => Snd.pause(document.hidden));
+  addEventListener('pointerdown', () => Snd.init(), { passive: true }); document.addEventListener('visibilitychange', () => { Snd.pause(document.hidden); if (document.hidden) hush(); });
   Snd.setVol(store.set); title();
   // 先読み
   const pre = ['bg_room_dusk', 'bg_tap_dusk', 'bg_hall_dusk', 'bg_office_dusk', 'bg_room_night', 'bg_tap_night', 'bg_hall_night', 'bg_office_night']; for (const c of ['kajio', 'numata', 'miyoshi']) for (let i = 1; i < 5; i++) pre.push(c + '_' + i); pre.push('manabe_1', 'manabe_2', 'cg_ed1', 'cg_ed2NMK', 'cg_ed3', 'cg_ed4', 'cg_ed5');

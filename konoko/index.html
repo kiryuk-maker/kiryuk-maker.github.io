@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>この子は町にいません</title><link rel="stylesheet" href="../novel/base.css">
+<style>
+/* 観光ポスター：青空と白、光る縁。きれいすぎる見た目がこの話の題材 */
+:root{--back:#dff3ff;--pap:#ffffffee;--ink:#17324d;--red:#e2467c;--teal:#0b86c4;--font:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+.chr.dim{filter:brightness(.82) saturate(.75)}
+#tm{background:var(--teal);color:#fff;border-radius:99px}
+#bar button,#hm{background:#fffd;color:var(--ink);border-radius:99px}#bar button:hover,#bar .act{background:var(--teal);color:#fff}
+#box{background:linear-gradient(180deg,#ffffffec,#eef9fff5);border-radius:18px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0,0 10px 30px #0b4a7a44}
+#nm{background:var(--teal);color:#fff;border-radius:99px}.wH #nm{background:var(--ink)}.wN #nm{background:var(--red)}
+#ch button{background:#fffffff2;border:2px solid #7ccaf0;border-radius:14px}#ch i{color:var(--red)}#ch button:hover,#ch button:focus-visible{background:#fff;border-color:var(--red)}
+#card,#end>div,#ov>div{background:var(--pap);border-radius:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0}
+h1{letter-spacing:.03em}.mn button{border:2px solid #7ccaf0;border-radius:99px}.mn button:hover{background:#e4f5ff}.mn .go{background:var(--red);color:#fff;border-color:var(--red)}.mn .go:hover{background:#c93468}
+#el{border-top:2px solid #cdeafa}#el li{border-bottom:1px solid #cdeafa}#el .g small{color:#fff;background:var(--teal);padding:0 8px;border-radius:99px}
+#ov h2{border-bottom:2px solid #7ccaf0}#ov .x{border:2px solid #7ccaf0;border-radius:99px;background:#fff}h3{color:var(--teal)}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #cdeafa;padding:9px 8px;text-align:left;vertical-align:top}th{white-space:nowrap;color:var(--teal)}
+.log p{border-bottom:1px solid #cdeafa}.log .n{color:#4c6478}
+</style></head><body>
+<div id="play" class="hide"><div id="bg"></div><div id="chrs"></div><div id="tm"></div>
+<div id="bar"><button id="note" data-a="memo">手帳</button><button data-a="log">履歴</button><button id="undo" data-a="undo">選択へ戻る</button><button id="auto" data-a="auto">自動</button><button id="skip" data-a="skip">既読とばし</button><button data-a="conf">設定</button></div>
+<div id="ch"></div><div id="box"><div id="nm"></div><div id="tx"></div></div></div>
+<div id="title"><a id="hm" href="../">ホームへ</a><div id="card"><h1><span>この子は町にいません</span></h1><p>役場でAIに作らせた観光ポスターが、大当たりした。鳥居も桜も灯台も、町にはない。なのに、絵の女の子だけが、電車で来た。</p>
+<div class="mn"><button class="go" id="cont" data-a="cont">続きから</button><button data-a="new">はじめから</button><button data-a="conf">設定</button></div><ol id="el"></ol></div></div>
+<div id="end" class="hide"><div><div id="en"></div><div id="et"></div><p id="es"></p><div class="mn"><button class="go" data-a="redo">最後の選択へ戻る</button><button data-a="back">題名へ</button></div></div></div>
+<div id="ov" class="hide"><div role="dialog" aria-modal="true"><h2></h2><button class="x">閉じる</button><div id="oc"></div></div></div>
+<script src="config.js"></script><script src="story.js"></script><script src="voice.js"></script><script src="../novel/sound.js"></script><script src="../novel/engine.js"></script>
+</body></html>

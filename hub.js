@@ -1,4 +1,4 @@
-import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261228b';
+import { SITE, CATEGORIES, ITEMS } from './catalog.js?v=20261228c';
 
 // <body data-cat="..."> があればカテゴリーのページ、なければホーム
 const root = document.getElementById('app');
@@ -11,7 +11,7 @@ const rec = (it) => { // この端末に残っている自己ベストとラン�
 };
 const HIGH_LOAD = new Set(['baseball','sky-archer','demae','echo-hunt','egg-catch','gate-rush','home-run','ice-hockey','light-trace','parry','ping-pong','pose','prism-rally','punch-pop','star-link','toss','touge','yozakura']);
 function itemCard(it) {
-  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261228b" width="640" height="360" alt="" loading="lazy">` : '';
+  const img = it.thumb ? `<img class="thumb" src="${base}thumbs/${esc(it.thumb)}.webp?v=20261228c" width="640" height="360" alt="" loading="lazy">` : '';
   const normal = `<a class="item${img ? ' has-thumb' : ''}" href="${esc(it.url)}" style="--c:${it.color}">${img}
     <div class="item-title">${esc(it.title)}</div>
     <p>${esc(it.desc)}</p>

@@ -16,6 +16,18 @@ export const CATEGORIES = [
 ];
 
 export const ITEMS = [
+  { id: 'konoko', category: 'browser-games', url: '/konoko/', thumb: 'konoko', added: '2026-12-28',
+    title: 'この子は町にいません', color: '#0b86c4',
+    desc: '役場がAIで作った観光ポスターが大当たり。鳥居も桜も町にはないのに、絵の女の子にそっくりの本人が電車で来た。夕方の生放送までに町をまわるノベルゲーム。いかにもAI風の絵柄。結末は 7 種類。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 周 10〜15 分'] },
+  { id: 'hashi', category: 'browser-games', url: '/hashi/', thumb: 'hashi', added: '2026-12-28',
+    title: '橋はまだ落ちていない', color: '#e4321b',
+    desc: '台風の夜、町のラジオ局に「橋が落ちた」と電話が来る。一時の避難放送までに裏を取り、何を言うか決めるノベルゲーム。白黒の劇画調。結末は 7 種類。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 周 10〜15 分'] },
+  { id: 'kotsutsubo', category: 'browser-games', url: '/kotsutsubo/', thumb: 'kotsutsubo', added: '2026-12-28',
+    title: '骨壺は三両目', color: '#6aa3a0',
+    desc: '駅の忘れ物係に届いた骨壺。持ち主だと言う人が三人来た。五時までに誰へ渡すか決めるノベルゲーム。鉛筆と水彩の絵本調。結末は 7 種類。',
+    tags: ['スマホ', 'PC', 'VR 不要', '1 周 10〜15 分'] },
   { id: 'kaikei', category: 'browser-games', url: '/kaikei/', thumb: 'kaikei', added: '2026-12-28',
     title: '一万七千四百円、足りない', color: '#e0705c',
     desc: '文化祭の片付け中、焼きうどん屋の会計が合わない。担任が来る七時までにクラスメイト 3 人の話を聞き、金の行方を探すノベルゲーム。結末は 5 種類。',
