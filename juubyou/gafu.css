@@ -1,0 +1,49 @@
+/* 絵柄を替えたときの、文字の箱・名札・選択肢・題名の札。前の五作それぞれの見た目に合わせる（位置と大きさは index.html のまま） */
+/* 共通：金の二重線・菱・荷札の形をはずす */
+.alt{color:var(--ink)}
+.alt #box,.alt #card,.alt #end>div{outline:0;border:0;color:var(--ink)}
+.alt #box:before,.alt #card:before,.alt #end>div:before{display:none}
+.alt #box #tx,.alt #card p{color:inherit}
+.alt #nm,.alt.alt #ch button{filter:none;color:var(--ink)}
+.alt #nm{padding:1px 18px;top:-19px}.alt #ch button{padding-left:0;font-weight:inherit}.alt #ch button:hover,.alt #ch button:focus-visible{filter:none;transform:none}.alt #ch i{width:46px;color:var(--red);font-size:inherit}
+.alt #tm,.alt #bar button,.alt #hm{border:0}.alt.frozen #tm{color:#fff;background:var(--red)}.alt #bar .act{background:var(--red);color:#fff}
+.alt h1{border-color:var(--ink)}.alt .mn button,.alt .mn a{color:var(--ink);background:none}.alt .mn .go{background:var(--red);border-color:var(--red);color:#fff}
+.alt #el b,.alt #el li:first-child b,.alt #el .g small,.alt #en,.alt.trueend #en{color:var(--red)}.alt #el li:nth-child(n+10) b,.alt.badend #en{color:#77706a}
+/* アニメ：一万七千四百円、足りない（出納帳） */
+[data-art=img_kaikei]{--back:#171614;--pap:#f1ead6;--ink:#2b2a28;--sumi:#2b2a28;--rul:#a9bfae;--red:#b23a2e;--gold:#8d8571;--font:"UD デジタル 教科書体 NP-R","UD Digi Kyokasho NP-R","Klee","YuKyokasho","Yu Gothic UI","Hiragino Sans","Noto Sans JP",sans-serif}
+[data-art=img_kaikei] #box{padding:24px 40px 14px 74px;background:linear-gradient(90deg,transparent 53px,#c98f86 53px,#c98f86 54px,transparent 54px),repeating-linear-gradient(var(--pap) 0 41px,var(--rul) 41px 42px);background-position:0 0,0 17px;background-color:var(--pap);box-shadow:0 2px 0 #cfc6ac,0 4px 0 #8d8571,0 10px 24px #0006}
+[data-art=img_kaikei] #nm{left:60px;background:#3c5a48;color:#fff}[data-art=img_kaikei] :is(.wX,.wy,.we,.wa) #nm{background:#a8443a}[data-art=img_kaikei] .wL #nm{background:#33425f}
+[data-art=img_kaikei].alt #ch button{background:var(--pap);box-shadow:0 3px 0 #8d8571,0 6px 14px #0005}[data-art=img_kaikei] #ch i{border-right:1px dashed #948b74}[data-art=img_kaikei].alt #ch :is(button:hover,button:focus-visible){background:#fffbea;transform:translateX(6px)}
+[data-art=img_kaikei]:not(.frozen) #tm{background:var(--pap);color:var(--ink)}[data-art=img_kaikei] #tm{transform:rotate(-1.2deg)}[data-art=img_kaikei] :is(#bar button,#hm){background:#23211ecc;color:#f1ead6}
+[data-art=img_kaikei] :is(#card,#end>div){background:var(--pap);box-shadow:0 3px 0 #8d8571,0 14px 34px #0007}[data-art=img_kaikei] .mn :is(button,a){border-color:var(--ink)}[data-art=img_kaikei] .mn :is(button,a):hover{background:#fffbea}
+/* 絵本：骨壺は三両目 */
+[data-art=img_kotsutsubo]{--back:#efe8d8;--pap:#fbf6e9;--ink:#3b3a3f;--sumi:#3b3a3f;--red:#b4523b;--gold:#7c776d;--font:"BIZ UDPGothic","Hiragino Maru Gothic ProN","HGMaruGothicMPRO","Noto Sans JP",sans-serif}
+[data-art=img_kotsutsubo] #box{background:var(--pap);border-radius:4px 40px 4px 4px;box-shadow:0 0 0 2px #7c776d,0 6px 0 2px #7c776d33;padding-left:84px}
+[data-art=img_kotsutsubo].alt #box:before{display:block;inset:auto;left:26px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#8b8272;box-shadow:0 0 0 7px #e2b9a5,inset 0 3px 0 #5d5648}
+[data-art=img_kotsutsubo] #nm{left:78px;background:var(--pap);border:2px solid #7c776d;border-radius:3px;color:#4f7f7d}[data-art=img_kotsutsubo] :is(.wX,.wy,.we,.wa) #nm{color:var(--red)}
+[data-art=img_kotsutsubo].alt #ch button{background:var(--pap);border:2px solid #7c776d;border-radius:4px 22px 22px 4px}[data-art=img_kotsutsubo] #ch i{border-right:2px dotted #b9ad95}[data-art=img_kotsutsubo].alt #ch :is(button:hover,button:focus-visible){background:#fff;border-color:var(--red)}
+[data-art=img_kotsutsubo]:not(.frozen) #tm{background:#4f7f7d;color:#fff}[data-art=img_kotsutsubo] #tm{border-radius:3px}[data-art=img_kotsutsubo] :is(#bar button:not(.act),#hm){background:var(--pap);color:var(--ink);border-radius:3px}
+[data-art=img_kotsutsubo] :is(#card,#end>div){background:var(--pap);border-radius:4px 40px 4px 4px;box-shadow:0 0 0 2px #7c776d,0 6px 0 2px #7c776d33}[data-art=img_kotsutsubo] .mn :is(button,a){border:2px solid #7c776d;border-radius:3px}[data-art=img_kotsutsubo] .mn :is(button,a):not(.go):hover{background:#fff}
+/* ポスター：この子は町にいません */
+[data-art=img_konoko]{--back:#101c48;--pap:#ffffffee;--ink:#17324d;--sumi:#17324d;--red:#d93a70;--gold:#7ccaf0;--font:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP",sans-serif}
+[data-art=img_konoko] #box{background:linear-gradient(180deg,#ffffffec,#eef9fff5);border-radius:18px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0,0 10px 30px #0b4a7a44}
+[data-art=img_konoko] #nm{background:#0a78b0;color:#fff;border-radius:99px}[data-art=img_konoko] :is(.wX,.wy,.we,.wa) #nm{background:var(--red)}[data-art=img_konoko] .wL #nm{background:var(--ink)}
+[data-art=img_konoko].alt #ch button{background:#fffffff2;border:2px solid #7ccaf0;border-radius:14px}[data-art=img_konoko].alt #ch :is(button:hover,button:focus-visible){background:#fff;border-color:var(--red)}
+[data-art=img_konoko]:not(.frozen) #tm{background:#0a78b0;color:#fff}[data-art=img_konoko] #tm{border-radius:99px}[data-art=img_konoko] :is(#bar button:not(.act),#hm){background:#fffd;color:var(--ink)}[data-art=img_konoko] :is(#bar button,#hm){border-radius:99px}
+[data-art=img_konoko] :is(#card,#end>div){background:var(--pap);border-radius:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #7ccaf0}[data-art=img_konoko] .mn :is(button,a){border:2px solid #7ccaf0;border-radius:99px}[data-art=img_konoko] .mn .go{border-color:var(--red)}[data-art=img_konoko] .mn :is(button,a):not(.go):hover{background:#e4f5ff}
+/* 劇画：橋はまだ落ちていない */
+[data-art=img_hashi]{--back:#0b0b0b;--pap:#fff;--ink:#0b0b0b;--sumi:#0b0b0b;--red:#d92f18;--gold:#0b0b0b;font-weight:600}
+[data-art=img_hashi] #box{background:#fff;border:4px solid #0b0b0b;outline:3px solid #fff;outline-offset:0}[data-art=img_hashi].alt #box.nar{background:#0b0b0b;color:#fff}
+[data-art=img_hashi] #nm{top:-24px;background:#0b0b0b;color:#fff;border:3px solid #fff}[data-art=img_hashi] :is(.wX,.wy,.we,.wa) #nm{background:var(--red)}
+[data-art=img_hashi].alt #ch button{background:#fff;color:#0b0b0b;border:3px solid #0b0b0b;outline:2px solid #fff}[data-art=img_hashi] #ch i{background:#0b0b0b;color:#fff}[data-art=img_hashi].alt #ch :is(button:hover,button:focus-visible){background:var(--red);color:#fff}
+[data-art=img_hashi] :is(#tm,#bar button,#hm){background:#0b0b0b;color:#fff;border:2px solid #fff}[data-art=img_hashi] #bar .act{background:var(--red)}[data-art=img_hashi] #bar button:hover{background:#fff;color:#0b0b0b}
+[data-art=img_hashi] :is(#card,#end>div){background:#fff;border:4px solid #0b0b0b;outline:3px solid #fff;outline-offset:0}[data-art=img_hashi] .mn :is(button,a){border:2px solid #0b0b0b;font-weight:600}[data-art=img_hashi] .mn .go{border-color:var(--red)}[data-art=img_hashi] .mn :is(button,a):not(.go):hover{background:#0b0b0b;color:#fff}[data-art=img_hashi] h1{font-weight:800;border-bottom:5px solid var(--red)}
+/* 切り絵：六巻目を見ましたか */
+[data-art=img_rokkan]{--back:#14182b;--pap:#f3e6c8;--ink:#1a1613;--sumi:#1a1613;--red:#a5321f;--gold:#1a1613;--font:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+[data-art=img_rokkan] #box{background:var(--pap);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--red),7px 8px 0 4px #0008}[data-art=img_rokkan] #box.nar{box-shadow:0 0 0 4px #232c55,7px 8px 0 4px #0008}
+[data-art=img_rokkan] #nm{top:-25px;background:#232c55;color:#fff6e0;border:4px solid var(--ink);box-shadow:3px 3px 0 #0006}[data-art=img_rokkan] :is(.wX,.wy,.we,.wa) #nm{background:var(--red);color:#fff6e0}[data-art=img_rokkan] .wL #nm{background:#d9982b;color:var(--ink)}
+[data-art=img_rokkan].alt #ch button{background:var(--pap);border:4px solid var(--ink);box-shadow:4px 5px 0 #0008}[data-art=img_rokkan] #ch i{background:var(--ink);color:var(--pap)}[data-art=img_rokkan].alt #ch :is(button:hover,button:focus-visible){background:#d9982b}
+[data-art=img_rokkan] #tm{border:3px solid var(--ink)}[data-art=img_rokkan]:not(.frozen) #tm{background:#232c55;color:var(--pap)}[data-art=img_rokkan] :is(#bar button:not(.act),#hm){background:var(--ink);color:var(--pap)}
+[data-art=img_rokkan] :is(#card,#end>div){background:var(--pap);border:5px solid var(--ink);box-shadow:0 0 0 4px var(--red),8px 9px 0 4px #0008}[data-art=img_rokkan] .mn :is(button,a){border:3px solid var(--ink);box-shadow:3px 3px 0 #0005}[data-art=img_rokkan] .mn :is(button,a):not(.go){background:#fff6e0}[data-art=img_rokkan] .mn :is(button,a):not(.go):hover{background:#d9982b}
+@media(max-width:700px){[data-art=img_kaikei] #box{padding:20px 16px 10px 34px;background-image:linear-gradient(90deg,transparent 23px,#c98f86 23px,#c98f86 24px,transparent 24px),repeating-linear-gradient(var(--pap) 0 33px,var(--rul) 33px 34px);background-position:0 0,0 17px}[data-art=img_kaikei] #nm{left:24px}[data-art=img_kotsutsubo] #box{padding-left:48px}[data-art=img_kotsutsubo].alt #box:before{left:12px;width:18px;height:18px;box-shadow:0 0 0 5px #e2b9a5}[data-art=img_kotsutsubo] #nm{left:42px}}
+@media(max-height:480px){[data-art=img_kaikei] #box{padding:12px 30px 6px 60px;background-image:linear-gradient(90deg,transparent 43px,#c98f86 43px,#c98f86 44px,transparent 44px),repeating-linear-gradient(var(--pap) 0 32px,var(--rul) 32px 33px);background-position:0 0,0 9px}[data-art=img_kotsutsubo] #box{padding-left:70px}[data-art=img_kotsutsubo].alt #box:before{left:22px}}

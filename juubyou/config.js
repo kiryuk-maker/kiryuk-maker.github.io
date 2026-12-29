@@ -24,6 +24,13 @@ window.GAME = (() => {
     key: 'juubyou.v1', memoName: '帳面', memoKeys: [...ROW.map(r => r[0]), 'L', ...Object.keys(CLUE)],
     names: { X: 'つなし', y: 'ゆき', e: 'かえり', L: 'くじら', a: '？？？', z: '楠', B: '和久井（放送中）', J: '庄司', C: '鴨下', P: '巡査', I: '飯塚', A: 'あかり', T: '戸倉', K: '梶尾', N: '沼田', M: '三好', s: '志村', O: '大河内', W: '和久井', E: '江尻', k: '木津', G: '町長', Z: '真鍋', H: '日野', n: 'なぎ', m: 'みちる', Y: '蓬田', V: '牧', F: 'フミ', Q: '国枝', U: '宇津木', R: '速水', S: 'すみ' },
     sprites: SP, order: [...'yXCJIAPKNTMOsEWkGZHnmYVSFQUR'],
+    // 絵柄。この作品の結末 artEnd と、of の作品の結末を全部見ると、その作品の画風で描きなおした絵を選べる
+    arts: [
+      { name: 'もとの絵', dir: 'img', by: '十秒だけ、あいています' }, { name: 'アニメ', dir: 'img_kaikei', by: '一万七千四百円、足りない', of: 'kaikei.v1', all: 5 },
+      { name: '絵本', dir: 'img_kotsutsubo', by: '骨壺は三両目', of: 'kotsutsubo.v1', all: 7 }, { name: 'ポスター', dir: 'img_konoko', by: 'この子は町にいません', of: 'konoko.v1', all: 7 },
+      { name: '劇画', dir: 'img_hashi', by: '橋はまだ落ちていない', of: 'hashi.v1', all: 7 }, { name: '切り絵', dir: 'img_rokkan', by: '六巻目を見ましたか', of: 'rokkan.v1', all: 6 },
+    ],
+    artEnd: 1, artHint: 'この作品の結末1を見て、前の作品の結末を全部そろえると、その作品の絵柄で遊べます。',
     // 1 トゥルー　2〜9 ノーマル　10〜13 バッド（札は fx.js でつける）
     ends: [
       ['二十七番', '持ち主をあてる。時計のわけも聞いておく'], ['くらい海', '持ち主をあてて、戸をあける'], ['白黒の海', '持ち主をあてる。だれの画か考えておく'], ['三年かかる', '持ち主をあてる。毛布を数えておく'], ['この子は町にいます', '持ち主をあてる。音のことを聞いておく'],
