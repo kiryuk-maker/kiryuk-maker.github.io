@@ -196,7 +196,7 @@ const Art = {
   // 画像のシート（読み込めるまでは下の手描きの絵を使う）
   im: {}, cut: {},
   // 絵を読む。アイコンも先に読んでおく
-  load() { for (const n of [...Object.keys(SHEETS), 'items', 'ground', 'walls']) { const i = new Image(); i.onload = () => { this.im[n] = i; if ((n === 'ground' || n === 'walls') && GM.fl) GM.fl.chunks.clear(); if (n === 'items') this.pre = ['head', 'body', 'hands', 'feet', 'ring', 'charm', ...Object.keys(WT)].flatMap(k => [0, 1, 2].map(t => Object.assign(new Image(), { src: `img/ic/${k}_${t}.webp` }))); }; i.src = 'img/' + n + '.webp?v=1228'; } },
+  load() { for (const n of [...Object.keys(SHEETS), 'items', 'ground', 'walls']) { const i = new Image(); i.onload = () => { this.im[n] = i; if ((n === 'ground' || n === 'walls') && GM.fl) GM.fl.chunks.clear(); if (n === 'items') this.pre = ['head', 'body', 'hands', 'feet', 'ring', 'charm', ...Object.keys(WT)].flatMap(k => [0, 1, 2].map(t => Object.assign(new Image(), { src: `img/ic/${k}_${t}.webp` }))); }; i.src = 'img/' + n + '.webp?v=1229'; } },
   // シートの一部を、画面で使う大きさに縮めた絵と白い影にして返す。z:1 画素のゲーム内での大きさ
   bake(im, sx, sy, sw, sh, z, warm) {
     const want = Math.min(1, z * GM.zoom * GM.dpr * 1.15); let a = mk(sw, sh), q = 1; a.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, sw, sh);
@@ -220,11 +220,13 @@ const Art = {
   hero: {}, mob: {}, prop: {}, weapon: {}, icons: {}, light: {},
   // 追加の絵（img/x/名前.webp）。置けばその絵、無ければ null を返して手持ちの絵で代わりに描く。h：ゲーム内での高さ
   xim: {},
+  // 元の絵が左向きのもの（右向きにそろえるため左右を返して描く）
+  xflip: { boss_yomi: 1 },
   xs(n, h) {
     const k = 'x' + n + '_' + h; if (this.cut[k]) return this.cut[k]; let i = this.xim[n];
-    if (i === undefined) { this.xim[n] = null; const m = new Image(); m.onload = () => { this.xim[n] = m; }; m.onerror = () => { this.xim[n] = false; }; m.src = 'img/x/' + n + '.webp?v=1228'; return null; }
+    if (i === undefined) { this.xim[n] = null; const m = new Image(); m.onload = () => { this.xim[n] = m; }; m.onerror = () => { this.xim[n] = false; }; m.src = 'img/x/' + n + '.webp?v=1229'; return null; }
     if (!i) return null; const z = h / i.height;
-    return this.cut[k] = Object.assign(this.bake(i, 0, 0, i.width, i.height, z, 1), { bx: -i.width * z / 2, by: -i.height * z + 4, bw: i.width * z, bh: i.height * z, top: h });
+    return this.cut[k] = Object.assign(this.bake(i, 0, 0, i.width, i.height, z, 1), { bx: -i.width * z / 2, by: -i.height * z + 4, bw: i.width * z, bh: i.height * z, top: h, fx: this.xflip[n] ? -1 : 1 });
   },
   heroF(run, back, p, st) { if (this.im.hero) return st === 'dead' ? this.cell('hero', 2, 3, 74) : st === 'hurt' ? this.cell('hero', 2, 2, 74) : run ? this.cell('hero', back ? 1 : 0, Math.floor(((p % 1) + 1) % 1 * 4), 73) : this.cell('hero', 2, back ? 1 : 0, 74); const n = run ? 10 : 8, i = Math.floor(((p % 1) + 1) % 1 * n), k = (run ? 'r' : 'i') + (back ? 'b' : 'f') + i; return this.hero[k] || (this.hero[k] = sprite([-48, -72, 78, 76], g => hero(g, i / n, run, back))); },
   tier: r => r > 3 ? 2 : r > 1 ? 1 : 0,  // 並・良／稀・伝説／神話

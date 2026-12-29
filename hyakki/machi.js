@@ -27,7 +27,7 @@ const STITLE = { wellin: '古井戸へ', well5: '水の音', well10: '千本鳥�
 function talk(id, cb) { const L = SCENES[id]; if (!L || GM.state !== 'play') { if (cb) cb(); return; } S.seen[id] = 1; UI.tk = { id, L, i: 0, cb }; UI.open('talk'); }
 function talkV() {
   const t = UI.tk, [w, s] = t.L[t.i], last = t.i >= t.L.length - 1;
-  return `<div class="tk">${w ? `<img src="img/x/t_${w}.webp?v=1228" alt="" onerror="this.remove()">` : ''}<div><b class="who">${w ? WHO[w] : '&nbsp;'}</b><p>${s.split('\n').map(x => x.replace(/[<>&]/g, '')).join('<br>')}</p></div></div><div class="row" style="justify-content:flex-end"><span class="mu" style="margin-right:auto">${t.i + 1} / ${t.L.length}</span>${last ? '' : '<button data-a="tkx">飛ばす</button>'}<button class="go" data-a="tk">${last ? '閉じる' : '次へ'}</button></div>`;
+  return `<div class="tk">${w ? `<img src="img/x/t_${w}.webp?v=1229" alt="" onerror="this.remove()">` : ''}<div><b class="who">${w ? WHO[w] : '&nbsp;'}</b><p>${s.split('\n').map(x => x.replace(/[<>&]/g, '')).join('<br>')}</p></div></div><div class="row" style="justify-content:flex-end"><span class="mu" style="margin-right:auto">${t.i + 1} / ${t.L.length}</span>${last ? '' : '<button data-a="tkx">飛ばす</button>'}<button class="go" data-a="tk">${last ? '閉じる' : '次へ'}</button></div>`;
 }
 function cleared(L) {
   S.clr[GM.dg] = (S.clr[GM.dg] || 0) + 1; const id = L.scene, my = GM.dg === 'mayoi';
