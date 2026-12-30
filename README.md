@@ -15,7 +15,7 @@ GitHub Pages のホーム（https://kiryuk-maker.github.io/）。スマホ・PC�
 - `/eye-training-vr/` … 目のトレーニング（別リポジトリ kiryuk-maker/eye-training-vr の Pages）
 - `demae/` … スマホ・PC 向け「湯けむり出前ダッシュ」（VR 不要）。街並みと小物は Blender 5.2 で組み、太陽・空・提灯の光を別々に焼き込んで `data/*.bin` に入れたもの（`world.js` が時刻に合わせて混ぜる）。曲は `music.js`（楽器の波形も計算で作る）。主人公は `kit/chara/an_6`
 - `yozakura/` … スマホ・PC 向けリズムゲーム「夜桜ステージ」（VR 不要）。`chart.js` が `kit/songs.js` の旋律から譜面を作り、`dance.js` が拍ごとの姿勢、`lane.js` がレーンの描画。舞台は Blender で作って光を焼き込んだ `data/stage.bin`（描画は `demae/world.js` と共通）。主役は `kit/chara/an_7`
-- `hyakki/` … スマホ・PC 向け 2D ハクスラ「百鬼くだり」（VR 不要）。`data.js` が敵・装備・技の数値、`map.js` が階層の生成、`game.js` が戦闘、`render.js` が描画。絵は `img/`（画像生成で作成）、`sheets.js` が絵の寸法
+- `hyakki/` … スマホ・PC 向け 2D ハクスラ「百鬼くだり」（VR 不要）。`data.js` が敵・装備・技の数値、`map.js` が階層の生成、`game.js` が戦闘、`render.js` が描画。絵は `img/`（画像生成で作成）、`sheets.js` が絵の寸法。`machi.js` が物語（`SCENES`）・村の庄屋／薬師／社・迷宮の合成の壺と店・鍛冶の強化（+15・銘）・裏の「迷い路」。迷宮は `data.js` の `DUNS`（古井戸 50 階で第一部、黄泉の大穴 100 階で第二部、迷い路 99 階）。追加の絵は `img/x/名前.webp` を置くと差し替わる（無ければ仮の絵）。発注の一覧は `hyakki/DOT_ART_REQUEST.md`
 - `touge/` … スマホ・PC 向けレース「湯けむり峠グランプリ」（VR 不要）。`track.js` がコースの計算（逆回りも同じデータ）、`sim.js` が走りと相手の運転、`world.js` が景色の描画、`car.js` が車、`fx.js` がけむり・火花・跡、`snd.js` が音。景色と車は Blender で作り、影は `data/lm_*.webp` に焼いてある
 - `yuyado/` … スマホ・PC 向けの湯温パズル「妖怪湯宿 ゆけむり大繁盛」（VR 不要、ライブラリなし）。`sim.js` が規則（node でも動く）、`game.js` が画面と入力、`sound.js` が音。企画と絵は GPT、実装は Claude
 - `kaikei/` … スマホ・PC 向けノベルゲーム「一万七千四百円、足りない」（VR 不要、ライブラリなし）。`story.js` が本文と分岐、`game.js` が進行と画面、`sound.js` が音。絵と本文の査読は GPT、物語と実装は Claude

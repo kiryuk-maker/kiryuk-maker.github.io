@@ -51,6 +51,7 @@ button.go{background:var(--red);border-color:#ff8a6a;font-weight:700}
 label.o{display:flex;gap:12px;align-items:center;margin:8px 0}label.o input[type=range]{flex:1;max-width:260px;accent-color:var(--red)}label.o span{width:190px}select{font:inherit;background:var(--pan2);color:inherit;border:1px solid var(--ln);border-radius:4px;padding:6px}
 kbd{background:var(--pan2);border:1px solid var(--ln);border-bottom-width:2px;border-radius:4px;padding:1px 7px;font:700 12px sans-serif}.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
 #title{position:fixed;inset:0;z-index:8;display:flex;align-items:center;padding:0 9vw;background:linear-gradient(90deg,#0c0713e8 0%,#0c071390 42%,#0c071300 72%)}#title h1{font:700 clamp(46px,min(9.5vw,19vh),112px)/1.05 var(--min);letter-spacing:.04em;text-shadow:0 4px 24px #000}#title h1 span{color:#ff5a48}#title p{margin:10px 0 22px;color:#ddd0dc}#title .row button{font-size:16px;padding:11px 24px}
+/* 会話 */.tk{display:flex;gap:14px;align-items:flex-end;margin-bottom:10px}.tk img{width:min(30%,220px);max-height:min(46vh,360px);object-fit:contain;flex:none}.tk>div{flex:1;background:#140c1c;border:1px solid var(--ln);border-left:4px solid var(--gold);border-radius:6px;padding:12px 14px}.tk .who{display:block;font:700 15px var(--min);color:var(--gold);margin-bottom:4px}.tk p{font:500 17px/1.75 var(--min)}
 #home{position:absolute;left:14px;top:12px;color:var(--mu);text-decoration:none;font-size:13px}
 @media(max-width:760px){.det.nil{min-height:0}.inv{grid-template-columns:1fr}.eq{grid-template-columns:repeat(7,1fr)}.det ul{columns:1}.inv .st{grid-template-columns:1fr auto 1fr auto}#mm{width:112px;height:88px}#boss{top:70px;width:52vw}}
 @media(max-height:480px){#mm{width:112px;height:80px}.bd{padding:8px}.det{min-height:0}#log{top:98px}.hd{padding:6px 10px}.inv{grid-template-columns:230px 1fr}}
@@ -69,7 +70,7 @@ body.tch #sk{display:none}body.tch #pk{bottom:auto;top:190px}body:not(.tch) #tou
  <div id="stk"></div><div id="ban"></div><div id="pk"></div><div id="sk"></div>
 </div>
 <div id="touch" class="hide"><div id="pad"><i></i></div><div id="btns"></div></div>
-<div id="title"><a id="home" href="../browser-games/">← ホーム</a><div><h1><span>百鬼</span>くだり</h1><p>枯れた井戸の底へ。妖怪を斬り、装備を集めて、どこまでも下りる。</p><div class="row" id="tbtn"></div></div></div>
+<div id="title"><a id="home" href="../browser-games/">← ホーム</a><div><h1><span>百鬼</span>くだり</h1><p>枯れた井戸の底へ。妖怪を斬り、装備を集めて、地下五十階の要石をめざす。</p><div class="row" id="tbtn"></div></div></div>
 <div id="dlg" class="dim hide"></div><div id="log"></div>
-<script src="data.js?v=1228c"></script><script src="sound.js?v=1228c"></script><script src="map.js?v=1228c"></script><script src="sheets.js?v=1228c"></script><script src="art.js?v=1228c"></script><script src="game.js?v=1228c"></script><script src="render.js?v=1228c"></script><script src="kura.js?v=1228c"></script><script src="ui.js?v=1228c"></script>
+<script src="data.js?v=1229"></script><script src="sound.js?v=1229"></script><script src="map.js?v=1229"></script><script src="sheets.js?v=1229"></script><script src="art.js?v=1229"></script><script src="game.js?v=1229"></script><script src="render.js?v=1229"></script><script src="kura.js?v=1229"></script><script src="machi.js?v=1229"></script><script src="ui.js?v=1229"></script>
 </body></html>
