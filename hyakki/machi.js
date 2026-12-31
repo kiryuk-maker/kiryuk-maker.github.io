@@ -191,7 +191,8 @@ function smithV() {
     else if (it.rar) act += `<div class="row"><button data-a="re" ${!can(r) ? 'disabled' : ''}>力を全部打ち直す（玉鋼 ${r.s}・銭 ${fmt(r.g)}）</button></div><div class="row"><span class="mu">一つだけ打ち直す（玉鋼 ${r1.s}・銭 ${fmt(r1.g)}）</span>${Object.keys(it.st).filter(k => !(it.slot === 'ring' && k === 'dmgF') && !(it.slot === 'charm' && k === 'hp')).map(k => `<button data-a="re1:${k}" ${!can(r1) ? 'disabled' : ''}>${AFF[k].n}</button>`).join('')}</div>`;
     if (srcs.length) act += `<div class="row"><span class="mu">強化を移す（元の品は +0 に戻る）</span>${srcs.map(i => `<button data-a="inh:${i.id}" ${S.gold < ic ? 'disabled' : ''}>${i.n} +${i.up} から（銭 ${fmt(ic)}）</button>`).join('')}</div>`;
   }
-  return `<p class="mu" style="margin-bottom:8px">「玉鋼を持ってきな。+15 まで打ってやる。付いた力が気に入らなきゃ、全部でも一つだけでも打ち直しだ」</p>${detail(it, act)}<div class="bag">${Object.values(S.eq).filter(Boolean).concat(S.bag).map(i => cell(i, isOn(i), isOn(i) ? '装備' : '')).join('')}</div>`;
+  const L = Object.values(S.eq).filter(Boolean).concat(S.bag, S.box), pk = `<p class="mu" style="margin:0 0 6px"><b>鍛える品を選ぶ</b>（装備・持ち物・倉庫）</p><div class="bag">${L.map(i => cell(i, isOn(i), isOn(i) ? '装備' : S.box.includes(i) ? '倉庫' : '')).join('')}</div>`, say = '<p class="mu fl" style="margin-bottom:8px">「玉鋼を持ってきな。+15 まで打ってやる。付いた力が気に入らなきゃ、全部でも一つだけでも打ち直しだ」</p>';
+  return short() ? pane(say + detail(it, act), pk) : say + detail(it, act) + pk;
 }
 
 // ----- ボタン -----
