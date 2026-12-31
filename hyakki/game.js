@@ -50,9 +50,14 @@ function decal(x, y, c, r) { decals.push({ x, y, c, r, s: rnd(9), t: 0 }); if (d
 const bossKey = () => GM.dg === 'well' ? GM.d : GM.dg[0] + GM.d;
 const ilNow = () => Math.max(1, Math.round(GM.pw));
 const potMax = () => S.run ? 4 : 4 + (S.potLv || 0), potPct = () => S.run ? 0.45 : 0.45 + 0.05 * (S.potHp || 0);
+// 迷い路の種：run.rs（32bit）から階ごとの種を作る。古い記録には run.seed（0〜5）に合う種を足す
+const runRs = () => { const r = S.run; if (r && !(Number.isInteger(r.rs) && r.rs >= 0)) r.rs = ri(0, 715827881) * 6 + (r.seed || 0); return r ? r.rs : 0; };
+const mseed = (d, k) => (Math.imul(runRs(), 0x9E3779B1) ^ Math.imul(d + 1, 0x85EBCA6B) ^ Math.imul(k, 0xC2B2AE35)) >>> 0;
+const mcode = () => S.run ? runRs().toString(36) : '';
 function enter(d, dg = GM.dg) {
+  const my = dg === 'mayoi' && d > 0 && S.run; if (my) console.info(`[迷い路] 種 ${mcode()} 地下 ${d} 階　作り直すには mayoiGo('${mcode()}', ${d})`);
   if (d === 0 && S.bless && S.bless.used) S.bless = null; if (d > 0 && S.bless) S.bless.used = 1;
-  GM.dg = dg; GM.pw = d ? DUNS[dg].pw(d) : 0; GM.d = d; GM.fl = new Floor(d); GM.t = 0; GM.floorT = 0; GM.kills = 0; GM.streak = 0; GM.streakT = 0; GM.revived = false; GM.bossE = null; GM.flowT = 0; GM.leave = null;
+  GM.dg = dg; GM.pw = d ? DUNS[dg].pw(d) : 0; GM.d = d; GM.fl = my ? seeded(mseed(d, 1), () => new Floor(d)) : new Floor(d); GM.t = 0; GM.floorT = 0; GM.kills = 0; GM.streak = 0; GM.streakT = 0; GM.revived = false; GM.bossE = null; GM.flowT = 0; GM.leave = null;
   mobs = []; shots = []; zones = []; fires = []; parts = []; texts = []; loot = []; props = []; decals = []; beams = []; clones = [];
   const F = GM.fl, C = r => [(r.x + r.w / 2) * TS, (r.y + r.h / 2) * TS];
   const [sx, sy] = C(F.start);
@@ -67,7 +72,7 @@ function enter(d, dg = GM.dg) {
     Snd.music('village');
   } else {
     if (dg === 'well') S.maxD = Math.max(S.maxD, d); else if (dg === 'yomi') S.maxY = Math.max(S.maxY, d); else { S.run.d = d; S.mbest = Math.max(S.mbest, d); }
-    if (F.boss) spawnBoss(); else populate(); reqHit('floor');
+    const gen = () => F.boss ? spawnBoss() : populate(); if (my) seeded(mseed(d, 2), gen); else gen(); reqHit('floor');
     Snd.music(F.boss ? 'boss' : F.z.music); if (F.boss) setTimeout(() => Snd.play('boss'), 300);
   }
   F.reveal(P.x, P.y); GM.camx = P.x; GM.camy = P.y; GM.fade = 1; GM.mapDirty = true;
