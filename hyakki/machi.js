@@ -36,12 +36,16 @@ function cleared(L) {
 
 // ----- 迷い路（持ち込みなし・段位 1 から） -----
 const RUNK = ['lvl', 'xp', 'sp', 'sk', 'bar', 'eq', 'bag', 'gold', 'shard'];
-function startRun() {
-  const home = {}; for (const k of RUNK) home[k] = S[k];
-  S.run = { d: 1, seed: ri(0, 5), home }; Object.assign(S, { lvl: 1, xp: 0, sp: 0, sk: { whirl: 1 }, bar: ['whirl', null, null, null], eq: {}, bag: [], gold: 0, shard: 0 });
+// 種の文字（36進）を数に。?mayoi=種 を付けて開くと、次の迷い路はその種で始まる
+const parseCode = c => typeof c === 'string' && /^[0-9a-z]{1,7}$/i.test(c) && parseInt(c, 36) < 4294967296 ? parseInt(c, 36) : null;
+function startRun(code = Q.get('mayoi')) {
+  const home = {}; for (const k of RUNK) home[k] = S[k]; const c = parseCode(code), rs = c === null ? Math.floor(Math.random() * 4294967296) : c;
+  S.run = { d: 1, seed: rs % 6, rs, home }; Object.assign(S, { lvl: 1, xp: 0, sp: 0, sk: { whirl: 1 }, bar: ['whirl', null, null, null], eq: {}, bag: [], gold: 0, shard: 0 });
   S.eq.weapon = Object.assign(rollItem(1, { slot: 'weapon', w: 'katana', rar: 0 }), { n: '打刀' }); P.max = 0; P.hp = 1;
   UI.close(); GM.leave = { t: 0.7, d: 1, dg: 'mayoi' }; Snd.play('down');
 }
+// 不具合の出た階を作り直す（開発用。コンソールで mayoiGo('種', 階)）
+function mayoiGo(code, d = 1) { if (parseCode(String(code)) === null) return '種が読めない'; if (S.run) return 'いまの迷い路を終えてから使う'; if (GM.d || GM.state !== 'play') return '村にいるときに使う'; startRun(String(code)); GM.leave.d = clamp(Math.floor(d) || 1, 1, DUNS.mayoi.max); return `迷い路 種 ${code} 地下 ${GM.leave.d} 階へ`; }
 function endRun(win) {
   const r = S.run; if (!r) return; const d = r.d;
   for (const k of RUNK) S[k] = r.home[k]; S.run = null; const sh = Math.round(d * 1.5) + (win ? 80 : 0); S.shard += sh;
