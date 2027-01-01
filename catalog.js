@@ -16,8 +16,8 @@ export const GROUPS = [
 // 作品を足しても、ここは足さなくてよい
 export const CAST = {
   pc: [
-    { id: 'kaikei', h: 84, w: 10 }, { id: 'touge', h: 38, w: 11 }, { id: 'demae', h: 100, w: 11 }, { id: 'hashi', h: 84, w: 11 }, { id: 'yuyado', h: 42, w: 11 },
-    { id: 'konoko', h: 82, w: 10 }, { id: 'rokkan', h: 86, w: 11 }, { id: 'hyakki', h: 52, w: 10 }, { id: 'yozakura', h: 86, w: 11 }, { id: 'kotsutsubo', h: 78, w: 11 },
+    { id: 'kaikei', h: 82, w: 10 }, { id: 'touge', h: 33, w: 12 }, { id: 'demae', h: 100, w: 11 }, { id: 'hashi', h: 82, w: 11 }, { id: 'yuyado', h: 38, w: 10 }, { id: 'juubyou', h: 90, w: 11 },
+    { id: 'konoko', h: 78, w: 9 }, { id: 'rokkan', h: 84, w: 11 }, { id: 'hyakki', h: 48, w: 9 }, { id: 'yozakura', h: 84, w: 11 }, { id: 'kotsutsubo', h: 76, w: 11 },
   ],
   vr: [
     { id: 'punch-pop', h: 70, w: 15 }, { id: 'baseball', h: 100, w: 10 }, { id: 'egg-catch', h: 70, w: 9 }, { id: 'ping-pong', h: 88, w: 15 },

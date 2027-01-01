@@ -61,6 +61,7 @@ footer p{margin:0;font-size:15px}
 #heavy[aria-checked=true] i{background:var(--ink)}
 #heavy[aria-checked=true] i::after{background:var(--bg);transform:translateX(26px)}
 
+@media(max-width:1100px){.opt{margin-bottom:-20px}} /* 棚の説明が長いときに重ならないよう、切り替えを上の段に置く */
 @media(max-width:900px){
   .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
   .shelf li{grid-column:auto}.shelf.odd li:first-child{grid-column:1/-1}

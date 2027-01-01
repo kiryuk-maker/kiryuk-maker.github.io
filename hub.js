@@ -1,4 +1,4 @@
-import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20261228f';
+import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20270101a';
 
 const cat = document.body.dataset.cat;
 // 以前の分類ページ（各ゲームの「戻る」が指している）は、ホームの該当する側へ送る
@@ -23,7 +23,7 @@ function home() {
   const link = (it) => `href="${esc(it.url)}" data-url="${esc(it.url)}"${it.heavy ? ` data-heavy="/high-load/${esc(it.heavy)}/"` : ''}`;
   const card = (it, span) => `<li style="--n:${span}"><div class="pic">${it.thumb ? `<img src="./thumbs/${esc(it.thumb)}.webp?v=20261228c" width="640" height="360" alt="" loading="lazy">` : `<div class="eye" style="--c:${it.color}"></div>`}${it.heavy ? '<span class="hv">高負荷版</span>' : ''}</div>
     <h3><a ${link(it)}>${esc(it.title)}</a></h3><p>${esc(it.desc)}</p><p class="meta">${esc(it.meta)}${rec(it)}</p></li>`;
-  const star = (c) => { const it = ITEMS.find((i) => i.id === c.id); return it ? `<li${c.h < 60 ? ' class="front"' : ''} style="flex-grow:${c.w};--w:${c.w * 9.5}"><a ${link(it)}><img src="./cast/${esc(c.id)}.webp?v=20261228e" style="height:${c.h}%" alt="" loading="lazy"><span>${esc(it.title)}</span></a></li>` : ''; };
+  const star = (c) => { const it = ITEMS.find((i) => i.id === c.id); return it ? `<li${c.h < 60 ? ' class="front"' : ''} style="flex-grow:${c.w};--w:${c.w * 9.5}"><a ${link(it)}><img src="./cast/${esc(c.id)}.webp?v=20270101a" style="height:${c.h}%" alt="" loading="lazy"><span>${esc(it.title)}</span></a></li>` : ''; };
 
   document.title = SITE;
   root.innerHTML = `<header><div class="top"><h1>${esc(SITE)}</h1><nav aria-label="遊ぶ機器">${Object.keys(SIDES).map((s) => `<a href="#${s}" data-s="${s}">${SIDES[s][0]}<small>${of(s).reduce((n, [, l]) => n + l.length, 0)}作</small></a>`).join('')}</nav></div>
