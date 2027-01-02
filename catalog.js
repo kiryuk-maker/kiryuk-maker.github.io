@@ -46,6 +46,8 @@ export const ITEMS = [
     title: '湯けむり出前ダッシュ', color: '#ff9a4a', desc: 'せいろを積んで温泉街を走り、客に届ける', meta: '1回1〜3分' },
   { id: 'resonance-grid', group: 'think', url: '/resonance-grid/', thumb: 'resonance-grid', added: '2026-12-20',
     title: 'RESONANCE GRID', color: '#63e2d6', desc: '仲間を集め、マス目の盤面で戦うRPG', meta: '続きから遊べる' },
+  { id: 'ember-dungeon', group: 'think', url: '/ember-dungeon/', thumb: 'ember-dungeon', added: '2027-01-02',
+    title: '灯火の迷宮', color: '#ffcf72', desc: '仲間と迷宮を探索する、ドット絵のハクスラRPG', meta: 'ストーリー・フリー・ハクスラ' },
   { id: 'yuyado', group: 'think', url: '/yuyado/', thumb: 'yuyado', best: 'vrmini.yuyado', rank: 'vrmini.rank.yuyado', added: '2026-12-28',
     title: '妖怪湯宿 ゆけむり大繁盛', color: '#6fe3dc', desc: '湯船の温度を合わせて、妖怪たちを満足させるパズル', meta: '1回6分' },
   { id: 'yozakura', group: 'think', url: '/yozakura/', thumb: 'yozakura', best: 'vrmini.yozakura', rank: 'vrmini.rank.yozakura', heavy: 'yozakura', added: '2026-12-27',

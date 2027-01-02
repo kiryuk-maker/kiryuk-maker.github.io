@@ -1,0 +1,4464 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>灯火の迷宮</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090c16;
+      color: #eaeaef;
+      font: bold 16px monospace;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      user-select: none;
+    }
+    main {
+      width: min(96vw, 145vh, 1152px);
+      container-type: inline-size;
+    }
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.6cqw;
+      padding: 1.3cqw 0;
+      color: #a4afc6;
+    }
+    b {
+      color: #ffcf72;
+    }
+    section {
+      position: relative;
+      box-shadow:
+        0 0 0 3px #344053,
+        0 15px 70px #000;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+      touch-action: none;
+    }
+    aside {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #080923aa;
+      gap: 2cqw;
+      font-size: 1.8cqw;
+    }
+    aside:empty {
+      display: none;
+    }
+    aside.intro {
+      background: linear-gradient(#080c1d77, #080c1d11);
+      justify-content: start;
+      padding-top: 7cqw;
+    }
+    h1 {
+      margin: 0;
+      color: #ffdc89;
+      font-size: 6cqw;
+      letter-spacing: 0.1em;
+      text-shadow:
+        0 0.45cqw #a44a36,
+        0 0.9cqw #181726,
+        0 0 2cqw #110d19;
+    }
+    small {
+      color: #8bffe2;
+      letter-spacing: 0.35em;
+      font-size: 1.35cqw;
+    }
+    button {
+      cursor: pointer;
+      background: #ffcf72;
+      border: 0;
+      box-shadow:
+        0 0.5cqw #a15438,
+        0 0 0 0.35cqw #151427;
+      padding: 1.2cqw 3cqw;
+      font: bold 2cqw monospace;
+      color: #211c30;
+    }
+    button:hover {
+      background: #fff1ab;
+      transform: translateY(-2px);
+    }
+    .intro button {
+      margin-top: 20cqw;
+    }
+    div {
+      display: flex;
+      gap: 2cqw;
+    }
+    div button {
+      background: #203344;
+      color: #ffda84;
+      box-shadow: 0 0 0 0.25cqw #5ea99c;
+      width: 25cqw;
+      padding: 3cqw 0;
+    }
+    div button:hover {
+      background: #304f59;
+    }
+    span {
+      display: block;
+      color: white;
+      font-size: 1.55cqw;
+      margin-top: 1.5cqw;
+    }
+    #pause {
+      background: none;
+      box-shadow: none;
+      color: #c7d6e9;
+      font-size: 1.6cqw;
+      padding: 0;
+    }
+
+    nav,
+    article {
+      display: flex;
+      align-items: center;
+      gap: 0.45cqw;
+    }
+    nav button {
+      background: #202e41;
+      color: #bcd1df;
+      font-size: 1.55cqw;
+      padding: 0.5cqw 0.8cqw;
+      box-shadow: none;
+      min-width: 4.5cqw;
+    }
+    nav button:hover {
+      background: #405370;
+    }
+    nav button[aria-pressed="true"] {
+      background: #ffcf72;
+      color: #17192b;
+    }
+    nav {
+      color: #8ce9d9;
+    }
+    svg {
+      width: 2cqw;
+      height: 2cqw;
+      vertical-align: middle;
+    }
+    div svg {
+      display: block;
+      margin: 0 auto 1.4cqw;
+      width: 6cqw;
+      height: 6cqw;
+    }
+    article {
+      height: 3.4cqw;
+      font-size: 1.45cqw;
+      color: #ffdc89;
+    }
+    article label {
+      margin-right: 1.2cqw;
+    }
+    header {
+      padding: 0.7cqw 0;
+    }
+    footer {
+      padding: 0.75cqw 0;
+    }
+    main {
+      width: min(96vw, 136vh, 1152px);
+    }
+    #stats {
+      font-size: 1.45cqw;
+    }
+
+    #forge {
+      margin-left: auto;
+      background: #273247;
+      color: #ffdc89;
+      box-shadow: none;
+      padding: 0.45cqw 1cqw;
+      font-size: 1.5cqw;
+    }
+    #forge:disabled {
+      color: #c6b5ff;
+      background: none;
+      cursor: default;
+      transform: none;
+    }
+    .shop {
+      background: #090f20ed;
+      gap: 1.6cqw;
+    }
+    .shop h1 {
+      font-size: 4cqw;
+    }
+    .shop div button {
+      padding: 1.6cqw 0;
+    }
+    .shop div button:disabled {
+      cursor: default;
+      transform: none;
+      background: #1d2839;
+      box-shadow: 0 0 0 0.2cqw #48546a;
+    }
+    .shop em {
+      display: block;
+      font: bold 1.6cqw monospace;
+      margin-top: 1cqw;
+      color: #96ffdb;
+    }
+    .shop button:disabled em {
+      color: #abb4ce;
+    }
+    .secondary {
+      background: #364463;
+      color: white;
+      box-shadow: 0 0.5cqw #1d2337;
+    }
+    .intro .secondary {
+      margin-top: 0;
+    }
+    .intro menu {
+      margin-top: 20cqw;
+    }
+    .intro menu button {
+      margin-top: 0;
+    }
+    menu {
+      display: flex;
+      gap: 2cqw;
+      padding: 0;
+      margin: 0;
+    }
+    .shop svg {
+      width: 5cqw;
+      height: 5cqw;
+    }
+    .shop strong {
+      color: #d7b7ff;
+    }
+
+    .shop > div,
+    .gear > div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.2cqw;
+    }
+    .shop div button,
+    .gear div button {
+      padding: 1cqw;
+      width: 26cqw;
+      font-size: 1.7cqw;
+    }
+    .shop div svg,
+    .gear div svg {
+      width: 3cqw;
+      height: 3cqw;
+      display: inline;
+      margin: 0 0.8cqw 0 0;
+    }
+    .shop span,
+    .shop em,
+    .gear span {
+      margin-top: 0.4cqw;
+    }
+    .shop,
+    .gear {
+      gap: 1.2cqw;
+    }
+    .shop h1,
+    .gear h1 {
+      font-size: 3.4cqw;
+    }
+    .gear {
+      background: #090e20f5;
+    }
+    .gear div button.active {
+      background: #294a46;
+      box-shadow: 0 0 0 0.3cqw #6fffd4;
+    }
+    .gear div button:disabled {
+      opacity: 0.56;
+      transform: none;
+    }
+    .gear label {
+      font-size: 1.45cqw;
+    }
+    .gear div small {
+      display: block;
+      letter-spacing: 0;
+      margin: 0.5cqw;
+    }
+    .gear section {
+      box-shadow: none;
+    }
+    .gear section svg {
+      margin: 0 0.4cqw 0 1cqw;
+    }
+    .evo {
+      color: #ffe17c;
+      font-size: 1.4cqw;
+    }
+    #loadout {
+      font-size: 1.28cqw;
+    }
+    #loadout label {
+      margin-right: 0.55cqw;
+    }
+    #loadout svg {
+      width: 1.65cqw;
+    }
+    aside.up div button {
+      width: 29cqw;
+    }
+    aside.up span {
+      font-size: 1.42cqw;
+    }
+    aside.up div {
+      gap: 1.3cqw;
+    }
+
+    body,
+    button,
+    .shop em {
+      font-family: "Yu Gothic UI", "Meiryo", sans-serif;
+      letter-spacing: 0.065em;
+      line-height: 1.5;
+    }
+    header,
+    footer,
+    article,
+    nav button {
+      letter-spacing: 0.035em;
+    }
+    .gear div small,
+    .shop span,
+    .gear span {
+      letter-spacing: 0.075em;
+      line-height: 1.65;
+    }
+    aside.up {
+      gap: 1.55cqw;
+    }
+    aside.up h1 {
+      line-height: 1.25;
+    }
+    aside.up div button {
+      width: 30cqw;
+      letter-spacing: 0.1em;
+      line-height: 1.55;
+      padding: 2.25cqw 0.5cqw;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+    }
+    aside.up div svg {
+      margin: 0 auto 1.5cqw;
+    }
+    aside.up div span {
+      font-size: 1.55cqw;
+      letter-spacing: 0.075em;
+      line-height: 1.8;
+      margin-top: 0.85cqw;
+    }
+    aside.up div .evo {
+      font-size: 1.43cqw;
+      line-height: 1.95;
+      margin-top: 1.35cqw;
+      border-top: 1px solid #48606d;
+      padding-top: 1cqw;
+      width: 90%;
+    }
+    aside.up .evo:empty {
+      display: none;
+    }
+    aside.up div:has(.evo:not(:empty)) button {
+      justify-content: flex-start;
+    }
+    #loadout label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32cqw;
+      margin-right: 0.8cqw;
+    }
+    #loadout svg {
+      vertical-align: middle;
+    }
+    .gear div button.active:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+    .up .path {
+      color: #ffe48e;
+      font-size: 1.65cqw;
+    }
+    .up .path svg {
+      display: inline;
+      width: 2.2cqw;
+      height: 2.2cqw;
+      margin: 0 0.5cqw;
+    }
+
+    main {
+      width: min(96vw, 129vh, 1152px);
+    }
+    #attributes {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: #111c2c;
+      margin: 0.85cqw 0 0.3cqw;
+      padding: 0.8cqw 0;
+      font-variant-numeric: tabular-nums;
+    }
+    #attributes div {
+      align-items: center;
+      justify-content: center;
+      gap: 0.55cqw;
+      border-right: 1px solid #324158;
+      cursor: help;
+      letter-spacing: 0.03em;
+    }
+    #attributes div:last-child {
+      border: 0;
+    }
+    #attributes dt {
+      display: flex;
+      align-items: center;
+      gap: 0.45cqw;
+      color: #bfcee0;
+      font-size: 1.32cqw;
+    }
+    #attributes dd {
+      margin: 0;
+      font-size: 1.7cqw;
+      color: #fff5d8;
+    }
+    #attributes svg {
+      margin: 0;
+      width: 1.85cqw;
+      height: 1.85cqw;
+    }
+    #attributes div:hover {
+      background: #243548;
+    }
+
+    header {
+      white-space: nowrap;
+    }
+    nav {
+      gap: 0.32cqw;
+    }
+    nav button {
+      padding: 0.54cqw 0.43cqw;
+      min-width: 3.85cqw;
+      font-size: 1.47cqw;
+      font-variant-numeric: tabular-nums;
+    }
+    #stats {
+      font-size: 1.36cqw;
+    }
+
+    .hero div button {
+      padding: 2cqw 1cqw;
+      width: 29cqw;
+    }
+    .hero canvas {
+      width: 9cqw;
+      margin: 0 auto 1cqw;
+    }
+    .hero span {
+      line-height: 1.9;
+      letter-spacing: 0.08em;
+    }
+    .hero h1 {
+      font-size: 4.8cqw;
+    }
+    .hero .selected {
+      box-shadow: 0 0 0 0.35cqw #ffc660;
+    }
+    .intro menu,
+    .dead menu {
+      gap: 1.4cqw;
+    }
+    .intro menu button,
+    .dead menu button {
+      padding: 1.15cqw 2cqw;
+    }
+
+    #belt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.38cqw;
+      gap: 1cqw;
+      margin: 0.4cqw 0;
+    }
+    #belt button {
+      width: auto;
+      white-space: nowrap;
+      box-shadow: none;
+      font-size: 1.4cqw;
+      padding: 0.35cqw 0.8cqw;
+      background: #273448;
+      color: #fff3cb;
+    }
+    #arts {
+      display: flex;
+      gap: 1.05cqw;
+      align-items: center;
+      color: #8ff4de;
+    }
+    #arts label {
+      display: flex;
+      align-items: center;
+      gap: 0.45cqw;
+    }
+    #belt svg {
+      display: inline-block;
+      margin: 0;
+      width: 2cqw;
+      height: 2cqw;
+    }
+    main {
+      width: min(96vw, 121vh, 1152px);
+    }
+
+    .intro {
+      gap: 0.8cqw;
+    }
+    aside.intro {
+      padding-top: 3.3cqw;
+    }
+    .intro menu {
+      margin-top: 21cqw;
+    }
+    .intro .extras {
+      margin: 1cqw 0 0;
+    }
+    .intro .extras button {
+      font-size: 1.55cqw;
+      padding: 0.7cqw 1.7cqw;
+    }
+    .mint {
+      background: #83efcd;
+      box-shadow: 0 0.5cqw #3f948d;
+    }
+    .tree,
+    .route {
+      background: #0b1125f5;
+      gap: 1.1cqw;
+    }
+    .tree h1,
+    .route h1 {
+      font-size: 3.6cqw;
+    }
+    .tree div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8cqw 2cqw;
+    }
+    .tree div button,
+    .route div button {
+      position: relative;
+      width: 28cqw;
+      padding: 0.85cqw;
+      font-size: 1.7cqw;
+    }
+    .tree div button:nth-child(n + 4):before {
+      content: "↓";
+      position: absolute;
+      top: -2.05cqw;
+      left: 48%;
+      color: #92dbcc;
+      font-size: 1.4cqw;
+    }
+    .tree div button:disabled {
+      background: #202536;
+      color: #a3a8ba;
+      box-shadow: 0 0 0 0.2cqw #434d61;
+      transform: none;
+      cursor: default;
+    }
+    .tree div button.done {
+      background: #194443;
+      color: #90faca;
+      box-shadow: 0 0 0 0.25cqw #6ff2be;
+    }
+    .tree div svg {
+      width: 2.3cqw;
+      height: 2.3cqw;
+      display: inline;
+      margin: 0 0.6cqw 0 0;
+    }
+    .tree span {
+      margin: 0.15cqw 0;
+      font-size: 1.45cqw;
+    }
+    .tree label,
+    .route label {
+      font-size: 1.54cqw;
+      color: #c6d5ed;
+    }
+    .tree menu button,
+    .route menu button {
+      font-size: 1.55cqw;
+      padding: 0.85cqw 2cqw;
+    }
+    .route div button {
+      width: 35cqw;
+      padding: 2cqw 1cqw;
+    }
+    .route div svg {
+      width: 5cqw;
+      height: 5cqw;
+    }
+    .route span {
+      margin-top: 0.85cqw;
+      line-height: 1.85;
+    }
+    .route strong {
+      color: #86ffe3;
+    }
+    .route .trail {
+      letter-spacing: 0.65cqw;
+      color: #ffce75;
+    }
+    .pause button,
+    .dead button,
+    .win button {
+      font-size: 1.65cqw;
+      padding: 1cqw 1.6cqw;
+    }
+    .pause {
+      gap: 1.4cqw;
+    }
+    .pause label {
+      max-width: 89%;
+      font-size: 1.45cqw;
+    }
+
+    .job {
+      background: #080d1fea;
+      gap: 1.7cqw;
+    }
+    .job h1 {
+      font-size: 4.6cqw;
+    }
+    .job div button {
+      width: 36cqw;
+      padding: 2cqw 1cqw;
+      line-height: 1.65;
+    }
+    .job canvas {
+      width: 10cqw;
+      margin: 0 auto 1cqw;
+    }
+    .job span {
+      font-size: 1.58cqw;
+      line-height: 1.85;
+      margin-top: 1cqw;
+    }
+    .job strong {
+      font-size: 1.55cqw;
+      color: #9df8e0;
+    }
+    .intro .city {
+      background: #ff96a2;
+    }
+    .town {
+      background: none;
+      justify-content: flex-start;
+      padding-top: 2cqw;
+      gap: 0;
+    }
+    .town b,
+    .town label {
+      background: #101729ec;
+      padding: 0.55cqw 2cqw;
+    }
+    .town menu {
+      position: absolute;
+      bottom: 2cqw;
+    }
+    .town menu:first-of-type {
+      top: 16cqw;
+      bottom: auto;
+      width: 100%;
+      justify-content: space-around;
+      gap: 0;
+    }
+    .town menu:first-of-type button {
+      background: #13233b;
+      color: #ffe5a2;
+      border: 2px solid #dfac68;
+      width: 15cqw;
+      padding: 0.65cqw;
+    }
+    .town menu:first-of-type button:nth-child(2) {
+      transform: translateY(-3cqw);
+    }
+    .town label {
+      position: absolute;
+      bottom: 9cqw;
+      font-size: 1.6cqw;
+    }
+    .town button,
+    .book button {
+      font-size: 1.65cqw;
+      padding: 1cqw 2cqw;
+    }
+    .talk,
+    .book {
+      background: #091123f7;
+    }
+    .talk h1,
+    .book h1 {
+      font-size: 4cqw;
+    }
+    .talk label {
+      width: 73%;
+      line-height: 1.9;
+      color: #f3eddf;
+    }
+    .book {
+      gap: 1.1cqw;
+    }
+    .book menu {
+      gap: 1cqw;
+    }
+    .book div {
+      display: grid;
+      grid-template-columns: repeat(3, 29cqw);
+      gap: 1cqw;
+    }
+    .book div button {
+      width: 100%;
+      padding: 0.6cqw;
+      height: 8.8cqw;
+      box-shadow: none;
+      line-height: 1.45;
+    }
+    .book div canvas,
+    .book div svg {
+      display: inline-block;
+      vertical-align: middle;
+      width: 3cqw;
+      height: 3cqw;
+      margin: 0 0.8cqw 0 0;
+    }
+    .book div span {
+      margin: 0;
+      font-size: 1.3cqw;
+    }
+    .book div button:disabled {
+      cursor: default;
+      transform: none;
+    }
+    .book div button.hidden {
+      opacity: 0.5;
+    }
+    .book menu button:disabled {
+      opacity: 0.45;
+    }
+    .gear div button {
+      font-size: 1.55cqw;
+      padding: 0.6cqw;
+    }
+    .gear div small,
+    .gear span {
+      margin: 0;
+      font-size: 1.32cqw;
+      line-height: 1.3;
+    }
+    .gear #leave {
+      padding: 0.5cqw 1.5cqw;
+    }
+    #arts.full {
+      gap: 0.52cqw;
+      font-size: 1.25cqw;
+    }
+    #arts.full label {
+      gap: 0.18cqw;
+    }
+    .route .trail {
+      letter-spacing: 0.38cqw;
+    }
+    .route label {
+      font-size: 1.35cqw;
+    }
+    .route div button {
+      padding: 1.55cqw 0.6cqw;
+    }
+    @media (max-width: 640px) {
+      .town menu:first-of-type button {
+        border-width: 1px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>◆ 灯火の迷宮</b><label id="stats"></label>
+      <nav aria-label="ゲーム速度"></nav>
+      <button id="pause">Ⅱ 停止 [P]</button>
+    </header>
+    <section>
+      <canvas width="480" height="270"></canvas>
+      <aside></aside>
+    </section>
+    <dl id="attributes" aria-label="キャラクター能力"></dl>
+    <div id="belt">
+      <div id="arts"></div>
+      <button
+        id="potion"
+        title="剣アイコンは今回の武具入手数。HP30％以下で回復薬を自動使用。Hキーでも使用可能"
+      ></button>
+    </div>
+    <article><label id="loadout"></label><button id="forge"></button></article>
+    <footer>
+      移動　WASD / 矢印 / ドラッグ　　回避　Space /
+      右クリック　　移動で攻撃強化　　G 装備<b id="best"></b>
+    </footer>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      c = $("canvas"),
+      g = c.getContext("2d"),
+      panel = $("aside"),
+      keys = {},
+      R = Math.random,
+      D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+      clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    const glyphs = [
+      [
+        "#ff974a",
+        "......ww/.....wwa/....wwa./...wwa../a.wwa.../.aaa..../..aa..../.a..a...",
+      ],
+      [
+        "#ffe155",
+        "....aaa/...awa../..awa.../.awaaaa/aaaaaa./...aa../..aa.../.a.....",
+      ],
+      [
+        "#76f6dc",
+        ".......w/......wa/.....waa/....waa./...waa../a.wa..../.aa...../a..a....",
+      ],
+      [
+        "#f65b81",
+        "...a..../..aaa.../..awa.../.awaaa../awaaaaa./awaaaaa./.aaaaa../..aaa...",
+      ],
+      [
+        "#ff695d",
+        ".aa..aa./awwaaaaa/awaaaaaa/aaaaaaaa/.aaaaaa./..aaaa../...aa...",
+      ],
+      [
+        "#77bfff",
+        "ww....ww/ww....ww/aa....aa/aa....aa/aa....aa/aaa..aaa/.aaaaaa./..aaaa..",
+      ],
+      [
+        "#a3ed93",
+        "...aaaa./...awaa./aa.aaaa./...aaa../.aaaaaa./..aaaaaa/..wwwwww",
+      ],
+      [
+        "#ffce79",
+        "a...a.../aa..aa../aaa.aaa./aaaaaaaa/aaa.aaa./aa..aa../a...a...",
+      ],
+      [
+        "#b48dff",
+        "...a..../..awa.../.awaaa../awaaaaa./.aaaaa../..aaa.../...a....",
+      ],
+    ];
+    glyphs.push(
+      [
+        "#78b5ed",
+        "...ww.../.wwaaww./waaaaaaw/wawwaaaa/waaaaaaw/.waaaaw./..waaw../...ww...",
+      ],
+      [
+        "#ff9166",
+        "...a..a./a..w.a../.awwwaa./..wwwa../aawwwaa./.a.w..../a..a..a.",
+      ],
+      [
+        "#7bee9e",
+        "..aaa.../..awa.../aaawaaaa/awwwwwwa/aaawaaaa/..awa.../..aaa...",
+      ],
+      [
+        "#c69eff",
+        "..aaaa../.awwwwa./awa..awa/aa....aa/aa....aa/.aa..aa./..aaaa..",
+      ],
+      [
+        "#ffbc57",
+        "..a..a../.awaawa./awwwwwwa/.aaaaaa./...ww.../..awwa../...aa...",
+      ],
+      [
+        "#ff674e",
+        "a..aa..a/aa.aa.aa/aaaaaaaa/.awwwwa./.awawwa./..aaaa../..a..a..",
+      ],
+    );
+    glyphs.push(
+      [
+        "#ff7138",
+        "...a..aw/..aa.awa/.aaaawa./.awawa../aaawa.a./.awa.aa./awa.aa../a..aa...",
+      ],
+      [
+        "#79e8ff",
+        "..a..a../.a..a..a/a..a..a./..a..a../.a..a..a/a..a..a./..a..a../.a..a...",
+      ],
+      [
+        "#aaf6ff",
+        "..aaaa../.awaa.../awa...../awa...../awa....a/.awaa.aa/..aaaaa./...aaa..",
+      ],
+      [
+        "#ed578b",
+        "a..aa..a/aa.aa.aa/.aawwaa./.aawwaa./..aaaa../..aaaa../...aa.../...aa...",
+      ],
+      [
+        "#ffcf68",
+        "...ww.../.wwaaww./waawaaaw/wwwwwwww/waawaaaw/.wawwaw./..waaw../...ww...",
+      ],
+      [
+        "#c495ff",
+        "a..w..a./...w..../..awa.../wwwwwww./..awa.../...w..../a..w..a./...a....",
+      ],
+      [
+        "#7ff1af",
+        "....aaa./...awa../..awa.a./.awaaaa./..aawa../...aa.../.waa..aa/aaaaaaa.",
+      ],
+    );
+    function icon(i) {
+      let [color, rows] = glyphs[i],
+        v =
+          '<svg aria-hidden="true" viewBox="0 0 8 8" shape-rendering="crispEdges">';
+      rows.split("/").forEach((row, y) =>
+        [...row].forEach((k, x) => {
+          if (k != ".")
+            v +=
+              '<rect x="' +
+              x +
+              '" y="' +
+              y +
+              '" width="1" height="1" fill="' +
+              (k == "w" ? "#fffce2" : color) +
+              '"/>';
+        }),
+      );
+      return v + "</svg>";
+    }
+    let speed = 1,
+      bag = {},
+      sparks = [],
+      streaks = [],
+      red = 0,
+      clockFX = 0;
+    const rates = [1, 2, 4, 8, 16, 32, 64, 128];
+    $("nav").innerHTML =
+      icon(7) +
+      rates
+        .map((r) => '<button title="' + r + '倍速">' + r + "×</button>")
+        .join("");
+    function changeRate(r) {
+      speed = r;
+      document.querySelectorAll("nav button").forEach((b, i) => {
+        b.setAttribute("aria-pressed", rates[i] == r);
+        b.onclick = () => {
+          changeRate(rates[i]);
+          b.blur();
+        };
+      });
+    }
+    changeRate(1);
+    let job = -1;
+    const jobs = [
+      [
+        "聖騎士",
+        "最大HP +25%・防御力 +50",
+        "被弾時に周囲の敵弾を消す",
+        "#ffe187",
+      ],
+      ["狂戦士", "攻撃間隔 −20%", "通常攻撃の3回に1回が全周斬り", "#ff826b"],
+      [
+        "狙撃手",
+        "射程 +55・会心率 +20%",
+        "通常攻撃のボスダメージ +45%",
+        "#7aeafa",
+      ],
+      ["風弓士", "移動速度 +25", "同時射撃 +2体・攻撃間隔 −15%", "#85f2a4"],
+      ["炎術師", "爆風半径 +25", "通常攻撃の4回に1回が威力3倍", "#ff9e54"],
+      [
+        "氷術師",
+        "自動スキルの待ち時間 −25%",
+        "通常攻撃でボス以外を1.2秒減速",
+        "#99ddff",
+      ],
+    ];
+    function jobName() {
+      return job < 0 ? heroes[hero][0] : jobs[job][0];
+    }
+    function levelChoice() {
+      if (floor <= 100 && (rogue ? [2, 5, 9] : [4, 10, 20]).includes(level))
+        pickArt();
+      else show("up");
+    }
+    function promote() {
+      mode = "job";
+      panel.className = "job";
+      drag = null;
+      wallet();
+      panel.innerHTML =
+        "<small>Lv.20　／　" +
+        heroes[hero][0] +
+        "</small><h1>上位職を選択</h1><div>" +
+        [0, 1]
+          .map((i) => {
+            let [name, a, b, color] = jobs[hero * 2 + i];
+            return (
+              '<button style="color:' +
+              color +
+              '"><canvas width="26" height="26"></canvas>[' +
+              (i + 1) +
+              "] " +
+              name +
+              "<span>" +
+              a +
+              "<br>" +
+              b +
+              "</span></button>"
+            );
+          })
+          .join("") +
+        "</div><strong>転職はこの探索中のみ有効。今の装備とスキルは引き継ぎます。</strong>";
+      panel.querySelectorAll("button").forEach((b, i) => {
+        const ctx = b.querySelector("canvas").getContext("2d");
+        sprites[jobBase + hero * 2 + i].split("|").forEach((row, y) =>
+          [...row].forEach((k, x) => {
+            if (pal[k]) {
+              ctx.fillStyle = pal[k];
+              ctx.fillRect(13 - row.length + x * 2, y * 2, 2, 2);
+            }
+          }),
+        );
+        b.onclick = () => chooseJob(i);
+      });
+    }
+    function chooseJob(i) {
+      if (mode !== "job") return;
+      job = hero * 2 + i;
+      p.combo = 0;
+      if (job === 0) {
+        let extra = Math.ceil(p.max * 0.25);
+        p.max += extra;
+        p.h += extra;
+        p.def += 50;
+      }
+      if (job === 1) p.rate *= 0.8;
+      if (job === 2) {
+        p.range += 55;
+        p.crit += 20;
+      }
+      if (job === 3) {
+        p.speed += 25;
+        p.rate *= 0.85;
+      }
+      sound(920, 0.25);
+      burst(p, jobs[job][3], 42);
+      inventory();
+      levelChoice();
+    }
+    function inventory() {
+      $("#loadout").innerHTML =
+        icon(8) +
+        " " +
+        jobName() +
+        " Lv." +
+        level +
+        "　" +
+        xp +
+        "/" +
+        need +
+        "　 " +
+        Object.entries(bag)
+          .map(
+            ([i, count]) =>
+              '<label title="' +
+              upgrades[i][1] +
+              '">' +
+              icon(skillIcon(+i)) +
+              skill(+i) +
+              " ×" +
+              count +
+              "</label>",
+          )
+          .join("");
+    }
+    function burst(o, color, count) {
+      for (let j = 0; j < count; j++) {
+        let a = R() * 6.283,
+          v = 25 + R() * 80;
+        sparks.push({
+          x: o.x,
+          y: o.y,
+          u: v * Math.cos(a),
+          v: v * Math.sin(a),
+          color: j % 4 ? color : "#fffbd1",
+          born: clockFX,
+        });
+      }
+    }
+    function effects() {
+      sparks = sparks.filter((f) => clockFX - f.born < 0.34).slice(-320);
+      for (let f of sparks) {
+        let t = clockFX - f.born;
+        g.globalAlpha = 1 - t / 0.34;
+        box(f.x + t * f.u, f.y + t * f.v + 90 * t * t, 2, 2, f.color);
+      }
+      streaks = streaks.filter((f) => clockFX - f.born < 0.21);
+      for (let f of streaks) {
+        let t = (clockFX - f.born) / 0.21;
+        g.globalAlpha = 1 - t;
+        if (f.ghost) {
+          g.globalAlpha *= 0.45;
+          sprite(avatar(), f.x, f.y, 2, true);
+          continue;
+        }
+        for (let j = 0; j < 18; j++) {
+          let a = f.aim - f.half + 2 * f.half * (t * 0.48 + (17 - j) / 34);
+          g.beginPath();
+          g.arc(f.x, f.y, f.radius * (0.77 + 0.23 * t), a, a + 0.19);
+          g.strokeStyle = j < 5 ? "#fffce2" : "#52ffd8";
+          g.lineWidth = 5 - j * 0.24;
+          g.stroke();
+        }
+      }
+      g.globalAlpha = 1;
+      if (red > clockFX) {
+        g.globalAlpha = (red - clockFX) * 1.6;
+        box(0, 0, 480, 270, "#ff2143");
+        g.globalAlpha = 1;
+      }
+    }
+    function box(x, y, w, h, color) {
+      g.fillStyle = color;
+      g.fillRect(Math.round(x), Math.round(y), w, h);
+    }
+    const sprites = [
+      "....rrr....|...rgggr...|..rgggggr..|.rggwwwggr.|.rgwkkkwgr.|.rgkykykgr.|..rkkkkkr..|.rrryyyrrr.|rrgbbbbggrr|r.gbbbbbg.r|..ww...ww..",
+      "....aaa....|..aalllaa..|.alwwlllla.|allllllllla|allklllklla|allklllklla|.aalllllaa.|..aaaaaaa..",
+      "v.........v|vv..v.v..vv|vpvvvvvvvpv|.pppyv yppp.|..vpvvvpv..|...vpppv...|....v.v....".replace(
+        " ",
+        "v",
+      ),
+      "..y..y..y..|..yyyyyyy..|.rwwwwwwwr.|rgwwwwwwwgr|rgkkwwwkkgr|rgkykwkykgr|.rgwwkwwgr.|..rwkwkwr..|.rrggyggrr.|rgrrgggrrgr|rggrrgrrggr|r..gg.gg..r",
+      "..t..|.twt.|twwwt|.tlt.|..t..",
+    ];
+    let pal = {
+      r: "#aa3442",
+      g: "#ff7543",
+      w: "#fff6d4",
+      k: "#141224",
+      y: "#ffda58",
+      b: "#5086a5",
+      a: "#148477",
+      l: "#74e9a6",
+      v: "#7949ae",
+      p: "#d995ff",
+      t: "#41efd3",
+    };
+    function sprite(i, x, y, s = 1, flash = false) {
+      let rows = sprites[i].split("|");
+      rows.forEach((row, j) =>
+        [...row].forEach((ch, k) => {
+          if (pal[ch])
+            box(
+              x + (k - row.length / 2) * s,
+              y + (j - rows.length / 2) * s,
+              s,
+              s,
+              flash ? "white" : pal[ch],
+            );
+        }),
+      );
+    }
+    for (let y = 0; y < 270; y += 15)
+      for (let x = 0; x < 480; x += 20) {
+        box(x, y, 20, 15, "#111928");
+        box(
+          x,
+          y,
+          19,
+          14,
+          ["#213343", "#203140", "#1e2e3d", "#1d303c"][Math.floor(R() * 4)],
+        );
+        if (R() < 0.45) box(x + R() * 14, y + R() * 12, 3, 1, "#2c4250");
+        if (x < 20 || x >= 460 || y < 30 || y >= 255) {
+          box(x, y, 19, 13, "#394459");
+          box(x, y + 2, 19, 9, "#293144");
+          box(x, y + 11, 19, 4, "#101525");
+        }
+      }
+    for (let x of [30, 110, 370, 450])
+      for (let y of [34, 230]) {
+        box(x - 10, y - 18, 20, 34, "#101526");
+        box(x - 7, y - 13, 14, 24, "#333e51");
+        box(x - 10, y - 18, 20, 6, "#516074");
+        box(x - 3, y, 6, 8, "#171729");
+        let grad = g.createRadialGradient(x, y, 0, x, y, 47);
+        grad.addColorStop(0, "#ff873999");
+        grad.addColorStop(1, "#ff752000");
+        box(x - 47, y - 47, 94, 94, grad);
+      }
+    let bg = g.getImageData(0, 0, 480, 270),
+      p,
+      en,
+      loot,
+      fx,
+      time,
+      spawn,
+      level,
+      xp,
+      need,
+      kills,
+      mode = "intro",
+      boss,
+      drag,
+      record = 0,
+      choice = [],
+      last = 0,
+      ac;
+    try {
+      record = +localStorage.emberBest || 0;
+    } catch {}
+    function sound(f, d = 0.06) {
+      if (!ac) return;
+      if (d < 0.1 && ac.currentTime - (sound.prev || 0) < 0.035) return;
+      sound.prev = ac.currentTime;
+      let o = ac.createOscillator(),
+        v = ac.createGain();
+      o.type = "square";
+      o.frequency.value = f;
+      v.gain.value = 0.035;
+      v.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+      o.connect(v).connect(ac.destination);
+      o.start();
+      o.stop(ac.currentTime + d);
+    }
+
+    const limit = 100,
+      metaKey = "emberTraining1",
+      traits = [
+        ["攻撃力", 0, 12, 2],
+        ["最大HP", 4, 100, 15],
+        ["移動速度", 6, 83, 5],
+        ["防御力", 9, 0, 2],
+        ["会心率％", 10, 5, 1],
+        ["毎秒回復", 11, 0, 1],
+      ];
+    let meta = { points: 0, ranks: [0, 0, 0, 0, 0, 0] },
+      saved = true,
+      earned = 0,
+      back = "intro";
+    try {
+      let data = JSON.parse(localStorage.getItem(metaKey));
+      if (
+        data &&
+        Number.isSafeInteger(data.points) &&
+        data.points >= 0 &&
+        Array.isArray(data.ranks) &&
+        [3, 6].includes(data.ranks.length) &&
+        data.ranks.every((n) => Number.isInteger(n) && n >= 0 && n <= limit)
+      )
+        meta = data;
+    } catch {
+      saved = false;
+    }
+
+    meta.deepest =
+      Number.isSafeInteger(meta.deepest) && meta.deepest > 0 ? meta.deepest : 1;
+    if (!meta.depth114 && localStorageSafe())
+      meta.deepest = Math.max(114, meta.deepest);
+    meta.depth114 = true;
+    function localStorageSafe() {
+      try {
+        return !!localStorage.getItem(metaKey);
+      } catch {
+        return false;
+      }
+    }
+    meta.legacy = Math.min(
+      limit,
+      Math.max(Number.isInteger(meta.legacy) ? meta.legacy : 0, ...meta.ranks),
+    );
+    function unlocked() {
+      return Math.min(limit, Math.max(meta.deepest, meta.legacy));
+    }
+    while (meta.ranks.length < 6) meta.ranks.push(0);
+    meta.items ??= Array(6).fill(null);
+    delete meta.slots;
+    const rarities = ["通常", "上質", "希少", "英雄", "伝説"],
+      colors = ["#ccd4e1", "#85ed9b", "#69caff", "#e09bff", "#ffca59"];
+    const items = [
+      ["武器", "鉄斬剣", 0, "攻撃力"],
+      ["防具", "蒼鋼盾", 9, "防御力"],
+      ["装飾", "月の指輪", 12, "会心率％"],
+      ["武器", "風切刃", 1, "攻撃速度％"],
+      ["防具", "朱の鎧", 4, "最大HP"],
+      ["装飾", "命の護符", 11, "毎秒回復"],
+      ["武器", "星穿ち", 2, "射程"],
+      ["防具", "風渡りの靴", 6, "移動速度"],
+      ["装飾", "砂時計", 1, "スキル短縮％"],
+    ];
+    let shots = [],
+      rays = [],
+      paths = {},
+      pending = 0,
+      notice = "",
+      until = 0,
+      zones = [],
+      regen = 0,
+      gearBack = "intro",
+      walk = 0;
+
+    let story = false,
+      party = [],
+      joining = [],
+      boon = -1,
+      townTab = 0;
+    meta.seen ??= {};
+    meta.storyBest ??= 0;
+    meta.journal ??= [];
+    let pact = false,
+      rogue = false,
+      room = 0,
+      roomType = 0,
+      roomKills = 0,
+      localGear = [],
+      relics = [],
+      doors = [],
+      found = 0,
+      revived = false,
+      treeBack = "intro",
+      nextHazard = 0;
+    meta.nodes ??= [];
+    meta.escapes ??= 0;
+    const nodes = [
+      ["剣術", 0, "与ダメージ +8%"],
+      ["堅守", 9, "被ダメージ −8%"],
+      ["探知", 5, "経験値の回収範囲 +30"],
+      ["処刑", 15, "敵の残HPが25%以下で威力 +30%"],
+      ["調薬", 4, "回復薬の効果 35% → 50%"],
+      ["鑑定", 8, "武具の入手率 ×1.5"],
+      ["破城", 14, "ボスへのダメージ +22%"],
+      ["不死鳥", 11, "探索中に一度、HP半分で復活"],
+      ["魔導", 10, "自動スキルの待ち時間 −20%"],
+    ];
+    const talent = (i) => meta.nodes.includes(i),
+      priceOf = (i) => [50, 150, 400][Math.floor(i / 3)];
+    function tree() {
+      if (mode !== "tree") treeBack = mode;
+      mode = "tree";
+      panel.className = "tree";
+      wallet();
+      panel.innerHTML =
+        "<h1>スキルツリー</h1><b>◆ " +
+        meta.points +
+        " 魂石　／　習得 " +
+        meta.nodes.length +
+        " / 6</b><label>各列を上から習得。両モード共通で、次の探索から有効です。</label><div>" +
+        nodes
+          .map(([n, id, d], i) => {
+            let yes = talent(i),
+              lock = i >= 3 && !talent(i - 3);
+            return (
+              '<button class="' +
+              (yes ? "done" : "") +
+              '" ' +
+              (yes || lock || meta.nodes.length >= 6 || meta.points < priceOf(i)
+                ? "disabled"
+                : "") +
+              ">" +
+              icon(id) +
+              n +
+              "　" +
+              (yes ? "✓" : lock ? "未解放" : "◆ " + priceOf(i)) +
+              "<span>" +
+              d +
+              "</span></button>"
+            );
+          })
+          .join("") +
+        '</div><menu><button class="secondary" id="respec">振り直し・全額返還</button><button id="exitTree">戻る　Esc</button></menu>';
+      panel.querySelectorAll("div button").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (b.disabled || talent(i)) return;
+            meta.points -= priceOf(i);
+            meta.nodes.push(i);
+            save();
+            tree();
+          }),
+      );
+      $("#respec").onclick = () => {
+        for (let i of meta.nodes) meta.points += priceOf(i);
+        meta.nodes = [];
+        save();
+        tree();
+      };
+      $("#exitTree").onclick = () => show(treeBack);
+    }
+    function stash() {
+      return rogue ? localGear : meta.items;
+    }
+    function bonus(i) {
+      return i >= 0 ? stash()[i]?.v || 0 : 0;
+    }
+    const treasures = [
+      ["黒曜の牙", 0, "攻撃力 +15"],
+      ["水晶の心", 4, "最大HP +55・全回復"],
+      ["時の砂", 1, "攻撃間隔 −20%"],
+      ["夜光石", 10, "会心率 +25%"],
+      ["白銀の盾", 9, "防御力 +40"],
+      ["風の靴", 6, "移動速度 +24・回避待ち半減"],
+      ["火種", 15, "会心ダメージ +80%"],
+      ["月の雫", 11, "毎秒HP +5"],
+      ["蒼い羅針盤", 5, "経験値を全域から回収"],
+      ["深紅の杯", 3, "撃破時HP +3"],
+      ["雷の印", 13, "自動スキル待ち時間 −30%"],
+      ["星の弓", 2, "攻撃範囲 +32"],
+    ];
+    const chambers = [
+      ["獣の巣", 14, "群れを倒す", "魂石 +60"],
+      ["武器庫", 0, "精鋭と戦う", "希少以上の装備 3個"],
+      ["癒やしの泉", 11, "少数の敵を倒す", "全回復・回復薬 +1"],
+      ["溶岩回廊", 15, "噴火を避けて戦う", "魂石 +120"],
+      ["王の間", 13, "フロアボスを倒す", "回復薬 +1・魂石 +150"],
+    ];
+    function roomGoal() {
+      return [16, 12, 10, 15, 0][roomType] + Math.min(23, room * 2);
+    }
+    function crown(n) {
+      return n % 10 === 0 || n % 10 === 4 || n === 8;
+    }
+    const blessings = [
+      ["守りの鈴", 9, "この階の被ダメージ −25%"],
+      ["赤い砥石", 0, "この階の与ダメージ +30%"],
+      ["旅の薬草", 4, "HPを40%回復"],
+      ["盗賊の鍵", 5, "この階の武具出現率2倍"],
+      ["魂の欠片", 8, "魂石を80個入手"],
+      ["薬瓶", 11, "回復薬を1個補充"],
+    ];
+    function partyNames() {
+      return [jobName(), ...party.map((v) => heroes[v.id][0])].join("・");
+    }
+    function partyTip() {
+      return room < 30
+        ? "B30で仲間が加入"
+        : room < 60
+          ? "B60で3人目が加入"
+          : "3人パーティー";
+    }
+
+    function relicList() {
+      return relics.map((i) => treasures[i][0]).join(" ・ ") || "なし";
+    }
+    // Navigation and rewards for branching dungeon modes.
+    function pickRoom() {
+      mode = "route";
+      panel.className = "route";
+      drag = null;
+      wallet();
+      let next = room + 1,
+        types = [0, 1, 2, 3],
+        pool = treasures.map((_, i) => i).filter((i) => !relics.includes(i));
+      function take(arr) {
+        return arr.splice(Math.floor(R() * arr.length), 1)[0];
+      }
+      let gifts = blessings.map((_, i) => i);
+      doors = Array.from({ length: crown(next) ? 1 : 2 }, () => [
+        crown(next) ? 4 : take(types),
+        pool.length ? take(pool) : 12 + take(gifts),
+      ]);
+      let baseFloor = Math.floor(room / 10) * 10;
+      panel.innerHTML =
+        "<h1>" +
+        (story ? "灯を継ぐ者" : "フリー探索") +
+        '</h1><strong class="trail">' +
+        Array.from({ length: 10 }, (_, i) =>
+          i + baseFloor < room
+            ? "◆"
+            : i + baseFloor === room
+              ? "▼"
+              : crown(i + 1 + baseFloor)
+                ? "♛"
+                : "◇",
+        ).join("") +
+        "</strong><b>地下 " +
+        next +
+        " 階　 HP " +
+        p.h +
+        " / " +
+        p.max +
+        "　 回復薬 " +
+        potions +
+        "</b><label>" +
+        partyNames() +
+        "　／　" +
+        partyTip() +
+        "</label><div>" +
+        doors
+          .map(([t, i], j) => {
+            let [n, id, desc, reward] = chambers[t],
+              r = i < 12 ? treasures[i] : blessings[i - 12];
+            return (
+              "<button>" +
+              icon(id) +
+              "[" +
+              (j + 1) +
+              "] " +
+              n +
+              "<span>" +
+              desc +
+              "<br>" +
+              reward +
+              '</span><span style="color:#89ffe0">' +
+              (i < 12 ? "遺物" : "恩恵") +
+              "　" +
+              r[0] +
+              "<br>" +
+              r[2] +
+              "</span></button>"
+            );
+          })
+          .join("") +
+        "</div><label>" +
+        (story
+          ? "全90階　／　階を突破すると自動保存"
+          : "装備・永久強化は持込不可　／　8階突破後も続行可能") +
+        '　／　Lv.20まで経験値5倍</label><menu><button id="pact"></button><button class="secondary" id="retire">' +
+        (story ? "街へ戻る" : room ? "探索を終える" : "タイトルへ") +
+        "</button></menu>";
+      panel
+        .querySelectorAll("div button")
+        .forEach((b, i) => (b.onclick = () => enterRoom(i)));
+      let curseBtn = $("#pact");
+      function describe() {
+        curseBtn.textContent =
+          (pact ? "呪い ON" : "呪い OFF") +
+          "　敵HP ×2・被ダメ ×1.7・撃破魂石 ×3";
+        curseBtn.style.background = pact ? "#ff8a87" : "#85e9d0";
+        curseBtn.setAttribute("aria-pressed", pact);
+      }
+      describe();
+      curseBtn.onclick = () => {
+        pact = !pact;
+        describe();
+      };
+      $("#retire").onclick = story ? town : home;
+    }
+    function enterRoom(j) {
+      if (!doors[j] || mode !== "route") return;
+      let [t, i] = doors[j];
+      room++;
+      floor = room;
+      roomType = t;
+      roomKills = 0;
+      nextSeal = 4;
+      curse = 0;
+      boon = i - 12;
+      party.forEach((v, k) => {
+        v.x = 210 + k * 60;
+        v.y = 164;
+        v.cd = 0;
+      });
+      if (i < 12) {
+        relics.push(i);
+        [
+          () => (p.power += 15),
+          () => (p.h = p.max += 55),
+          () => (p.rate *= 0.8),
+          () => (p.crit += 25),
+          () => (p.def += 40),
+          () => (p.speed += 24),
+          () => {},
+          () => (p.reg += 5),
+          () => (p.mag = 999),
+          () => (p.heal += 3),
+          () => {},
+          () => (p.range += 32),
+        ][i]();
+      } else {
+        if (boon === 2) p.h = Math.min(p.max, p.h + Math.ceil(p.max * 0.4));
+        if (boon === 4) {
+          meta.points += 80;
+          earned += 80;
+        }
+        if (boon === 5) potions = Math.min(3, potions + 1);
+      }
+      let gift = i < 12 ? treasures[i] : blessings[boon];
+      elapsed = spawn = 0;
+      nextHazard = 2;
+      boss = null;
+      en = [];
+      fx = [];
+      shots = [];
+      rays = [];
+      zones = [];
+      sparks = [];
+      streaks = [];
+      p.x = 240;
+      p.y = 148;
+      p.inv = 1;
+      p.wait = p.dash = p.cd = 0;
+      if (t === 4) {
+        boss = add(3);
+        boss.x = 240;
+        boss.y = 52;
+      }
+      notice = gift[0] + "　" + gift[2];
+      noticeColor = "#80ffce";
+      until = clockFX + 2;
+      show("play");
+    }
+    function clearRoom() {
+      let reward = [60, 0, 0, 120, 150][roomType];
+      if (roomType === 1)
+        for (let i = 0; i < 3; i++) drop({ elite: true }, true);
+      if (roomType === 2) {
+        p.h = p.max;
+        potions = Math.min(3, potions + 1);
+      }
+      earned += reward;
+      meta.points += reward;
+      xp += loot.length * (level < 20 ? 5 : 1);
+      loot = [];
+      inventory();
+      if (room === 8) {
+        meta.escapes++;
+        meta.points += 500;
+        earned += 500;
+      }
+      if (room % 10 === 0) {
+        p.h = p.max;
+        potions = Math.min(3, potions + 1);
+      }
+      if (story) meta.storyBest = Math.max(meta.storyBest, room);
+      if (story && room === 90) {
+        meta.points += 3000;
+        earned += 3000;
+        meta.complete = true;
+        delete meta.run;
+        save();
+        return narrative(90, town);
+      }
+      if ((room === 30 || room === 60) && party.length < 2) {
+        checkpoint();
+        return recruit();
+      }
+      checkpoint();
+      if (story && [8, 20, 45, 75].includes(room)) narrative(room, pickRoom);
+      else if (!story && room === 8) show("win");
+      else pickRoom();
+    }
+    function home() {
+      story = false;
+      rogue = false;
+      reset();
+      show("intro");
+    }
+    function expedition() {
+      ac ??= new AudioContext();
+      ac.resume();
+      rogue = true;
+      reset();
+      pickRoom();
+    }
+
+    function equip(fn) {
+      let old = items.map((_, i) => bonus(i));
+      fn();
+      if (
+        ["play", "pause", "up"].includes(mode) ||
+        (mode == "gear" && ["play", "pause", "up"].includes(gearBack)) ||
+        mode == "win" ||
+        (mode == "gear" && gearBack == "win")
+      ) {
+        let delta = (i) => bonus(i) - old[i];
+        p.power += delta(0);
+        p.def += delta(1);
+        p.crit += delta(2);
+        p.max += delta(4);
+        p.h = Math.min(p.max, p.h);
+        p.reg += delta(5);
+        p.range += delta(6);
+        p.speed += delta(7);
+      }
+    }
+    function drop(e, guaranteed = false) {
+      let royal = e === boss,
+        special = royal && floor % 5 == 0;
+      if (
+        !royal &&
+        !guaranteed &&
+        R() >
+          (e.elite ? 0.32 : 0.1) * (talent(5) ? 1.5 : 1) * (boon === 3 ? 2 : 1)
+      )
+        return;
+      found++;
+      let r = R(),
+        q = Math.max(
+          special ? 3 : royal || guaranteed ? 2 : 0,
+          r < 0.018 ? 4 : r < 0.09 ? 3 : r < 0.29 ? 2 : r < 0.6 ? 1 : 0,
+        );
+      if (special && R() < 0.45) q = 4;
+      let i = Math.floor(R() * items.length),
+        v = Math.ceil(
+          [3, 4, 2, 6, 20, 1.5, 5, 4, 2][i] *
+            (1 + (i < 6 ? 0.14 : 0.012) * (floor - 1)) *
+            (1 + q * 0.48) *
+            (0.8 + R() * 0.4),
+        );
+      if (i >= 6) v = Math.min(v, [48, 36, 20][i - 6]);
+      discover("i" + i);
+      burst(e, colors[q], 22);
+      let better = v > (stash()[i]?.v || 0);
+      if (better)
+        equip(() => {
+          stash()[i] = { v, q };
+        });
+      if (better || royal || q == 4 || clockFX >= until) {
+        notice =
+          rarities[q] +
+          " " +
+          items[i][1] +
+          " +" +
+          v +
+          (better ? (bonus(i) ? " 装備更新" : " 保管") : " 既存品を維持");
+        until = clockFX + 2;
+        noticeColor = colors[q];
+      }
+    }
+    let noticeColor;
+
+    // Equipment and progression screens
+    function gear() {
+      if (mode != "gear") {
+        gearBack = mode;
+        drag = null;
+      }
+      mode = "gear";
+      panel.className = "gear";
+      wallet();
+      let live = rogue || ["play", "pause", "up", "win"].includes(gearBack);
+      panel.innerHTML =
+        "<h1>装備庫</h1><label>" +
+        (rogue
+          ? "ダンジョン専用装備。探索終了時に返却します。"
+          : "全9枠が同時に有効。同名品は最高値を自動装備し、次の探索にも引き継ぎます。") +
+        "</label><div>" +
+        items
+          .map(([slot, name, id, stat], i) => {
+            let a = stash()[i];
+            return (
+              "<button " +
+              (!a ? "disabled" : "") +
+              ' class="' +
+              (bonus(i) ? "active" : "") +
+              '">' +
+              icon(id) +
+              name +
+              '<small style="color:' +
+              (a ? colors[a.q] : "#aaa") +
+              '">' +
+              slot +
+              "　" +
+              (a ? rarities[a.q] : "未入手") +
+              "</small><span>" +
+              stat +
+              " " +
+              (a ? "+" + a.v : "—") +
+              (bonus(i) ? "　✓ 装備中" : "") +
+              "</span></button>"
+            );
+          })
+          .join("") +
+        "</div><section>" +
+        traits
+          .map(
+            ([name, id], i) =>
+              icon(id) +
+              name +
+              " " +
+              (live
+                ? [p.power, p.max, p.speed, p.def, p.crit, p.reg][i]
+                : base(i) +
+                  bonus([0, 4, -1, 1, 2, 5][i]) +
+                  (i === 2 ? heroes[hero][4] + bonus(7) : 0)),
+          )
+          .join(" ") +
+        "</section><label>会心は2倍。100％を超えた分は会心ダメージに加算。攻撃速度ボーナス +" +
+        bonus(3) +
+        '％</label><button id="leave">戻る　Esc</button>';
+      panel.querySelectorAll("div button").forEach((b) => {
+        b.disabled = true;
+      });
+      $("#leave").onclick = () => show(gearBack);
+    }
+    function save() {
+      try {
+        localStorage.setItem(metaKey, JSON.stringify(meta));
+        saved = true;
+      } catch {
+        saved = false;
+      }
+      wallet();
+    }
+    function wallet() {
+      let b = $("#forge");
+      b.disabled = rogue || !["intro", "win", "dead", "pause"].includes(mode);
+      b.innerHTML =
+        icon(8) +
+        " " +
+        meta.points +
+        (b.disabled ? " 魂石" : " 永久強化") +
+        (saved ? "" : "（保存不可）");
+    }
+    function base(i) {
+      return traits[i][2] + traits[i][3] * meta.ranks[i];
+    }
+    function rankText(i, v) {
+      return i === 4 && v > 100
+        ? "100% ×" + (2 + (v - 100) / 100).toFixed(2)
+        : v;
+    }
+    function cost(n) {
+      return 15 + 10 * n;
+    }
+    function shop() {
+      if (mode != "shop") back = mode;
+      mode = "shop";
+      panel.className = "shop";
+      wallet();
+      let cap = unlocked();
+      panel.innerHTML =
+        "<h1>永久強化</h1><strong>魂石 ◆ " +
+        meta.points +
+        "　｜　最深 B" +
+        meta.deepest +
+        "F　｜　強化上限 Lv." +
+        cap +
+        " / 100" +
+        (meta.legacy > meta.deepest ? "（旧版引継ぎ）" : "") +
+        "</strong><div>" +
+        traits
+          .map(([name, id, , step], i) => {
+            let n = meta.ranks[i],
+              price = cost(n);
+            return (
+              "<button " +
+              (n >= cap || price > meta.points ? "disabled" : "") +
+              ">" +
+              icon(id) +
+              name +
+              " Lv." +
+              n +
+              "<span>" +
+              rankText(i, base(i)) +
+              (n < cap ? " → " + rankText(i, base(i) + step) : "") +
+              "</span><em>" +
+              (n >= limit
+                ? "MAX"
+                : n >= cap
+                  ? "地下" + (cap + 1) + "階で解放"
+                  : "◆ " + price + " で強化") +
+              "</em></button>"
+            );
+          })
+          .join("") +
+        '</div><label>最深階に応じて上限解放　・　次の探索から有効　・　振り直しで全額返還</label><menu><button class="secondary" id="refund">振り直す</button><button id="return">戻る　Esc</button></menu>' +
+        (saved ? "" : "この環境では保存できません");
+      panel.querySelectorAll("div button").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            let price = cost(meta.ranks[i]);
+            if (meta.points < price || meta.ranks[i] >= unlocked()) return;
+            meta.points -= price;
+            meta.ranks[i]++;
+            save();
+            sound(740, 0.15);
+            shop();
+          }),
+      );
+      $("#refund").onclick = () => {
+        for (let i = 0; i < 6; i++)
+          while (meta.ranks[i] > 0) meta.points += cost(--meta.ranks[i]);
+        save();
+        shop();
+      };
+      $("#return").onclick = () => show(back);
+    }
+    $("#forge").onclick = shop;
+    const heroes = [
+      ["剣士", 0, 46, 0.47, 0, "扇形にまとめて斬る", "移動すると斬撃が広がる"],
+      [
+        "弓使い",
+        14,
+        128,
+        0.39,
+        15,
+        "遠くの敵を狙う速射",
+        "移動中は2体を同時に狙う",
+      ],
+      [
+        "魔術師",
+        15,
+        98,
+        0.72,
+        0,
+        "着弾地点で魔法が爆発",
+        "移動すると爆風が広がる",
+      ],
+    ];
+    let hero = 0,
+      heroBack = "intro",
+      curse = 0,
+      nextSeal = 0;
+    try {
+      hero = Number(localStorage.emberHero) || 0;
+      if (!heroes[hero]) hero = 0;
+    } catch {}
+    function selectHero() {
+      heroBack = mode;
+      mode = "hero";
+      panel.className = "hero";
+      wallet();
+      panel.innerHTML =
+        "<h1>冒険者を選択</h1><div>" +
+        heroes
+          .map(
+            ([name, id, r, rate, v, a, b], i) =>
+              '<button class="' +
+              (hero === i ? "selected" : "") +
+              '"><canvas width="22" height="22"></canvas>[' +
+              (i + 1) +
+              "] " +
+              name +
+              "<span>" +
+              a +
+              "<br>" +
+              b +
+              "</span><span>RNG " +
+              r +
+              "　APS " +
+              (1 / rate).toFixed(1) +
+              "</span></button>",
+          )
+          .join("") +
+        '</div><label>Lv.20で各職から2つの上位職に分岐</label><button id="cancel">戻る　Esc</button>';
+      panel.querySelectorAll("div button").forEach((b, i) => {
+        let ctx = b.querySelector("canvas").getContext("2d");
+        sprites[heroes[i][1]].split("|").forEach((row, y) =>
+          [...row].forEach((k, x) => {
+            if (pal[k]) {
+              ctx.fillStyle = pal[k];
+              ctx.fillRect(x * 2, y * 2, 2, 2);
+            }
+          }),
+        );
+        b.onclick = () => chooseHero(i);
+      });
+      $("#cancel").onclick = () => show(heroBack);
+    }
+    function chooseHero(i) {
+      hero = i;
+      try {
+        localStorage.emberHero = hero;
+      } catch {}
+      reset();
+      if (heroBack === "town") town();
+      else show("intro");
+    }
+    // Depth penalties apply to passive healing and life steal, never to potions.
+    function recovery() {
+      const deep = rogue
+        ? Math.min(0.38, Math.max(0, floor - 25) * 0.006)
+        : Math.min(0.18, Math.max(0, floor - 119) * 0.006);
+      return (curse > 0 ? 0.4 : 1) * (1 - deep);
+    }
+    let floor = 1,
+      elapsed = 0,
+      arrival = 0;
+    const tones = ["#ffbf60", "#71dfff", "#93ef83", "#ff6755", "#e18aff"];
+    const rulers = [
+      "骸骨王",
+      "氷骨王",
+      "毒骨王",
+      "獄炎王",
+      "冥炎王",
+      "弓魔公",
+      "群狼王",
+      "雷の巨眼",
+      "黒鉄騎士",
+      "雷獄王",
+      "紅翼竜",
+      "死霊術師",
+      "潮の魔女",
+      "虚空の番人",
+      "星蝕王",
+    ];
+    function ruler() {
+      return (floor - 1) % 15;
+    }
+    function king() {
+      if (story && floor === 90) return "夜を織る王";
+      return floor === 100 ? "終焉の灯主" : rulers[ruler()];
+    }
+    const affixes = [
+      "疾走",
+      "重装",
+      "散弾",
+      "爆散",
+      "再生",
+      "猛撃",
+      "追跡弾",
+      "瞬歩",
+      "結界",
+      "流星",
+    ];
+    function depth() {
+      return Math.max(0, (floor - 8) / 92);
+    }
+    function mobScale() {
+      return (1 + 0.52 * (floor - 1)) * (1 + 5.8 * depth() ** 1.15);
+    }
+    function threat(royal = false) {
+      if (rogue)
+        return (
+          0.8 *
+          (1 + 0.2 * (floor - 1)) *
+          (1 + Math.max(0, floor - 12) / 24) *
+          (royal ? 1.1 : 1)
+        );
+      const factor =
+        royal && floor === 100
+          ? 1
+          : 0.75 + Math.min(25, Math.max(0, floor - 119)) * 0.01;
+      return (1 + 0.2 * (floor - 1)) * (1 + 11.1 * depth() ** 0.97) * factor;
+    }
+    function frequency() {
+      return 1 + Math.min(1.45, depth() * 0.95);
+    }
+    function eliteChance() {
+      return floor < 6 ? 0 : Math.min(0.5, 0.035 + floor * 0.0031);
+    }
+    function affixCount() {
+      return Math.min(10, Math.floor(floor / 10));
+    }
+    function has(e, n) {
+      return e.mods?.includes(n);
+    }
+    function awaken(e) {
+      e.elite = true;
+      e.h = e.max = Math.ceil(e.max * (2.05 + 0.45 * depth()));
+      e.s *= 1.14;
+      e.aura = 1.15;
+      let count = affixCount();
+      e.mods = [];
+      if (count) {
+        let pick = Math.floor(R() * count);
+        e.mods.push(pick);
+        if (count > 4)
+          e.mods.push((pick + 1 + Math.floor(R() * (count - 1))) % count);
+      }
+      if (floor >= 110) {
+        let extra = 1 + Math.floor((floor - 110) / 10);
+        for (let j = 0; j < Math.min(8, extra); j++) {
+          let mod = (Math.floor(floor / 10) - 11 - j) % 10;
+          if (!has(e, mod)) e.mods.push(mod);
+        }
+      }
+      if (has(e, 0)) e.s *= 1.48;
+      if (has(e, 1)) e.h = e.max = Math.round(e.max * 1.55);
+      if (has(e, 8)) e.ward = true;
+    }
+    function eliteAct(e, d, dist) {
+      if (has(e, 4)) e.h = Math.min(e.max, e.h + e.max * 0.08 * d);
+      if (dist > 225) return;
+      e.aura -= d;
+      if (e.aura > 0) return;
+      e.aura = 2.5;
+      if (has(e, 2)) volley(e, 3, 1.15, 128, "#ffc450", 13);
+      if (has(e, 6)) {
+        volley(e, 1, 0, 78, "#ff73c8", 14);
+        shots[shots.length - 1].home = 1.3;
+      }
+      if (has(e, 7)) {
+        let a = Math.atan2(p.y - e.y, p.x - e.x);
+        e.x += Math.cos(a) * Math.min(52, dist * 0.55);
+        e.y += Math.sin(a) * Math.min(52, dist * 0.55);
+        burst(e, "#ffd665", 10);
+      }
+      if (has(e, 9)) mark(p.x, p.y, 27, 1.2, 18);
+    }
+    function phase(e) {
+      return e.h > e.max * 0.66 ? 1 : e.h > e.max * 0.33 ? 2 : 3;
+    }
+    function eclipse(e) {
+      let k = phase(e),
+        a = e.round * 0.47;
+      volley(e, 8 + k * 3, Math.PI * 2, 72 + k * 12, "#ffe391", 17, a);
+      if (k >= 2) {
+        for (let j = -2; j <= 2; j++)
+          mark(p.x + 42 * j, p.y + Math.sin(a) * j * 32, 22, 1.3, 22, true);
+      }
+      if (k === 3) {
+        volley(e, 5, 1.18, 163, "#ff5887", 21);
+        if (e.round % 4 === 0) summon(e);
+      }
+      e.cool = 2.25 - 0.28 * k;
+    }
+
+    function descend() {
+      curse = 0;
+      nextSeal = 4;
+      shots = [];
+      rays = [];
+      zones = [];
+      floor++;
+      if (floor === 101) {
+        for (let i = 0; i < spells.length; i++)
+          if (!arts.some((a) => a.i === i)) arts.push({ i, cd: 0 });
+        lastBelt = "";
+      }
+      if (floor > meta.deepest) {
+        meta.deepest = floor;
+        save();
+      }
+      elapsed = spawn = 0;
+      boss = null;
+      en = [];
+      fx = [];
+      sparks = [];
+      streaks = [];
+      xp += loot.length;
+      loot = [];
+      p.x = 240;
+      p.y = 148;
+      p.h = p.max;
+      p.inv = 1;
+      p.wait = p.dash = p.cd = 0;
+      arrival = 1.8;
+      burst(p, tones[(floor - 1) % 5], 36);
+      sound(520, 0.4);
+      inventory();
+    }
+    function reset() {
+      party = [];
+      boon = -1;
+      job = -1;
+      pact = false;
+      room = roomKills = found = 0;
+      relics = [];
+      localGear = Array(items.length).fill(null);
+      revived = false;
+      arts = [];
+      potions = 2;
+      lastBelt = "";
+      curse = 0;
+      nextSeal = 4;
+      paths = {};
+      shots = [];
+      rays = [];
+      zones = [];
+      regen = walk = until = 0;
+      floor = 1;
+      elapsed = arrival = earned = 0;
+      p = {
+        x: 240,
+        y: 148,
+        h: base(1) + bonus(4),
+        max: base(1) + bonus(4),
+        power: base(0) + bonus(0),
+        def: base(3) + bonus(1),
+        crit: base(4) + bonus(2),
+        reg: base(5) + bonus(5),
+        range: heroes[hero][2] + bonus(6),
+        rate: heroes[hero][3],
+        speed: base(2) + heroes[hero][4] + bonus(7),
+        cd: 0,
+        inv: 0,
+        dash: 0,
+        wait: 0,
+        mag: talent(2) ? 83 : 53,
+        heal: 0,
+        dx: 1,
+        dy: 0,
+      };
+      en = [];
+      loot = [];
+      fx = [];
+      time = spawn = xp = kills = 0;
+      level = 1;
+      need = 4;
+      boss = drag = null;
+      bag = {};
+      sparks = [];
+      streaks = [];
+      red = 0;
+      if (rogue) {
+        Object.assign(p, {
+          max: 145,
+          h: 145,
+          power: 21,
+          def: 10,
+          crit: 10,
+          reg: 1,
+          speed: 102 + heroes[hero][4],
+        });
+      }
+      inventory();
+    }
+    function show(m) {
+      if (m === "town") return town();
+      mode = m;
+      drag = null;
+      panel.className = m;
+      panel.innerHTML =
+        m == "play"
+          ? ""
+          : m == "intro"
+            ? "<small>EMBER  /  DUNGEON</small><h1>灯火の迷宮</h1><button>探索開始　↵</button><strong>キャラ名で冒険者を変更　／　移動中は攻撃強化</strong>"
+            : m == "up"
+              ? "<small>LEVEL " +
+                level +
+                "</small><h1>強化を選択</h1><div>" +
+                choice
+                  .map(([a, b], i) => {
+                    let k = upgrades.indexOf(choice[i]);
+                    return (
+                      "<button>" +
+                      icon(skillIcon(k)) +
+                      "[" +
+                      (i + 1) +
+                      "] " +
+                      skill(k) +
+                      "<span>" +
+                      b +
+                      "</span><span class=evo>" +
+                      ((bag[k] || 0) >= 3
+                        ? ""
+                        : (bag[k] || 0) +
+                          1 +
+                          "/3　進化先<br>" +
+                          evol[k][0] +
+                          " ／ " +
+                          alt[k][0]) +
+                      "</span></button>"
+                    );
+                  })
+                  .join("") +
+                "</div>"
+              : "<h1>" +
+                {
+                  pause: "休憩中",
+                  dead: "灯火が消えた",
+                  win: floor === 100 ? "灯主撃破！　◆ +1000" : "迷宮踏破！",
+                }[m] +
+                "</h1>地下 " +
+                floor +
+                "階　Lv." +
+                level +
+                "　" +
+                kills +
+                " 体撃破　" +
+                Math.floor(time) +
+                " 秒<button>" +
+                (m == "pause" ? "再開" : "再挑戦") +
+                "　↵</button>";
+      panel
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => start(i)));
+      wallet();
+      if (m == "pause" || m == "up") panel.append(gearButton());
+      if (m === "pause" && job >= 0)
+        panel.insertAdjacentHTML(
+          "beforeend",
+          "<label>" + jobs[job].join("　").split("　#")[0] + "</label>",
+        );
+      if (m === "pause" || m === "dead" || m === "win") {
+        let x = document.createElement("button");
+        x.className = "secondary";
+        x.textContent =
+          m === "pause" ? "探索を終了してタイトルへ" : "タイトルへ";
+        if (story) x.textContent = "街に戻る（前の階まで保存）";
+        x.onclick = story ? town : home;
+        panel.append(x);
+        if (rogue && m === "pause")
+          panel.insertAdjacentHTML(
+            "beforeend",
+            "<label>" +
+              partyNames() +
+              "　／　遺物　" +
+              relicList() +
+              "</label>",
+          );
+      }
+      if (rogue && (m === "dead" || m === "win")) {
+        panel.innerHTML =
+          "<h1>" +
+          (m === "win" ? "ダンジョン踏破！" : "灯火が消えた") +
+          "</h1><b>第 " +
+          room +
+          " 室　" +
+          kills +
+          " 体撃破　武具 " +
+          found +
+          " 個</b><label>獲得 ◆ " +
+          earned +
+          " 魂石" +
+          (m === "win" ? "　クリア報酬 500 込み" : "") +
+          '</label><menu><button id="retry">再挑戦 ↵</button><button class="secondary" id="home">タイトルへ</button></menu>';
+        if (m === "win") {
+          $("#retry").textContent = "地下9階へ ↵";
+          $("#retry").onclick = pickRoom;
+        } else $("#retry").onclick = story ? resumeStory : expedition;
+        if (story) {
+          $("#retry").textContent = "前の階から再開 ↵";
+          $("#home").textContent = "街に戻る";
+          $("#home").onclick = town;
+        } else $("#home").onclick = home;
+        return;
+      }
+      if (["intro", "dead", "win"].includes(m)) {
+        let b = panel.querySelector("button"),
+          row = document.createElement("menu"),
+          open = document.createElement("button");
+        b.before(row);
+        row.append(b, open, gearButton());
+        open.className = "secondary";
+        open.textContent = "永久強化 ◆ " + meta.points;
+        open.onclick = shop;
+        if (m != "win") {
+          let pick = document.createElement("button");
+          pick.textContent = heroes[hero][0] + " ▾";
+          pick.className = "secondary";
+          pick.onclick = selectHero;
+          row.prepend(pick);
+        }
+        if (m == "win") {
+          let more = document.createElement("button");
+          more.textContent =
+            floor === 100 ? "地下101階へ　全8種解放" : "無限探索へ";
+          more.onclick = () => {
+            descend();
+            show("play");
+          };
+          row.prepend(more);
+          b.textContent = "最初から ↵";
+        }
+        if (m === "intro") {
+          b.textContent = "ハクスラ ↵";
+          let extra = document.createElement("menu");
+          extra.className = "extras";
+          extra.append(open, row.lastElementChild);
+          let run = document.createElement("button");
+          run.textContent = "フリー";
+          run.className = "mint";
+          run.onclick = expedition;
+          let city = document.createElement("button");
+          city.textContent = "ストーリー";
+          city.title = "街と物語・全90階・階ごとに保存";
+          run.title = "仲間と潜る分岐ダンジョン・持ち込みなし";
+          b.title = "永久強化と装備を引き継ぐ無限探索";
+          city.onclick = town;
+          city.className = "city";
+          row.insertBefore(city, b);
+          row.insertBefore(run, b);
+          let tr = document.createElement("button");
+          tr.className = "secondary";
+          tr.textContent = "スキルツリー";
+          tr.onclick = tree;
+          extra.append(tr);
+          row.after(extra);
+          panel.querySelector("strong").remove();
+        }
+        if (m != "intro")
+          row.insertAdjacentHTML(
+            "beforebegin",
+            "<b>今回の獲得　◆ " + earned + " 魂石　武具 " + found + " 個</b>",
+          );
+      }
+    }
+    function gearButton() {
+      let b = document.createElement("button");
+      b.innerHTML = icon(9) + " 装備 [G]";
+      b.className = "secondary";
+      b.onclick = gear;
+      return b;
+    }
+    function start(i) {
+      if (rogue && mode === "win") return pickRoom();
+      if (rogue && mode === "dead") return story ? resumeStory() : expedition();
+      ac ??= new AudioContext();
+      ac.resume();
+      if (mode == "up") {
+        let j = upgrades.indexOf(choice[i]);
+        bag[j] = (bag[j] || 0) + 1;
+        choice[i][2]();
+        if (bag[j] == 3) return branch(j);
+        burst(p, glyphs[j][0], 36);
+        inventory();
+      } else if (mode != "pause") reset();
+      sound(680, 0.2);
+      show("play");
+    }
+    function pause() {
+      if (mode == "play") show("pause");
+      else if (mode == "pause") start();
+    }
+    $("#pause").onclick = () => {
+      $("#pause").blur();
+      pause();
+    };
+    onblur = () => {
+      for (let k in keys) keys[k] = false;
+      if (mode == "play") pause();
+    };
+    onkeydown = (e) => {
+      let k = e.code;
+      if (["town", "book", "talk", "join"].includes(mode)) {
+        if (e.repeat) return;
+        if (mode === "town" && k === "Enter") resumeStory();
+        if (mode === "join" && /^Digit[12]$/.test(k)) hire(+k.at(-1) - 1);
+        if (mode === "talk" && k === "Enter") $("#forward").click();
+        if (k === "Escape" && mode === "book") town();
+        else if (k === "Escape" && mode === "town") home();
+        return;
+      }
+      if (mode === "job") {
+        if (!e.repeat && /^Digit[12]$/.test(k)) chooseJob(+k.at(-1) - 1);
+        return;
+      }
+      if (mode === "route") {
+        if (!e.repeat && /^Digit[12]$/.test(k)) enterRoom(+k.at(-1) - 1);
+        if (k === "Escape" && !room) story ? town() : home();
+        return;
+      }
+      if (mode === "tree") {
+        if (k === "Escape") show(treeBack);
+        return;
+      }
+      if (mode === "arts") {
+        if (!e.repeat && /^Digit[123]$/.test(k)) learn(+k.at(-1) - 1);
+        return;
+      }
+      if (k === "KeyH" && mode === "play" && !e.repeat) {
+        drink();
+        return;
+      }
+      if (mode == "hero") {
+        if (!e.repeat && /^Digit[123]$/.test(k)) chooseHero(+k.at(-1) - 1);
+        else if (k == "Escape") show(heroBack);
+        return;
+      }
+      if (mode == "branch") {
+        if (!e.repeat && /^Digit[12]$/.test(k)) evolve(+k.at(-1) - 1);
+        return;
+      }
+      if (mode == "gear") {
+        if (!e.repeat && (k == "Escape" || k == "KeyG")) show(gearBack);
+        return;
+      }
+      if (k == "KeyG" && mode != "shop" && !e.repeat) {
+        gear();
+        return;
+      }
+      if (mode == "shop") {
+        if (k == "Escape" && !e.repeat) show(back);
+        return;
+      }
+      keys[k] = true;
+      if (k.startsWith("Arrow") || k == "Space") e.preventDefault();
+      if (e.repeat) return;
+      if (k == "KeyP" || k == "Escape") pause();
+      else if (mode == "up") {
+        if (/^Digit[123]$/.test(k)) start(+k.at(-1) - 1);
+      } else if (k == "Enter" && mode != "play") start();
+      else if (k == "Space") dash();
+    };
+    onkeyup = (e) => (keys[e.code] = false);
+    function dash() {
+      if (mode == "play" && p.wait <= 0) {
+        p.wait = (paths[6] === 0 ? 0.7 : 1.4) * (relics.includes(5) ? 0.5 : 1);
+        if (paths[6] === 1) p.shadow = time + 1;
+        p.dash = 0.15;
+        p.inv = 0.33;
+        burst(p, "#63ceff", 14);
+        sound(210);
+      }
+    }
+    c.oncontextmenu = (e) => e.preventDefault();
+    c.onpointerdown = (e) => {
+      if (e.button == 2 || drag) return dash();
+      c.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, u: 0, v: 0 };
+    };
+    c.onpointermove = (e) => {
+      if (drag?.id == e.pointerId) {
+        drag.u = e.clientX - drag.x;
+        drag.v = e.clientY - drag.y;
+      }
+    };
+    c.onlostpointercapture = (e) => {
+      if (drag?.id == e.pointerId) drag = null;
+    };
+    const evol = [
+      ["烈火剣", "攻撃力 +24"],
+      ["残影", "攻撃間隔をさらに25％短縮"],
+      ["月輪", "移動中の斬撃が300°に拡大"],
+      ["血契", "撃破でさらにHP +3"],
+      ["不屈", "防御力 +35"],
+      ["星引", "全域から経験値を回収"],
+      ["雷歩", "回避の待ち時間を半減"],
+    ];
+
+    const alt = [
+      ["雷鳴剣", "近くの敵2体へ雷が連鎖"],
+      ["双牙", "3回に1回、攻撃の威力が3倍"],
+      ["飛燕", "狙った方向に貫通斬りを放つ"],
+      ["紅蓮", "HP半分以下で威力2倍"],
+      ["聖泉", "毎秒、最大HPの3％を回復"],
+      ["晶刃", "経験値を拾うと次の一撃が2倍"],
+      ["影縫", "回避後1秒間は会心率100％"],
+    ];
+    const altIcons = [10, 0, 2, 3, 11, 8, 12];
+    function skillIcon(i) {
+      return paths[i] === 1 ? altIcons[i] : paths[i] === 0 ? 15 + i : i;
+    }
+    function skill(i) {
+      return paths[i] === 1
+        ? alt[i][0]
+        : paths[i] === 0
+          ? evol[i][0]
+          : upgrades[i][0];
+    }
+    function branch(j) {
+      pending = j;
+      mode = "branch";
+      panel.className = "up";
+      drag = null;
+      wallet();
+      panel.innerHTML =
+        "<small>" +
+        upgrades[j][0] +
+        "　 3 / 3</small><h1>進化先を選択</h1><div>" +
+        [evol[j], alt[j]]
+          .map(
+            ([name, desc], i) =>
+              "<button>" +
+              icon(i ? altIcons[j] : 15 + j) +
+              "[" +
+              (i + 1) +
+              "] " +
+              name +
+              "<span>" +
+              (j === 2 && !i && hero
+                ? hero === 1
+                  ? "移動中は3体を同時に狙う"
+                  : "移動中の爆風半径が84に拡大"
+                : desc) +
+              "</span></button>",
+          )
+          .join("") +
+        "</div><label>この探索中は選んだ進化が続きます</label>";
+      panel
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => evolve(i)));
+    }
+    function evolve(i) {
+      if (mode != "branch") return;
+      let j = pending;
+      paths[j] = i;
+      if (!i)
+        [
+          () => (p.power += 24),
+          () => (p.rate *= 0.75),
+          () => {},
+          () => (p.heal += 3),
+          () => (p.def += 35),
+          () => (p.mag = 999),
+          () => {},
+        ][j]();
+      burst(p, "#ffe264", 52);
+      inventory();
+      sound(980, 0.22);
+      show("play");
+    }
+
+    let arts = [],
+      offer = [],
+      potions = 2,
+      lastBelt = "";
+    const spells = [
+      ["氷結環", 17, 2.8, "半径108の敵を1秒減速", "攻撃力の3倍"],
+      ["連鎖雷", 10, 2.2, "近くの敵を最大8体攻撃", "攻撃力の4倍"],
+      ["隕石雨", 15, 3.8, "敵が密集した地点を爆破", "半径85・攻撃力の8倍"],
+      ["風の障壁", 9, 3.4, "半径90の敵弾を消去", "周囲を攻撃力の2倍で反撃"],
+      ["光の十字", 11, 2.5, "縦横の敵をまとめて貫通", "攻撃力の5倍"],
+      ["真空刃", 2, 2.1, "最も近い敵を一直線に貫通", "攻撃力の6倍"],
+      [
+        "魂狩り",
+        3,
+        4.6,
+        "弱った敵を最大4体攻撃",
+        "攻撃力の7倍・命中毎にHP1%回復",
+      ],
+      ["流星群", 13, 3.6, "遠い敵から最大6体に降る", "攻撃力の5倍"],
+    ];
+    function belt() {
+      let key =
+        found +
+        "|" +
+        party.length +
+        "|" +
+        potions +
+        "|" +
+        arts.map((a) => a.i + ":" + Math.max(0, Math.ceil(a.cd))).join(",");
+      if (key === lastBelt) return;
+      lastBelt = key;
+      $("#arts").className = arts.length > 5 ? "full" : "";
+      $("#arts").innerHTML = (
+        rogue ? [2, 5, 9] : floor >= 101 ? arts : [4, 10, 20]
+      )
+        .map((lv, j) => {
+          let a = arts[j];
+          return a
+            ? '<label title="' +
+                spells[a.i][0] +
+                "　" +
+                spells[a.i][3] +
+                '">' +
+                icon(spells[a.i][1]) +
+                (arts.length > 5 ? "" : spells[a.i][0]) +
+                " " +
+                (a.cd > 0 ? Math.ceil(a.cd) + "秒" : "◆") +
+                "</label>"
+            : '<label style="color:#a6b5ce">◇ Lv.' + lv + " 解放</label>";
+        })
+        .join("");
+      $("#potion").innerHTML =
+        icon(0) +
+        " " +
+        found +
+        "　" +
+        icon(4) +
+        " 回復薬 " +
+        potions +
+        "/3　HP30%で自動・H";
+    }
+    function drink() {
+      if (mode !== "play" || !potions || p.h >= p.max || p.h <= 0) return;
+      potions--;
+      p.h = Math.min(p.max, p.h + Math.ceil(p.max * (talent(4) ? 0.5 : 0.35)));
+      burst(p, "#66ffac", 25);
+      sound(780, 0.14);
+      notice = talent(4) ? "回復薬　HP +50%" : "回復薬　HP +35%";
+      noticeColor = "#82ffb6";
+      until = clockFX + 1.1;
+    }
+    $("#potion").onclick = () => {
+      drink();
+      $("#potion").blur();
+    };
+    function pickArt() {
+      mode = "arts";
+      drag = null;
+      panel.className = "up";
+      wallet();
+      let pool = spells
+        .map((_, i) => i)
+        .filter((i) => !arts.some((a) => a.i === i));
+      offer = Array.from(
+        { length: 3 },
+        () => pool.splice(Math.floor(R() * pool.length), 1)[0],
+      );
+      panel.innerHTML =
+        "<small>Lv." +
+        level +
+        "　／　" +
+        (arts.length + 1) +
+        " 枠目</small><h1>自動スキルを選択</h1><div>" +
+        offer
+          .map((i, k) => {
+            let [name, id, cd, desc, dmg] = spells[i];
+            return (
+              "<button>" +
+              icon(id) +
+              "[" +
+              (k + 1) +
+              "] " +
+              name +
+              "<span>" +
+              desc +
+              "<br>" +
+              dmg +
+              '</span><span class="evo">' +
+              cd +
+              "秒ごとに発動</span></button>"
+            );
+          })
+          .join("") +
+        "</div>この探索中は自動で発動します。次に通常強化を選べます。";
+      panel
+        .querySelectorAll("button")
+        .forEach((b, i) => (b.onclick = () => learn(i)));
+    }
+    function learn(i) {
+      if (mode !== "arts") return;
+      arts.push({ i: offer[i], cd: 0 });
+      show("up");
+    }
+    reset();
+    show("intro");
+    const upgrades = [
+      ["剛剣", "攻撃力 +8", () => (p.power += 8)],
+      ["疾風", "攻撃間隔 −22%", () => (p.rate *= 0.78)],
+      ["長刀", "攻撃範囲 +13", () => (p.range += 13)],
+      ["吸血", "撃破ごとに HP +1", () => p.heal++],
+      ["生命", "最大HP +30・全回復", () => (p.h = p.max += 30)],
+      ["磁石", "回収範囲 +50", () => (p.mag += 50)],
+      ["俊足", "移動速度 +20", () => (p.speed += 20)],
+    ];
+
+    sprites.push(
+      "....y....|...yyy...|..ygggy..|.ygkkkgy.|.ykykyky.|..ggggg..|.g..y..g.|y..yyy..y",
+      "..v...v..|.vvpppvv.|.vpwwwpv.|vpwkkkwpv|vpwkykwpv|.vpwwwpv.|..vpppv..|.v..v..v.",
+      "..w...w..|.wwgggww.|wwggrggww|.rgkkkgr.|.rkykykr.|..rrrrr..|.rr...rr.",
+      "...lll...|..laaal..|.lakkkal.|.aklklka.|..aaaaa..|..lalal..|.alal ala.".replace(
+        " ",
+        "",
+      ),
+      "...www...|..wbbbw..|.wbwwwww.|.wbwbbbw.|.wkwbybw.|.wbwbbbw.|..bbwww..|..w...w..",
+    );
+    sprites.push(
+      "...g.y...|....y....|..rrrrr..|.rgggggr.|rgkygykgr|rgggggggr|.rrrrrrr.|..r...r..",
+      "..l...l..|.laaaa al.|.lawwwal.|..lkwkl..|.aaalaa a.|alllwllla|..alwla..|.aa...aa.".replaceAll(
+        " ",
+        "",
+      ),
+      "..t...t..|.tbbbbb t.|btbwwwbtb|.bkkkkkb.|.bktktkb.|..bbbbb..|.tb.b.bt.|t...b...t".replace(
+        " ",
+        "",
+      ),
+      "...g.g...|..ygggy..|.gywwwyg.|gyykkyyyg|.ggyy ygg.|.ygggggy.|gg.g.g.gg|...r.r...".replace(
+        " ",
+        "",
+      ),
+      "......llla.|....laaaa..|..allllla..|.allwwwwla.|.alwkkkwla.|.alkykykla.|..aakkkaa..|..aggygga..|.labbbbba..|..aagagaa..|..ww...ww..",
+      "......vvv..|.....vpv...|....vppv...|...vppppv..|.vvyyyyyyv.|vvvpppppvvv|..vktktkv..|..vkkkkkv..|.vppptpppv.|.vpvvwvvvp.|vvwwvvvwwvv",
+    );
+    sprites.push(
+      "y....y....y|yg..ygy..gy|.ygggygggy.|..yyyyyyy..|.ggwwwwwgg.|gwwkkkkkwwg|gkkykgkykkg|.gwkkgkkwg.|gggwkkkwggg|rggrywyrggr|rrgggygggrr|r.rggyggr.r|..rrg.g r r..".replaceAll(
+        " ",
+        "",
+      ),
+    );
+    const jobBase = sprites.length;
+    sprites.push(
+      "..y...y...y..|..yy.yyy.yy..|..yyyyyyyyy..|..bwwwww wwb..|..bwkkkkkwb..|..bwkykykwb..|.wwbkkkkkbww.|wwwwbyyybwwww|byybwwywwbyyb|bwbbwyyyb b b wb|.bb.wwyww.bb.|...ww...ww...".replaceAll(
+        " ",
+        "",
+      ),
+      "w.........w|ww..rrr..ww|.wggrrrggw.|.rrgyyygrr.|.rgkkkkkgr.|..kgykygk..|.rrkkkkkrr.|grrggyggrrg|gkrgrrrgrkg|.r.rgygr.r.|..rr...rr..",
+      "........ttt|.....tbtt..|...tbbbt...|..twwwwwt..|..tbkkkbt..|..tktktkt..|..bbkkkbb..|.tbwyyybwt.|tbbwbtbwbbt|bb.bbbbb.bb|b..ww.ww..b",
+      "l.........l|al..lll..la|.allaaalla.|..alww wla..|..alkkkla..|..akykyka..|.llakk kall.|laaaywyaa al|a.lalalal.a|..aalllaa..|..ww...ww..".replaceAll(
+        " ",
+        "",
+      ),
+      ".....y..g..|....yg.gr..|...ygrgr...|..ggrrrg...|.rryyyyyr..|ggrrrrrrrgg|..rkgkgkr..|..rkkkkkr..|.gryygyyrg.|.rggryrggr.|rrwwrrrwwrr",
+      "....t.t....|..t.tw t.t..|..wtttttw..|...bwwwb...|..btbbbtb..|.twwwwwwwt.|..bktktkb..|..tkkkkkt..|.btwwtwwtb.|btbwtwtwbtb|t.wwbtbww.t".replaceAll(
+        " ",
+        "",
+      ),
+    );
+    function avatar() {
+      return job < 0 ? heroes[hero][1] : jobBase + job;
+    }
+    sprites.push(
+      "...ttt...|.ttwwwtt.|ttwtttttt|tbktttkbt|tbbktkbbt|.tbbbbb t.|.t.t.t.t.|t..t.t..t".replace(
+        " ",
+        "",
+      ),
+      "..p...p..|.prrprrp.|.rpwywpr.|prwykywrp|.rpwywpr.|.alrrrla.|..ala la..|.aa.a.aa.".replace(
+        " ",
+        "",
+      ),
+      "ww.....ww|www.y.www|.wwyyyww.|.ykyyyky.|..ykkky..|..gyyyg..|...kgk...|....y....",
+      "y..bbb..y|.ybbwbby.|.bwwwwwb.|.wkkwkkw.|.wpywypw.|.bwwkwwb.|..bwbwb..|.b..w..b.",
+    );
+    function volley(e, count, arc, speed, color, amount, offset = 0) {
+      let a = Math.atan2(p.y - e.y, p.x - e.x) + offset;
+      for (let j = 0; j < count; j++) {
+        let dir =
+          a +
+          (arc >= 6.28
+            ? (j * arc) / count
+            : ((j - (count - 1) / 2) * arc) / Math.max(1, count - 1));
+        shots.push({
+          royal: e.i === 3,
+          x: e.x,
+          y: e.y,
+          u: Math.cos(dir) * speed,
+          v: Math.sin(dir) * speed,
+          color,
+          amount,
+          life: 5,
+        });
+      }
+    }
+    function mark(x, y, r, delay, power = 33, royal = false) {
+      zones.push({ royal, x, y, r, t: delay, duration: delay, power });
+    }
+    function summon(e) {
+      if (en.length > 145) return;
+      for (let k = 0; k < 3; k++) {
+        let a = add(2);
+        a.x = e.x + 25 * Math.cos(k * 2.1);
+        a.y = e.y + 25 * Math.sin(k * 2.1);
+      }
+    }
+    // Monster action patterns
+    function special(e, dist, d) {
+      e.cool -= d;
+      if (e.i === 7 || (e.i === 3 && [6, 8, 10].includes(ruler()))) {
+        if (e.lock > 0) {
+          e.lock -= d;
+          if (e.lock <= 0) e.rush = 0.38;
+          return true;
+        }
+        if (e.rush > 0) {
+          e.rush -= d;
+          e.x = clamp(e.x + e.dx * d * 310, 21, 459);
+          e.y = clamp(e.y + e.dy * d * 310, 31, 254);
+          return true;
+        }
+      }
+      if (e.cool > 0 || dist > 235) return false;
+      e.cool = e.i === 3 ? 2.4 / frequency() : 3.2;
+      let kind = e.i === 3 ? ruler() : -e.i;
+      e.round = (e.round || 0) + 1;
+      if (e.i === 3 && (floor === 100 || (story && floor === 90))) {
+        eclipse(e);
+        return false;
+      }
+      if (e.i === 3 && floor >= 20 && e.round % 2 === 1)
+        volley(
+          e,
+          4 + Math.min(14, Math.floor(floor / 8)),
+          Math.PI * 2,
+          75 + Math.min(52, floor * 0.45),
+          "#ff9976",
+          14,
+          e.round * 0.41,
+        );
+      switch (kind) {
+        case -10:
+          if (dist < 68) {
+            mark(e.x, e.y, 47, 0.85, 22);
+            e.h = 0;
+          } else e.cool = 0.12;
+          break;
+        case -11:
+          for (let ally of en)
+            if (ally !== e && ally !== boss && D(ally, e) < 85 && ally.h > 0) {
+              ally.h = Math.min(ally.max, ally.h + Math.ceil(ally.max * 0.4));
+              rays.push({
+                x: e.x,
+                y: e.y,
+                u: ally.x,
+                v: ally.y,
+                color: "#63ff95",
+                life: 0.25,
+              });
+            }
+          break;
+        case -12:
+          if (dist < 164) {
+            let a = Math.atan2(p.y - e.y, p.x - e.x);
+            e.x = clamp(p.x + Math.cos(a) * 74, 22, 458);
+            e.y = clamp(p.y + Math.sin(a) * 74, 33, 251);
+            burst(e, "#64dfff", 18);
+            e.cool = 4.8;
+            mark(e.x, e.y, 25, 1.1, 15);
+          }
+          break;
+        case -13:
+          volley(e, 4, Math.PI * 2, 95, "#ffb23f", 14, e.round * 0.78);
+          e.cool = 1.65;
+          break;
+        case -23:
+          volley(e, 1, 0, 76, "#6aefff", 13);
+          shots[shots.length - 1].home = 1.6;
+          break;
+        case -24:
+          mark(p.x - 18, p.y, 24, 1, 14);
+          mark(p.x + 18, p.y, 24, 1.28, 14);
+          break;
+        case -25:
+          volley(e, 2, 0.35, 135, "#fff484", 9);
+          e.cool = 1.8;
+          break;
+        case -26:
+          volley(e, 5, 1.6, 80, "#bd9bff", 14);
+          break;
+        case -5:
+          volley(e, 1, 0, 104, "#ffca47", 11);
+          break;
+        case -6:
+          volley(e, 3, 0.84, 78, "#e9a2ff", 9);
+          break;
+        case -7:
+        case 6:
+        case 8:
+        case 10:
+          e.lock = 0.72;
+          e.dx = (p.x - e.x) / dist;
+          e.dy = (p.y - e.y) / dist;
+          if (kind === 10) volley(e, 5, 1.4, 100, "#ff7056", 18);
+          if (kind === 8) volley(e, 10, Math.PI * 2, 70, "#bacfff", 14);
+          break;
+        case -8:
+          mark(p.x, p.y, 22, 1.25, 14);
+          break;
+        case -9:
+          volley(e, 6, Math.PI * 2, 60, "#accfff", 12);
+          break;
+        case 0:
+          volley(e, 3, 0.8, 80, "#ffe397", 12);
+          break;
+        case 1:
+          volley(e, 8, Math.PI * 2, 67, "#76f8ff", 14, e.round * 0.35);
+          break;
+        case 2:
+          for (let j = -1; j <= 1; j++)
+            mark(p.x + j * 34, p.y + j * 22, 22, 1.1 + j * 0.15, 17);
+          break;
+        case 3:
+          volley(e, 7, 1.9, 120, "#ff8141", 18);
+          break;
+        case 5:
+          volley(e, 5, 0.66, 164, "#ffe476", 19);
+          break;
+        case 7:
+          for (let j = -2; j <= 2; j++) mark(p.x, p.y + j * 40, 24, 0.95, 23);
+          break;
+        case 11:
+          summon(e);
+          break;
+        case 12:
+          volley(e, 16, Math.PI * 2, 86, "#40ede3", 20, e.round * 0.27);
+          break;
+        case 13:
+          mark(p.x, p.y, 45, 1.3);
+          volley(e, 8, Math.PI * 2, 104, "#dc9aff", 22);
+          break;
+        case 4:
+        case 9:
+        case 14:
+          volley(e, 6 + kind, Math.PI * 2, 72, "#ff7657", 17, e.round * 0.34);
+          break;
+      }
+      return false;
+    }
+    function add(i) {
+      let a = R() * 6.28,
+        h =
+          i == 3
+            ? Math.round(
+                480 *
+                  floor ** 1.62 *
+                  (1 + 0.62 * depth() ** 1.25) *
+                  (floor === 100 ? 1.85 : floor % 5 == 0 ? 1.25 : 1),
+              )
+            : Math.round(
+                (i == 2
+                  ? 10 + elapsed * 0.2
+                  : 12 + Math.floor(elapsed / 15) * 6) * mobScale(),
+              );
+      if (i === 11 || i === 13) h *= 1.6;
+      if (i === 9) h *= 3;
+      if (i === 7) h *= 2;
+      let e = {
+        cool: 0.8 + R(),
+        x: 240 + Math.cos(a) * 274,
+        y: 140 + Math.sin(a) * 175,
+        i,
+        h,
+        max: h,
+        s:
+          (i == 3 ? 34 : i == 2 ? 66 : 27 + elapsed * 0.32) +
+          Math.min(40, (floor - 1) * 5),
+        r: i == 3 ? 18 : 7,
+        hit: 0,
+        t: 2,
+      };
+      if (rogue) {
+        e.max = e.h =
+          i === 3
+            ? room === 4
+              ? 1250
+              : room === 8
+                ? 5400
+                : Math.round(
+                    6400 * (room / 10) ** 1.72 * (room % 30 === 0 ? 1.45 : 1),
+                  )
+            : Math.ceil(h * (0.85 + Math.min(room, 9) * 0.08));
+        if (pact) e.max = e.h *= 2;
+        if (i !== 3 && roomType === 1 && R() < 0.35) awaken(e);
+      }
+      if (i === 9) e.s *= 0.6;
+      if (i === 10) e.s *= 1.4;
+      e.s *= 1 + Math.min(0.85, 0.55 * depth());
+      if (!e.elite && i !== 3 && R() < eliteChance()) awaken(e);
+      if (i === 26) e.ward = true;
+      discover(i === 3 ? king() : "m" + i);
+      en.push(e);
+      return e;
+    }
+    function end(m) {
+      if (rogue) {
+        save();
+        show(m);
+        sound(m == "win" ? 880 : 70, 0.6);
+        return;
+      }
+      record = Math.max(record, kills);
+      try {
+        localStorage.emberBest = record;
+      } catch {}
+      show(m);
+      sound(m == "win" ? 880 : 70, 0.6);
+    }
+    // Combat resolution shared by player, companions and skills
+    function strike(e, damage, crit) {
+      damage = Math.round(
+        damage *
+          (boon === 1 ? 1.3 : 1) *
+          (talent(0) ? 1.08 : 1) *
+          (talent(3) && e.h <= e.max * 0.25 ? 1.3 : 1) *
+          (talent(6) && e === boss ? 1.22 : 1),
+      );
+      if (e.ward) {
+        e.ward = false;
+        damage = 0;
+        burst(e, "#88eeff", 10);
+      }
+      e.h -= damage;
+      burst(
+        e,
+        e.h > 0 ? "#ffca63" : e.i == 1 ? "#59ffc0" : "#d987ff",
+        e.h > 0 ? 4 : 16,
+      );
+      e.hit = 0.1;
+      fx.push({ ...e, num: damage, crit, life: 0.4 });
+      if (e.h <= 0) {
+        kills++;
+        roomKills++;
+        drop(e);
+        if (potions < 3 && (e === boss || R() < (e.elite ? 0.018 : 0.004))) {
+          potions++;
+          notice = "回復薬を入手";
+          noticeColor = "#8fffd6";
+          until = clockFX + 1;
+          if (p.h <= p.max * 0.3) drink();
+        }
+        if (has(e, 3)) mark(e.x, e.y, 33, 1.05, 16);
+        let gain = e == boss ? (floor === 100 ? 1000 : 30) : e.elite ? 4 : 1;
+        if (pact) gain *= 3;
+        earned += gain;
+        meta.points += gain;
+        pendingSave = true;
+        regen += p.heal * recovery();
+        p.h = Math.min(p.max, p.h + Math.floor(regen));
+        regen %= 1;
+        if (e == boss) {
+          if (rogue) {
+            clearRoom();
+            return true;
+          }
+          if (floor == 5 || floor === 100) {
+            end("win");
+            return true;
+          }
+          descend();
+          return true;
+        }
+        loot.push({ x: clamp(e.x, 28, 452), y: clamp(e.y, 40, 246) });
+      }
+    }
+    // Party and campaign state
+    const companionNames = ["ガルド", "リナ", "ノア"];
+    function checkpoint() {
+      if (story)
+        meta.run = structuredClone({
+          room,
+          hero,
+          job,
+          p,
+          party,
+          bag,
+          paths,
+          arts,
+          potions,
+          relics,
+          localGear,
+          found,
+          level,
+          xp,
+          need,
+          kills,
+          earned,
+          revived,
+          time,
+        });
+      save();
+    }
+    // Keep the last stable room independent from the live character and loot objects.
+    function resumeStory() {
+      ac ??= new AudioContext();
+      ac.resume();
+      story = rogue = true;
+      if (!meta.run) {
+        reset();
+        return narrative(0, pickRoom);
+      }
+      reset();
+      ({
+        room,
+        hero,
+        job,
+        p,
+        party,
+        bag,
+        paths,
+        arts,
+        potions,
+        relics,
+        localGear,
+        found,
+        level,
+        xp,
+        need,
+        kills,
+        earned,
+        revived,
+        time,
+      } = structuredClone(meta.run));
+      floor = room;
+      inventory();
+      if (party.length < Math.min(2, Math.floor(room / 30))) recruit();
+      else pickRoom();
+    }
+    function recruit() {
+      mode = "join";
+      panel.className = "hero";
+      wallet();
+      drag = null;
+      joining = [0, 1, 2].filter(
+        (i) => hero !== i && !party.some((v) => v.id === i),
+      );
+      panel.innerHTML =
+        "<small>地下 " +
+        room +
+        " 階突破</small><h1>仲間との出会い</h1><label>同じ灯を追う冒険者がいた。HPと回復薬を共有して戦う。</label><div>" +
+        joining
+          .map(
+            (id, k) =>
+              '<button><canvas width="22" height="22"></canvas>[' +
+              (k + 1) +
+              "] " +
+              heroes[id][0] +
+              " " +
+              companionNames[id] +
+              "<span>" +
+              [
+                "近くの敵を一掃・防御力 +25",
+                "遠くの3体に速射・会心 +12%",
+                "爆発で敵を減速・毎秒HP +8",
+              ][id] +
+              "</span></button>",
+          )
+          .join("") +
+        "</div><label>加入時に全回復。仲間は自動で追従・攻撃します。</label>";
+      panel.querySelectorAll("button").forEach((b, k) => {
+        portrait(b.querySelector("canvas"), heroes[joining[k]][1]);
+        b.onclick = () => hire(k);
+      });
+    }
+    function portrait(canvas, id) {
+      let ctx = canvas.getContext("2d"),
+        rows = sprites[id].split("|");
+      rows.forEach((row, y) =>
+        [...row].forEach((ch, x) => {
+          if (pal[ch]) {
+            ctx.fillStyle = pal[ch];
+            ctx.fillRect(
+              canvas.width / 2 - row.length + x * 2,
+              canvas.height / 2 - rows.length + y * 2,
+              2,
+              2,
+            );
+          }
+        }),
+      );
+    }
+    function hire(i) {
+      if (mode !== "join" || joining[i] === undefined) return;
+      let id = joining[i];
+      party.push({ id, x: p.x, y: p.y, cd: 0 });
+      if (id === 0) p.def += 25;
+      else if (id === 1) p.crit += 12;
+      else p.reg += 8;
+      p.h = p.max;
+      checkpoint();
+      if (story) narrative(room, pickRoom);
+      else pickRoom();
+    }
+    function allyAttack(d) {
+      for (let [index, v] of party.entries()) {
+        let x = clamp(p.x + (index ? 27 : -27), 25, 455),
+          y = clamp(p.y + 18, 38, 245);
+        v.x += (x - v.x) * Math.min(1, d * 11);
+        v.y += (y - v.y) * Math.min(1, d * 11);
+        v.cd -= d;
+        if (v.cd > 0) continue;
+        let targets = en
+          .filter((e) => D(e, v) < [86, 212, 160][v.id])
+          .sort((a, b) => D(a, v) - D(b, v));
+        if (!targets.length) continue;
+        let target = targets[0],
+          color = ["#ffd960", "#76ffbc", "#ba9cff"][v.id];
+        v.cd = [0.52, 0.4, 0.81][v.id] / (1 + Math.min(1, bonus(3) / 150));
+        if (v.id === 0)
+          fx.push({ x: v.x, y: v.y, ring: 86, tint: color, life: 0.18 });
+        if (v.id === 1) targets = targets.slice(0, 3);
+        if (v.id === 2) {
+          targets = en.filter((e) => D(e, target) < 56);
+          fx.push({
+            x: target.x,
+            y: target.y,
+            ring: 56,
+            tint: color,
+            life: 0.18,
+          });
+        }
+        for (let e of targets) {
+          if (v.id === 1 || (v.id === 2 && e === target))
+            rays.push({ x: v.x, y: v.y, u: e.x, v: e.y, color, life: 0.15 });
+          if (v.id === 2 && e !== boss) e.slow = time + 0.66;
+          if (strike(e, Math.round(p.power * [2.6, 2, 3.4][v.id]), false))
+            return true;
+        }
+        en = en.filter((e) => e.h > 0);
+      }
+    }
+    const chapters = {
+      0: [
+        "消えた朝",
+        "灯守ミナ",
+        "今朝、鐘を鳴らしても朝が来なかった。街じゅうの窓が、まだ夜を映してる。",
+        "井戸の底から、三つの灯を返せって声がするんだ。まずは地下8階の鐘楼を調べてくれない？",
+      ],
+      8: [
+        "逆さの鐘楼",
+        "灯守ミナ",
+        "鐘の内側に、私の祖父の字があった。「一人で火を持ち帰るな」。",
+        "地下30階の渡し場に足跡がある。ほかにも誰か潜っているみたい。",
+      ],
+      20: [
+        "灯の値段",
+        "古い日誌",
+        "街は毎晩、地下から朝の光を借りた。返すはずの油は、とうの昔に尽きていた。",
+        "油の代わりに差し出したのは、灯守たちの記憶だった。",
+      ],
+      30: [
+        "二つめの灯",
+        "渡し守",
+        "舟を降りるとき、あの子が置いていった灯だ。どうか二人で守っておくれ。",
+        "片方を吹き消すと、もう片方まで暗くなる。別々の炎に見えても、芯はつながっている。",
+      ],
+      45: [
+        "名のない肖像",
+        "灯守ミナ",
+        "古い写真を見つけたよ。私にそっくりな子が、おじいちゃんと笑ってる。",
+        "あの子の名前だけ思い出せない。地下60階の書庫に、灯守の名簿があるはずだよ。",
+      ],
+      60: [
+        "三つめの灯",
+        "書庫の番人",
+        "名簿の最後の一行には、ミナと、その姉ユラの名前が並んでいた。",
+        "ユラは今も地下90階で、街の夜を一人で引き受けている。三つの灯を重ねて、あの子を迎えに行こう。",
+      ],
+      75: [
+        "夜の織機",
+        "ユラの声",
+        "私が手を止めたら、朝を待つ街の人たちはどうなるの？",
+        "三人が灯を掲げると、織機の影が王冠をかぶった。夜を織る王が、最後の糸を握っている。",
+      ],
+      90: [
+        "最初の朝",
+        "灯守ミナ",
+        "三つの灯を街の窓に分けたら、みんなの家から少しずつ朝がこぼれてきた。",
+        "姉さんが帰ってきた。今度は私が鐘を鳴らす番。……ねえ、朝ごはんを食べていかない？",
+      ],
+    };
+    function narrative(n, next) {
+      mode = "talk";
+      panel.className = "talk";
+      wallet();
+      let [title, who, a, b] = chapters[n];
+      if (!meta.journal.includes(n)) {
+        meta.journal.push(n);
+        save();
+      }
+      panel.innerHTML =
+        "<small>灯を継ぐ者　／　B" +
+        n +
+        "</small><h1>" +
+        title +
+        "</h1><b>" +
+        who +
+        "</b><label>" +
+        a +
+        "<br><br>" +
+        b +
+        '</label><button id="forward">' +
+        (next === town ? "街へ" : "先へ") +
+        "　↵</button>";
+      $("#forward").onclick = next;
+    }
+    function town() {
+      story = rogue = false;
+      reset();
+      mode = "town";
+      panel.className = "town";
+      wallet();
+      panel.innerHTML =
+        "<b>灯街ルーメン　／　" +
+        (meta.complete ? "夜明け" : "最深 B" + meta.storyBest + "F") +
+        '</b><menu><button id="inn">酒場</button><button id="library">図鑑</button><button id="guild">訓練所</button></menu><label id="rumor">三つの灯を探し、地下90階で街の朝を取り戻そう。</label><menu><button id="backTown">タイトル</button><button id="partyHero">' +
+        heroes[meta.run?.hero ?? hero][0] +
+        ' ▾</button><button id="go">' +
+        (meta.run
+          ? "地下" + (meta.run.room + 1) + "階から再開"
+          : meta.complete
+            ? "物語を再演"
+            : "旅立つ") +
+        '　↵</button><button id="journal">回想</button></menu>';
+      $("#inn").onclick = () => {
+        $("#rumor").textContent = meta.complete
+          ? "ミナ「朝焼けを見ながら飲むスープ、最高だね」"
+          : meta.storyBest < 30
+            ? "船頭「地下30階の渡し場で、誰かが助けを待ってるぜ」"
+            : meta.storyBest < 60
+              ? "旅人「60階の書庫へ行けば、最後の仲間が見つかるよ」"
+              : "ミナ「三人の灯で、地下90階の夜の織機を止めて！」";
+      };
+      $("#library").onclick = () => book(0);
+      $("#journal").onclick = () => book(4);
+      $("#guild").onclick = tree;
+      $("#backTown").onclick = home;
+      $("#go").onclick = resumeStory;
+      $("#partyHero").onclick = meta.run
+        ? () => {
+            $("#rumor").textContent =
+              "探索中は主人公固定。再開すると保存したパーティーに戻ります。";
+          }
+        : selectHero;
+    }
+    function paintTown(t) {
+      for (let i = 0; i < 9; i++)
+        box(
+          0,
+          i * 16,
+          480,
+          16,
+          [
+            "#111830",
+            "#20254a",
+            "#2f3261",
+            "#474375",
+            "#685481",
+            "#92678a",
+            "#ca8284",
+            "#ec9a79",
+            "#ffb979",
+          ][i],
+        );
+      for (let i = 0; i < 58; i++)
+        box((i * 73) % 480, (i * 31) % 84, 1, 1, "#ffefbf");
+      for (let y = -15; y <= 15; y++) {
+        let r = Math.round(Math.sqrt(225 - y * y));
+        box(335 - r, 59 + y, r * 2, 1, "#ffe3a1");
+      }
+      for (let x = 0; x < 480; x += 3) {
+        let h = 116 + Math.sin(x * 0.033) * 14 + Math.sin(x * 0.08) * 6;
+        box(x, h, 3, 90, "#303457");
+      }
+      box(0, 160, 480, 112, "#263143");
+      for (let i = 0; i < 115; i++)
+        box((i * 91) % 480, 162 + ((i * 13) % 103), 9, 2, "#394354");
+      for (let j = 0; j < 3; j++) {
+        let x = 79 + j * 161,
+          y = j === 1 ? 95 : 111,
+          roof = ["#9a4246", "#3e7090", "#5c4982"][j];
+        box(x - 46, y, 92, 63, "#15192e");
+        box(x - 42, y, 84, 58, "#ab785b");
+        for (let z = -40; z < 45; z += 20) box(x + z, y, 4, 60, "#503345");
+        for (let k = 0; k < 12; k++) {
+          let w = 19 + k * 3;
+          box(x - w, y - 35 + k * 4, w * 2, 5, k % 2 ? roof : "#35273f");
+        }
+        box(x - 55, y + 11, 110, 5, "#251f37");
+        box(x - 10, y + 28, 21, 35, "#42293b");
+        box(x + 4, y + 45, 3, 3, "#ffbf57");
+        for (let z of [-29, 29]) {
+          box(x + z - 8, y + 25, 17, 22, "#312337");
+          box(x + z - 6, y + 27, 13, 17, "#ffce75");
+          box(x + z, y + 26, 2, 19, "#97504a");
+          box(x + z - 6, y + 36, 13, 2, "#97504a");
+        }
+        sprite(heroes[j][1], x + 22, y + 62 + Math.sin(t * 3 + j), 2);
+      }
+      for (let i = 0; i < 28; i++)
+        box(
+          (i * 63 + t * 5) % 480,
+          135 + Math.sin(i + t) * 20,
+          2,
+          2,
+          "#ffd675",
+        );
+      $("#stats").textContent = "ストーリー";
+    }
+
+    const bestiary = [
+      [1, "苔スライム", "ゆっくり近づいて体当たり"],
+      [2, "紫翼コウモリ", "高速で一直線に接近"],
+      [5, "灯の射手", "遠距離から狙い撃ち"],
+      [6, "三つ眼", "扇状に3発撃つ"],
+      [7, "紅角獣", "赤い予告線のあと突進"],
+      [8, "沼の呪術師", "足元に爆発を仕掛ける"],
+      [9, "鋼殻兵", "高耐久・全方位射撃"],
+      [10, "火薬鬼", "近づくと自爆"],
+      [11, "若葉の精", "周囲の魔物を回復"],
+      [12, "影渡り", "背後に回り込み罠を残す"],
+      [13, "火輪砲", "回転する四方弾"],
+      [23, "霜灯クラゲ", "青い追跡弾を撃つ"],
+      [24, "棘の花", "左右から挟む二重爆発"],
+      [25, "琥珀蜂", "旋回しながら針を発射"],
+      [26, "墓守の仮面", "最初の一撃を防ぎ扇状射撃"],
+    ];
+    const techniques = [
+      "三方向射撃",
+      "氷の回転弾",
+      "斜めに連続爆発",
+      "扇状の炎",
+      "足元の大爆発",
+      "高速の五連射",
+      "予告突進",
+      "縦の雷列",
+      "突進と円形弾",
+      "横の雷列",
+      "突進と火炎弾",
+      "コウモリを召喚",
+      "全方位の水弾",
+      "爆発と魔弾",
+      "時間差の大爆発",
+      "三段階の弾幕と召喚",
+      "三段階の弾幕と召喚",
+    ];
+    function discover(key) {
+      if (!meta.seen[key]) {
+        meta.seen[key] = 1;
+        pendingSave = true;
+      }
+    }
+    function book(tab = 0, page = 0) {
+      mode = "book";
+      panel.className = "book";
+      wallet();
+      let sets = [
+        bestiary.map(([id, n, d]) => [n, d, meta.seen["m" + id], id]),
+        [...rulers, "終焉の灯主", "夜を織る王"].map((n, i) => [
+          n,
+          techniques[i],
+          meta.seen[n],
+          i >= 15 ? 16 : [3, 9, 8, 7, 3, 5, 7, 6, 9, 3, 7, 8, 6, 9, 3][i],
+        ]),
+        items.map(([slot, n, id, d], i) => [
+          n,
+          slot + " ・ " + d,
+          meta.seen["i" + i] || meta.items[i],
+          id,
+        ]),
+        spells.map(([n, id, cd, d]) => [n, d + " / " + cd + "秒", true, id]),
+        Object.entries(chapters).map(([n, [title, name]]) => [
+          title,
+          "B" + n + "　" + name,
+          meta.journal.includes(+n),
+          +n,
+        ]),
+      ];
+      let list = sets[tab],
+        rows = list.slice(page * 9, page * 9 + 9);
+      panel.innerHTML =
+        "<h1>灯街の図鑑</h1><menu>" +
+        ["魔物", "ボス", "武具", "自動スキル", "回想"]
+          .map(
+            (n, i) =>
+              '<button class="' +
+              (tab === i ? "mint" : "secondary") +
+              '">' +
+              n +
+              "</button>",
+          )
+          .join("") +
+        "</menu><label>" +
+        list.filter((r) => r[2]).length +
+        " / " +
+        list.length +
+        "　　" +
+        (tab === 4 ? "章を選ぶと再生" : "遭遇・入手したものを自動で記録") +
+        "</label><div>" +
+        rows
+          .map(
+            ([name, desc, yes, id]) =>
+              "<button " +
+              (!yes ? 'class="hidden" disabled' : tab !== 4 ? "disabled" : "") +
+              ">" +
+              (yes
+                ? (tab < 2
+                    ? '<canvas width="26" height="26"></canvas>'
+                    : tab < 4
+                      ? icon(id)
+                      : "") +
+                  name +
+                  "<span>" +
+                  desc +
+                  "</span>"
+                : "？　未発見") +
+              "</button>",
+          )
+          .join("") +
+        '</div><menu><button id="prev" ' +
+        (!page ? "disabled" : "") +
+        '>前へ</button><button id="closeBook">街へ戻る</button><button id="next" ' +
+        (page * 9 + 9 >= list.length ? "disabled" : "") +
+        ">次へ</button></menu>";
+      panel
+        .querySelectorAll("menu:first-of-type button")
+        .forEach((b, i) => (b.onclick = () => book(i)));
+      panel.querySelectorAll("div button").forEach((b, i) => {
+        let [, , yes, id] = rows[i];
+        if (yes && tab < 2) portrait(b.querySelector("canvas"), id);
+        if (yes && tab === 4)
+          b.onclick = () => narrative(id, () => book(tab, page));
+      });
+      $("#prev").onclick = () => book(tab, page - 1);
+      $("#next").onclick = () => book(tab, page + 1);
+      $("#closeBook").onclick = town;
+    }
+
+    function autoSkills(d) {
+      for (let a of arts) {
+        a.cd -= d;
+        if (a.cd > 0) continue;
+        let [name, id, cd] = spells[a.i],
+          color = glyphs[id][0],
+          targets = [],
+          center = p,
+          r = 0;
+        let near = en.filter(
+          (e) => e.x > 0 && e.x < 480 && e.y > 0 && e.y < 270,
+        );
+        function beam(start, end) {
+          rays.push({
+            x: start.x,
+            y: start.y,
+            u: end.x,
+            v: end.y,
+            color,
+            life: 0.23,
+          });
+        }
+        switch (a.i) {
+          case 0:
+            r = 108;
+            targets = near.filter((e) => D(e, p) < r);
+            for (let e of targets) if (e !== boss) e.slow = time + 1;
+            break;
+          case 1:
+            targets = near.sort((a, b) => D(a, p) - D(b, p)).slice(0, 8);
+            targets.forEach((e, i) => beam(targets[i - 1] || p, e));
+            break;
+          case 2:
+            r = 85;
+            for (let e of near) {
+              let group = near.filter((v) => D(e, v) < r);
+              if (group.length > targets.length) {
+                targets = group;
+                center = e;
+              }
+            }
+            if (targets.length) beam({ x: center.x - 24, y: 0 }, center);
+            break;
+          case 3:
+            r = 90;
+            targets = near.filter((e) => D(p, e) < r);
+            if (!targets.length && !shots.some((b) => D(p, b) < r)) continue;
+            shots = shots.filter((b) => D(p, b) > r);
+            break;
+          case 4:
+            targets = near.filter(
+              (e) => Math.abs(e.x - p.x) < 23 || Math.abs(e.y - p.y) < 23,
+            );
+            if (targets.length) {
+              beam({ x: 0, y: p.y }, { x: 480, y: p.y });
+              beam({ x: p.x, y: 0 }, { x: p.x, y: 270 });
+            }
+            break;
+          case 5:
+            if (near.length) {
+              let o = near.sort((a, b) => D(a, p) - D(b, p))[0],
+                a = Math.atan2(o.y - p.y, o.x - p.x),
+                x = Math.cos(a),
+                y = Math.sin(a);
+              targets = near.filter(
+                (e) => Math.abs((e.x - p.x) * y - (e.y - p.y) * x) < 18,
+              );
+              beam(
+                { x: p.x - x * 500, y: p.y - y * 500 },
+                { x: p.x + x * 500, y: p.y + y * 500 },
+              );
+            }
+            break;
+          case 6:
+            targets = near
+              .filter((e) => e.h / e.max < 0.6)
+              .sort((a, b) => a.h - b.h)
+              .slice(0, 4);
+            for (let e of targets) beam(e, p);
+            p.h = Math.min(
+              p.max,
+              p.h + Math.round(targets.length * p.max * 0.01 * recovery()),
+            );
+            break;
+          case 7:
+            targets = near.sort((a, b) => D(b, p) - D(a, p)).slice(0, 6);
+            for (let e of targets) beam({ x: e.x - 50, y: 0 }, e);
+            break;
+        }
+        if (!targets.length && a.i !== 3) continue;
+        a.cd =
+          cd *
+          (1 - bonus(8) / 100) *
+          (job === 5 ? 0.75 : 1) *
+          (talent(8) ? 0.8 : 1) *
+          (relics.includes(10) ? 0.7 : 1);
+        if (r)
+          fx.push({
+            x: center.x,
+            y: center.y,
+            ring: r,
+            tint: color,
+            life: 0.18,
+          });
+        burst(center, color, 12);
+        for (let e of targets)
+          if (strike(e, p.power * [3, 4, 8, 2, 5, 6, 7, 5][a.i], false))
+            return true;
+        en = en.filter((e) => e.h > 0);
+      }
+    }
+    // Simulation: run one physics tick.
+    function update(d) {
+      advanceRoom(d);
+      movePlayer(d);
+      updateMonsters(d);
+      updateHazards(d);
+      if (!survived() || allyAttack(d) || autoSkills(d) || normalAttack())
+        return;
+      collectExperience(d);
+    }
+    function advanceRoom(d) {
+      time += d;
+      elapsed += d;
+      curse = Math.max(0, curse - d);
+      if (floor >= (rogue ? 25 : 11) && elapsed >= nextSeal) {
+        zones.push({
+          x: p.x,
+          y: p.y,
+          r: 36,
+          t: 1.4,
+          duration: 1.4,
+          seal: true,
+        });
+        nextSeal = elapsed + Math.max(3.2, 7 - (floor - 11) * 0.38);
+      }
+      arrival -= d;
+      spawn -= d;
+      if (spawn <= 0 && en.length < 160) {
+        spawn = rogue
+          ? (boss ? 1.45 : roomType === 0 ? 0.27 : 0.46) / (1 + room * 0.018)
+          : (boss ? 0.55 : 0.83 - elapsed * 0.009) /
+            (Math.min(2.5, 1 + 0.17 * (floor - 1)) + Math.min(1.6, depth()));
+        add(
+          floor >= 2 && R() < 0.19
+            ? 23 + Math.floor(R() * Math.min(4, floor - 1))
+            : R() < 0.52
+              ? 5 +
+                Math.floor(
+                  R() * Math.min(9, floor + 2 + Math.floor(elapsed / 18)),
+                )
+              : R() < 0.32
+                ? 2
+                : 1,
+        );
+      }
+      if (rogue) {
+        if (roomType === 3 && elapsed >= nextHazard) {
+          mark(p.x, p.y, 32, 1, 18);
+          nextHazard += 2.3;
+        }
+      }
+      if (!rogue && elapsed >= 60 && !boss) {
+        boss = add(3);
+        sound(95, 0.5);
+      }
+    }
+    function movePlayer(d) {
+      for (let k of ["wait", "dash", "inv", "cd"]) p[k] -= d;
+      let u = drag
+          ? drag.u
+          : +!!(keys.KeyD || keys.ArrowRight) - !!(keys.KeyA || keys.ArrowLeft),
+        v = drag
+          ? drag.v
+          : +!!(keys.KeyS || keys.ArrowDown) - !!(keys.KeyW || keys.ArrowUp),
+        n = Math.hypot(u, v);
+      if (n && p.dash <= 0) {
+        p.dx = u / n;
+        p.dy = v / n;
+      }
+      let ox = p.x,
+        oy = p.y;
+      let step = d * (p.dash > 0 ? 370 : n ? p.speed : 0);
+      p.x = clamp(p.x + p.dx * step, 28, 452);
+      p.y = clamp(p.y + p.dy * step, 40, 246);
+      walk = Math.hypot(ox - p.x, oy - p.y) > 0;
+      regen += (p.reg + (paths[4] === 1 ? p.max * 0.03 : 0)) * d * recovery();
+      if (regen >= 1) {
+        p.h = Math.min(p.max, p.h + Math.floor(regen));
+        regen %= 1;
+      }
+      if (p.dash > 0)
+        streaks.push({ ghost: true, x: p.x, y: p.y, born: clockFX });
+    }
+    function hurt(amount, royal = false) {
+      if (p.inv <= 0) {
+        red = clockFX + 0.17;
+        burst(p, "#ff4659", 20);
+        p.h -= Math.max(
+          1,
+          Math.round(
+            (amount *
+              (boon === 0 ? 0.75 : 1) *
+              (pact ? 1.7 : 1) *
+              threat(royal) *
+              (talent(1) ? 0.92 : 1) *
+              100) /
+              (100 + p.def),
+          ),
+        );
+        p.inv = 0.68;
+        if (job === 0) {
+          p.guard = time + 0.14;
+          fx.push({ x: p.x, y: p.y, ring: 90, tint: "#ffdc82", life: 0.18 });
+        }
+        if (p.h <= p.max * 0.3) drink();
+        sound(90, 0.2);
+      }
+    }
+    function updateMonsters(d) {
+      for (let e of en) {
+        let dist = D(p, e) || 1;
+        e.hit -= d;
+        if (e.elite) eliteAct(e, d, dist);
+        if (e.i === 25 && dist > 28) {
+          e.x += ((p.y - e.y) * d * 44) / dist;
+          e.y -= ((p.x - e.x) * d * 44) / dist;
+        }
+        let speed = e.s * (time < e.slow ? 0.36 : 1);
+        if (e.i >= 5 || e.i === 3) {
+          if (special(e, dist, d)) speed = 0;
+          if ([5, 6, 8, 11, 13].includes(e.i) && dist < 115 && e.cool > 1.6)
+            speed = 0;
+        }
+        if (e.i == 3 && floor % 5 == 0) {
+          e.spell = (e.spell ?? 1) - d;
+          if (e.spell <= 0) {
+            let type = (floor / 5 - 1) % 3;
+            let cast = (x, y, r, delay) =>
+              zones.push({ royal: true, x, y, r, t: delay, duration: delay });
+            if (type == 0) cast(p.x, p.y, 39, 1.25);
+            if (type == 1)
+              for (let i = -3; i <= 3; i++) cast(p.x + i * 43, p.y, 26, 1.1);
+            if (type == 2)
+              for (let i = 0; i < 5; i++)
+                cast(
+                  p.x + Math.sin(i * 1.57) * 52,
+                  p.y + (i ? Math.cos(i * 1.57) * 52 : 0),
+                  33,
+                  1 + i * 0.18,
+                );
+            e.spell = 2.9 / Math.sqrt(frequency());
+          }
+        }
+        if (e.i == 3) {
+          e.t -= d;
+          if (e.t < 0.65) speed = 0;
+          if (e.t <= 0) {
+            if (dist < 67) hurt(25, true);
+            fx.push({ ...e, ring: 67, life: 0.18 });
+            e.t = 2.6 / Math.sqrt(frequency());
+            sound(110);
+          }
+        }
+        if (dist < e.r + 6)
+          hurt(
+            has(e, 5) ? 21 : e.rush > 0 ? 26 : e.i == 3 ? 18 : 10,
+            e.i === 3,
+          );
+        else {
+          e.x += ((p.x - e.x) * speed * d) / dist;
+          e.y += ((p.y - e.y) * speed * d) / dist;
+        }
+      }
+      en = en.filter((e) => e.h > 0);
+    }
+    function updateHazards(d) {
+      shots = shots.filter((b) => {
+        b.life -= d;
+        if (b.home > 0) {
+          b.home -= d;
+          let a = Math.atan2(p.y - b.y, p.x - b.x);
+          b.u += (Math.cos(a) * 100 - b.u) * d * 3;
+          b.v += (Math.sin(a) * 100 - b.v) * d * 3;
+        }
+        b.x += b.u * d;
+        b.y += b.v * d;
+        if (job === 0 && p.guard > time && D(b, p) < 90) return false;
+        if (D(b, p) < 8) {
+          hurt(b.amount, b.royal);
+          return false;
+        }
+        return b.life > 0 && b.x > -10 && b.x < 490 && b.y > -10 && b.y < 280;
+      });
+      rays = rays.filter((l) => (l.life -= d) > 0);
+      if (job === 0 && p.guard > time)
+        shots = shots.filter((b) => D(b, p) >= 90);
+      zones = zones.filter((z) => {
+        z.t -= d;
+        if (z.t > 0) return true;
+        if (D(p, z) < z.r) {
+          if (z.seal) {
+            if (p.dash <= 0) {
+              curse = 5;
+              red = clockFX + 0.17;
+              p.h -= Math.round(
+                (p.max * Math.min(0.45, 0.18 + (floor - 11) * 0.023) * 200) /
+                  (200 + p.def),
+              );
+              if (p.h <= p.max * 0.3) drink();
+              sound(74, 0.2);
+            }
+          } else hurt(z.power || 33, z.royal);
+        }
+        burst(z, "#ff5544", 28);
+        return false;
+      });
+    }
+    function survived() {
+      if (p.h <= 0 && talent(7) && !revived) {
+        revived = true;
+        p.h = Math.ceil(p.max / 2);
+        p.inv = 2;
+        burst(p, "#ffb435", 40);
+        notice = "不死鳥　復活！";
+        noticeColor = "#ffdb56";
+        until = clockFX + 2;
+      }
+      if (p.h <= 0) {
+        end("dead");
+        return false;
+      }
+      return true;
+    }
+    function normalAttack() {
+      if (p.cd <= 0) {
+        let targets = en
+          .filter((e) => D(e, p) < p.range + e.r)
+          .sort((a, b) => D(a, p) - D(b, p));
+        if (!targets.length) return false;
+        let target = targets[0];
+        let aim = Math.atan2(target.y - p.y, target.x - p.x),
+          half =
+            job === 1 && ((p.combo || 0) + 1) % 3 === 0
+              ? Math.PI
+              : (Math.PI * (walk ? (paths[2] === 0 ? 150 : 112) : 65)) / 180;
+        if (!hero)
+          streaks.push({
+            x: p.x,
+            y: p.y,
+            radius: p.range,
+            born: clockFX,
+            aim,
+            half,
+          });
+        p.cd = p.rate / (1 + bonus(3) / 100);
+        sound(340);
+        let archery = targets.slice(
+            0,
+            (job === 3 ? 2 : 0) + (walk ? (paths[2] === 0 ? 3 : 2) : 1),
+          ),
+          blast =
+            (job === 4 ? 25 : 0) + (walk ? (paths[2] === 0 ? 84 : 58) : 36);
+        let victims = en.filter((e) => {
+          let r = D(p, e),
+            a = Math.atan2(e.y - p.y, e.x - p.x) - aim;
+          return (
+            (hero === 1
+              ? archery.includes(e)
+              : hero === 2
+                ? D(e, target) < blast + e.r
+                : e === target ||
+                  (r <= p.range + e.r && Math.cos(a) >= Math.cos(half))) ||
+            (paths[2] === 1 &&
+              Math.cos(a) > 0 &&
+              Math.abs(Math.sin(a) * r) < 10 + e.r)
+          );
+        });
+        function ray(a, b, color) {
+          rays.push({ x: a.x, y: a.y, u: b.x, v: b.y, color, life: 0.16 });
+        }
+        if (hero === 1) for (let v of archery) ray(p, v, "#ffe67e");
+        if (hero === 2) {
+          let color = job >= 0 ? jobs[job][3] : "#df94ff";
+          ray(p, target, color);
+          fx.push({
+            x: target.x,
+            y: target.y,
+            ring: blast,
+            tint: color,
+            life: 0.18,
+          });
+          burst(target, color, 22);
+        }
+        if (paths[2] === 1)
+          ray(
+            p,
+            { x: p.x + 540 * Math.cos(aim), y: p.y + 540 * Math.sin(aim) },
+            "#88fff2",
+          );
+        if (paths[0] === 1) {
+          let from = target;
+          for (let j = 0; j < 2; j++) {
+            let next = en
+              .filter((e) => !victims.includes(e) && D(e, from) < 110)
+              .sort((a, b) => D(a, from) - D(b, from))[0];
+            if (!next) break;
+            ray(from, next, "#fff573");
+            victims.push(next);
+            from = next;
+          }
+        }
+        p.combo = (p.combo || 0) + 1;
+        let mult =
+          (job === 4 && p.combo % 4 === 0 ? 3 : 1) *
+          (paths[1] === 1 && p.combo % 3 === 0 ? 3 : 1) *
+          (paths[3] === 1 && p.h <= p.max / 2 ? 2 : 1) *
+          (p.charged ? 2 : 1);
+        p.charged = false;
+        for (let e of victims) {
+          let r = D(p, e) || 1;
+          let crit = time < p.shadow || R() * 100 < p.crit,
+            damage = Math.round(
+              p.power *
+                (crit
+                  ? 2 +
+                    (relics.includes(6) ? 0.8 : 0) +
+                    Math.max(0, p.crit - 100) / 100
+                  : 1) *
+                mult,
+            );
+          if (job === 5 && e !== boss) e.slow = time + 1.2;
+          if (job === 2 && e === boss) damage *= 1.45;
+          if (strike(e, damage, crit)) return true;
+          if (e.h > 0 && e != boss) {
+            e.x += ((e.x - p.x) * 9) / r;
+            e.y += ((e.y - p.y) * 9) / r;
+          }
+        }
+
+        en = en.filter((e) => e.h > 0);
+      }
+    }
+    function collectExperience(d) {
+      loot = loot.filter((l) => {
+        let r = D(l, p);
+        if (r < 10) {
+          if (paths[5] === 1) p.charged = true;
+          xp += rogue && level < 20 ? 5 : 1;
+          pendingBar = true;
+          burst(l, "#41efd3", 5);
+          sound(850);
+          return false;
+        }
+        if (r < p.mag) {
+          l.x += ((p.x - l.x) * 210 * d) / r;
+          l.y += ((p.y - l.y) * 210 * d) / r;
+        }
+        return true;
+      });
+      fx = fx.filter((f) => (f.life -= d) > 0);
+      if (rogue && roomType !== 4 && roomKills >= roomGoal()) {
+        clearRoom();
+        return;
+      }
+      if (xp >= need) {
+        xp -= need;
+        need += 2;
+        level++;
+        inventory();
+        let pool = upgrades.filter(
+          (_, i) =>
+            (i != 5 || p.mag < 200) &&
+            (i != 1 || p.rate > 0.07) &&
+            (i != 2 || p.range < 175) &&
+            (i != 6 || p.speed < 180 || (bag[6] || 0) < 3),
+        );
+        choice = Array.from(
+          { length: 3 },
+          () => pool.splice(Math.floor(R() * pool.length), 1)[0],
+        );
+        if (level === 20 && job < 0) promote();
+        else levelChoice();
+      }
+    }
+    function circle(o, r, col, w = 1) {
+      g.beginPath();
+      g.arc(o.x, o.y, r, 0, Math.PI * 2);
+      g.lineWidth = w;
+      g.strokeStyle = col;
+      g.stroke();
+    }
+
+    // Render the active scene and HUD
+    function draw(t) {
+      if (mode === "town") {
+        paintTown(t);
+        $("#best").textContent = "物語　B" + meta.storyBest + "F";
+        return;
+      }
+      g.putImageData(bg, 0, 0);
+      let tone = tones[rogue ? roomType : (floor - 1) % 5];
+      if ((floor > 1 || rogue) && mode != "intro") {
+        box(0, 0, 480, 270, tone + "18");
+        box(20, 30, 440, 1, tone);
+        box(20, 254, 440, 1, tone);
+      }
+      for (let x of [30, 110, 370, 450])
+        for (let y of [34, 230]) {
+          box(x - 4, y - 6, 8, 8, "#ff642e");
+          box(x - 2, y - 9 + 2 * Math.sin(t * 13 + x), 4, 10, "#ffcd49");
+          box(x - 1, y - 4, 2, 5, "#fffde1");
+        }
+      for (let i = 0; i < 46; i++)
+        box(
+          (i * 139 + Math.sin(t + i) * 4) % 480,
+          255 - ((i * 31 + t * 8) % 230),
+          1,
+          2,
+          "#ffcb7288",
+        );
+      function line(x, y, u, v, color, w) {
+        g.strokeStyle = color;
+        g.lineWidth = w;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(u, v);
+        g.stroke();
+      }
+      for (let l of rays) line(l.x, l.y, l.u, l.v, l.color, 3);
+      for (let e of en)
+        if (e.lock > 0)
+          line(e.x, e.y, e.x + e.dx * 118, e.y + e.dy * 118, "#ff5555aa", 7);
+      for (let z of zones) {
+        g.beginPath();
+        g.arc(z.x, z.y, z.r, 0, Math.PI * 2);
+        g.fillStyle = z.seal ? "#ff145c85" : "#ff30304d";
+        if (z.seal) {
+          g.strokeStyle = "#ffbf38";
+          g.lineWidth = 2;
+          g.strokeRect(z.x - 16, z.y - 16, 32, 32);
+        }
+        g.fill();
+        circle(z, z.r, "#ff6259", 2);
+        circle(z, z.r * (1 - z.t / z.duration), "#ffd989", 2);
+      }
+      for (let l of loot) sprite(4, l.x, l.y + Math.sin(t * 6));
+      function actor(i, x, y, s, hit) {
+        box(x - 5 * s, y + 4 * s, 10 * s, 2 * s, "#0c1221aa");
+        sprite(i, x, y + Math.sin(t * 7 + x) * 1.2, s, hit);
+      }
+      if (mode == "intro") {
+        actor(1, 130, 170, 3);
+        actor(2, 342, 120, 3);
+        actor(1, 404, 173, 2);
+        actor(2, 89, 104, 2);
+      }
+      for (let e of en) {
+        if (e.elite) {
+          circle(e, 11, e.ward ? "#76edff" : "#ffc049", 1);
+          box(e.x - 6, e.y - 16, 12, 2, "#421c28");
+          box(e.x - 6, e.y - 16, Math.ceil((12 * e.h) / e.max), 2, "#ffd45b");
+          if (e.mods.length) {
+            g.fillStyle = "#ffe28d";
+            g.font = "bold 8px sans-serif";
+            g.fillText(
+              e.mods
+                .map((n) => affixes[n])
+                .slice(0, 2)
+                .join("・"),
+              e.x - 8,
+              e.y - 18,
+            );
+          }
+        }
+        if (e.i === 3 && (floor === 100 || (story && floor === 90))) {
+          circle(e, 33, "#ffb844", 2);
+          for (let i = 0; i < 6; i++)
+            sprite(
+              4,
+              e.x + 32 * Math.cos(t * 2 + i * 1.047),
+              e.y + 32 * Math.sin(t * 2 + i * 1.047),
+              2,
+            );
+        }
+        if (e.i == 3 && e.t < 0.65) {
+          circle(e, 67, "#ff5949", 2);
+          circle(e, 67 * (1 - e.t / 0.65), "#ff594988", 3);
+        }
+        if (e.i == 3) {
+          circle(e, 23, tone, 2);
+          if (floor % 5 == 0) {
+            circle(e, 26, "#ff4356");
+            sprite(2, e.x - 22, e.y, 2);
+            sprite(2, e.x + 22, e.y, 2);
+          }
+        }
+        actor(
+          e.i === 3 && (floor === 100 || (story && floor === 90))
+            ? 16
+            : e.i === 3
+              ? [3, 9, 8, 7, 3, 5, 7, 6, 9, 3, 7, 8, 6, 9, 3][ruler()]
+              : e.i,
+          e.x,
+          e.y,
+          e.i == 3 ? 3 : 1.5,
+          e.hit > 0,
+        );
+        if (e.i === 3 && floor !== 100) {
+          sprite(4, e.x, e.y - 20, 2);
+          if (ruler() >= 10) {
+            sprite(2, e.x - 15, e.y - 8);
+            sprite(2, e.x + 15, e.y - 8);
+          }
+        }
+      }
+      for (let v of party) {
+        circle(v, 11, "#61e7db");
+        actor(heroes[v.id][1], v.x, v.y, 1.6, false);
+      }
+      let scale = mode == "intro" ? 4 : 2;
+      for (let b of shots) {
+        box(b.x - 3, b.y - 3, 7, 7, "#381b32");
+        box(b.x - 2, b.y - 2, 5, 5, b.color);
+        box(b.x - 1, b.y - 1, 2, 2, "#fff");
+      }
+      if (p.inv <= 0 || Math.floor(t * 16) % 2)
+        actor(avatar(), p.x, p.y, scale);
+      if (hero === 1) {
+        for (let j = -4; j <= 4; j++) {
+          box(
+            p.x + (7 - Math.abs(j) * 0.55) * scale,
+            p.y + j * scale,
+            scale,
+            scale,
+            "#ffbc58",
+          );
+          box(p.x + 4 * scale, p.y + j * scale, 1, scale, "#fff5bf");
+        }
+      } else if (hero === 2) {
+        box(p.x + 6 * scale, p.y - 3 * scale, scale, 9 * scale, "#efaa63");
+        sprite(4, p.x + 6 * scale, p.y - 4 * scale, scale);
+      } else
+        for (let j = 0; j < 7; j++)
+          box(
+            p.x + (4 + j * 0.6) * scale,
+            p.y + (2 - j) * scale,
+            scale * 1.5,
+            scale,
+            j < 2 ? "#ffbd42" : "#d7ffff",
+          );
+      g.font = "bold 10px monospace";
+      for (let f of fx) {
+        g.globalAlpha = Math.min(1, f.life * 7);
+        if (f.ring) {
+          circle(f, f.ring, f.tint || (f.i ? "#ff513e" : "#98ffef"), 2);
+          circle(f, f.ring - 3, "white");
+        } else {
+          g.fillStyle = f.crit ? "#ff8744" : "#ffe79b";
+          g.fillText(
+            f.crit ? "★" + f.num : f.num,
+            f.x - 5,
+            f.y - 24 + 30 * f.life,
+          );
+        }
+        g.globalAlpha = 1;
+      }
+      effects();
+      if (mode != "intro") {
+        box(0, 0, 480, 25, "#0d1120");
+        box(10, 6, 100, 7, "#4b263d");
+        box(10, 6, Math.max(0, (p.h / p.max) * 100), 7, "#ff5368");
+        box(10, 16, 100, 3, "#344359");
+        box(10, 16, 100 * (1 - Math.max(0, p.wait) / 1.4), 3, "#6ab7ff");
+        g.fillStyle = "white";
+        g.fillText(Math.max(0, p.h) + "/" + p.max, 116, 15);
+        g.fillText("LV " + level, 329, 15);
+        box(369, 9, 100, 6, "#233545");
+        box(369, 9, (100 * xp) / need, 6, "#4ef4c1");
+        if (boss && floor === 100) {
+          g.fillStyle = "#ffcf76";
+          g.fillText("P" + phase(boss), 303, 13);
+        }
+        if (boss) {
+          box(160, 20, 160, 4, "#4b263d");
+          box(160, 20, 160 * Math.max(0, boss.h / boss.max), 4, "#ff963a");
+        }
+      }
+      if (rogue && mode === "play") {
+        g.font = "bold 9px sans-serif";
+        g.fillStyle = "#83ffe4";
+        g.fillText("PT " + (party.length + 1) + "/3", 424, 38);
+      }
+      if (mode == "play") {
+        g.textAlign = "center";
+        g.font = "bold 9px sans-serif";
+        g.fillStyle = walk ? "#86ffdc" : "#eee";
+        g.fillText(
+          job >= 0
+            ? jobName()
+            : hero === 1
+              ? walk
+                ? paths[2] === 0
+                  ? "三連射"
+                  : "二連射"
+                : "狙い撃ち"
+              : hero === 2
+                ? walk
+                  ? "広域爆破"
+                  : "魔法弾"
+                : walk
+                  ? paths[2] === 0
+                    ? "月輪 300°"
+                    : "移動斬り 224°"
+                  : "自動斬り 130°",
+          240,
+          13,
+        );
+        if (clockFX < until) {
+          box(120, 253, 240, 16, "#0b101eef");
+          g.fillStyle = noticeColor;
+          g.fillText(notice, 240, 265);
+        }
+        if (zones.length) {
+          g.fillStyle = "#ffae84";
+          g.fillText(
+            zones.some((z) => z.seal)
+              ? "呪印！ 範囲外へ移動 または ダッシュ"
+              : "危険！ 赤い範囲から離れろ",
+            240,
+            37,
+          );
+        }
+        g.textAlign = "start";
+      }
+      if (curse > 0 && mode == "play") {
+        box(5, 28, 102, 15, "#351224");
+        g.fillStyle = "#ffb5c9";
+        g.font = "bold 9px sans-serif";
+        g.fillText("回復 −60%　" + Math.ceil(curse) + "秒", 10, 39);
+      }
+      if (arrival > 0 && mode == "play") {
+        g.textAlign = "center";
+        box(130, 49, 220, 24, "#111526dc");
+        g.fillStyle = tone;
+        g.font = "bold 12px sans-serif";
+        g.fillText(
+          "地下 " + floor + " 階　" + king() + "の間　HP全回復",
+          240,
+          65,
+        );
+        if (floor === 101) {
+          box(110, 73, 260, 20, "#111526ee");
+          g.fillStyle = "#8affdd";
+          g.fillText("自動スキル 全8種解放", 240, 87);
+        }
+        if (floor % 10 === 0) {
+          box(110, 73, 260, 20, "#111526ee");
+          g.fillStyle = "#ffe297";
+          g.fillText(
+            "精鋭能力　" +
+              affixes[(floor / 10 - 1) % 10] +
+              (floor > 100 ? " ＋" : ""),
+            240,
+            87,
+          );
+        }
+        g.textAlign = "start";
+      }
+      $("#stats").textContent = ["town", "book", "talk"].includes(mode)
+        ? "灯街ルーメン"
+        : mode == "intro"
+          ? ""
+          : rogue
+            ? mode === "route"
+              ? story
+                ? "ストーリー"
+                : "フリー"
+              : (pact ? "呪 " : "") +
+                "B" +
+                room +
+                "　" +
+                chambers[roomType][0] +
+                "　" +
+                (roomType === 4 ? king() : roomKills + "/" + roomGoal())
+            : "B" +
+              floor +
+              "F　" +
+              king() +
+              (boss ? "" : "まで " + Math.ceil(60 - elapsed) + "秒") +
+              " / " +
+              kills +
+              "撃破";
+      $("#best").textContent = "BEST　" + record + " 体";
+    }
+
+    const metrics = [
+      ["ATK", 0, "攻撃力（会心・一撃限定の倍率を除く）"],
+      ["DEF", 9, "防御力"],
+      ["CRIT", 10, "会心率（100％を超えた分は会心ダメージに加算）"],
+      ["APS", 1, "攻撃速度（等速時の理論攻撃回数／秒）"],
+      ["RNG", 2, "通常攻撃の射程"],
+      ["SPD", 6, "移動速度"],
+      ["REG", 11, "毎秒のHP回復量（吸血を除く）"],
+    ];
+    $("#attributes").innerHTML = metrics
+      .map(
+        ([name, id, title]) =>
+          '<div title="' +
+          title +
+          '"><dt>' +
+          icon(id) +
+          name +
+          "</dt><dd></dd></div>",
+      )
+      .join("");
+    const cells = document.querySelectorAll("#attributes dd");
+    function attributes() {
+      let current = mode === "gear" ? gearBack : mode;
+      let live =
+        rogue ||
+        !["intro", "town", "book", "shop", "tree", "hero", "dead"].includes(
+          current,
+        );
+      let a = live
+        ? p
+        : {
+            power: base(0) + bonus(0),
+            def: base(3) + bonus(1),
+            crit: base(4) + bonus(2),
+            rate: heroes[hero][3],
+            range: heroes[hero][2] + bonus(6),
+            speed: base(2) + heroes[hero][4] + bonus(7),
+            reg: base(5) + bonus(5),
+          };
+      let values = [
+        a.power * (live && paths[3] === 1 && p.h <= p.max / 2 ? 2 : 1),
+        a.def,
+        (time < a.shadow ? 100 : Math.min(100, a.crit)) + "%",
+        ((1 + bonus(3) / 100) / a.rate).toFixed(1),
+        a.range,
+        a.speed,
+        +(
+          (a.reg + (live && paths[4] === 1 ? p.max * 0.03 : 0)) *
+          (live ? recovery() : 1)
+        ).toFixed(1),
+      ];
+      values.forEach((v, i) => {
+        if (cells[i].textContent !== String(v)) {
+          cells[i].textContent = v;
+          if (i === 1)
+            cells[i].parentElement.title =
+              "防御力　被ダメージを約" +
+              Math.round((100 * v) / (100 + v)) +
+              "％軽減";
+        }
+      });
+    }
+    let pendingSave = false,
+      pendingBar = false;
+    function frame(t) {
+      belt();
+      let dt = Math.min(0.06, (t - last) / 1000);
+      if (mode == "play") {
+        clockFX += dt;
+        let total = dt * speed,
+          steps = Math.ceil(total * 60);
+        for (let j = 0; j < steps && mode == "play"; j++) update(total / steps);
+      }
+      if (pendingSave) {
+        save();
+        pendingSave = false;
+      }
+      if (pendingBar) {
+        inventory();
+        pendingBar = false;
+      }
+      attributes();
+      last = t;
+      draw(t / 1000);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</html>

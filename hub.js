@@ -1,4 +1,4 @@
-import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20270101a';
+import { SITE, GROUPS, ITEMS, CAST } from './catalog.js?v=20270102a';
 
 const cat = document.body.dataset.cat;
 // 以前の分類ページ（各ゲームの「戻る」が指している）は、ホームの該当する側へ送る
